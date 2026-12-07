@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+      Picasso 2.8 bundles RemoteViewsAction.NotificationAction inside its compiled AAR, triggering
+      NotificationPermission on AndroidManifest.xml even though Yumie never posts notifications
+      and never uses Picasso RemoteViews/Notification targets (verified in PicassoHelper.java).
+      We scope this ignore strictly to Picasso's bundled NotificationAction so any app-level notification
+      without POST_NOTIFICATIONS is still caught as an error.
+    -->
+    <issue id="NotificationPermission">
+        <ignore regexp="usage from com\.squareup\.picasso\.RemoteViewsAction\.NotificationAction" />
+    </issue>
+</lint>

@@ -1,0 +1,46 @@
+✔ loading live harness performs no auth, read, or mutation request (172.7605ms)
+✔ regular user denial passes only with 42501; Admin can clean its marker (26.0519ms)
+✔ missing RPC is a failing security test, never a successful denial (13.5968ms)
+✔ non-admin cannot start Admin suite or create any test data (12.2408ms)
+▶ RPC on local PostgreSQL: transaction, rollback, owner/source, and role guard
+  ✔ draft inserts all three tables, generated time, positions (46.925ms)
+  ✔ publish and edit replace children and retain original owner under another Admin (20.8772ms)
+  ✔ source change is rejected with all tables unchanged (12.2905ms)
+  ✔ failed update rolls back parent update, child deletes and inserts: foreign key (12.4736ms)
+  ✔ failed create leaves no parent or orphan children: foreign key (7.1324ms)
+  ✔ failed update rolls back parent update, child deletes and inserts: late step constraint (13.1139ms)
+  ✔ failed create leaves no parent or orphan children: late step constraint (6.8687ms)
+  ✔ publish missing children, non-array and over-100 arrays rejected (12.5705ms)
+  ✔ non-admin guard rejects valid payload before writing (fixture guard) (17.0942ms)
+  ✔ anonymous role has no EXECUTE grant (4.3739ms)
+  ✔ delete cascades children in fixture; all test data removed (14.0828ms)
+✔ RPC on local PostgreSQL: transaction, rollback, owner/source, and role guard (3613.494ms)
+✔ SQL and DAO match all 25 names, values, order; no owner_id or total_minutes (8.557ms)
+✔ DAO saves draft with one RPC including children (2.5382ms)
+✔ DAO saves published with one RPC including children (2.2185ms)
+✔ DAO surfaces RPC failure 42501 without reporting success (2.7407ms)
+✔ DAO surfaces RPC failure 22023 without reporting success (2.158ms)
+✔ DAO surfaces RPC failure P0002 without reporting success (1.9356ms)
+✔ DAO surfaces RPC failure 23503 without reporting success (1.6094ms)
+✔ DAO surfaces RPC failure 23514 without reporting success (2.0742ms)
+✔ DAO surfaces RPC failure PGRST202 without reporting success (1.5378ms)
+✔ DAO surfaces RPC failure PGRST301 without reporting success (1.8925ms)
+✔ recipe deletion checks returned ID and does not delete children in separate requests (1.8195ms)
+✔ zero-row recipe deletion is not success (2.4527ms)
+✔ ingredient CRUD, duplicate exclusion, and usage protection (4.5035ms)
+✔ ingredient duplicate name prevents insert (3.2344ms)
+✔ ingredient FK race is reported as in_use (2.0862ms)
+✔ existing editor locks source; tampering does not change payload or send owner (426.7395ms)
+✔ first draft save locks source, next save edits same ID, reset unlocks (115.6777ms)
+✔ publish requires children; invalid step is blocked before RPC (136.0808ms)
+✔ publish submits children and their current step order (84.9786ms)
+✔ RPC failure keeps form editable, ID unchanged, and reports error (78.5233ms)
+✔ failed existing recipe load cannot silently turn into create (60.1166ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5214.3117

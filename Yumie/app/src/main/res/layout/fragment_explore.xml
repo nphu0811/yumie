@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/exploreRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/yumie_cream_bg"
+    tools:context=".fragments.ExploreFragment">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollExplore"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="@dimen/space_xl"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/space_base">
+
+            <!-- Title & Refresh Action -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_md">
+
+                <TextView
+                    android:id="@+id/tvExploreTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/explore_title"
+                    android:textAppearance="@style/TextAppearance.Yumie.Headline" />
+
+                <FrameLayout
+                    android:id="@+id/btnExploreRefresh"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/home_reload_cta"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_refresh"
+                        app:tint="@color/yumie_primary_dark" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- Large Search Bar -->
+            <LinearLayout
+                android:id="@+id/layoutExploreSearch"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:background="@drawable/bg_search_bar"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_base"
+                android:paddingEnd="6dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_search"
+                    app:tint="@color/yumie_primary_dark" />
+
+                <EditText
+                    android:id="@+id/etExploreSearch"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:fontFamily="@font/be_vietnam_pro_regular"
+                    android:hint="@string/home_search_hint"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_sm"
+                    android:singleLine="true"
+                    android:textColor="@color/yumie_text_primary"
+                    android:textColorHint="@color/yumie_text_secondary"
+                    android:textSize="14.5sp" />
+
+                <FrameLayout
+                    android:id="@+id/btnExploreClear"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/action_clear"
+                    android:focusable="true"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_clear"
+                        app:tint="@color/yumie_text_secondary" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- Popular Search Suggestions -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/explore_popular_title"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleSmall"
+                android:textColor="@color/yumie_text_secondary" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupPopularSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="@dimen/space_lg"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="6dp">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipExplorePop1"
+                    style="@style/Widget.Yumie.Chip.Suggestion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_pop_1" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipExplorePop2"
+                    style="@style/Widget.Yumie.Chip.Suggestion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_pop_2" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipExplorePop3"
+                    style="@style/Widget.Yumie.Chip.Suggestion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_pop_3" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipExplorePop4"
+                    style="@style/Widget.Yumie.Chip.Suggestion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_pop_4" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipExplorePop5"
+                    style="@style/Widget.Yumie.Chip.Suggestion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_pop_5" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipExplorePop6"
+                    style="@style/Widget.Yumie.Chip.Suggestion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_pop_6" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Categories Strip -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/home_section_categories"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupExploreCategories"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="8dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreCatAll"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:checked="true"
+                        android:text="@string/cat_all" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreCatBreakfast"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/cat_breakfast" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreCatLunch"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/cat_lunch" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreCatDinner"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/cat_dinner" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreCatQuick"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/cat_quick" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreCatVegan"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/cat_vegan" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreCatSoup"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/cat_soup" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <!-- Quick Filters Strip -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupExploreFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="8dp"
+                    app:singleLine="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreFilterUnder30"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:checked="false"
+                        android:text="@string/explore_filter_under_30"
+                        app:chipIcon="@drawable/ic_clock"
+                        app:chipIconSize="15dp"
+                        app:chipIconVisible="true" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreFilterEasy"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/explore_filter_easy"
+                        app:chipIcon="@drawable/ic_flame"
+                        app:chipIconSize="15dp"
+                        app:chipIconVisible="true" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreFilterBudget"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/explore_filter_budget"
+                        app:chipIcon="@drawable/ic_cat_vegan"
+                        app:chipIconSize="15dp"
+                        app:chipIconVisible="true" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExploreFilterHasImage"
+                        style="@style/Widget.Yumie.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/explore_filter_has_image"
+                        app:chipIcon="@drawable/ic_sparkle"
+                        app:chipIconSize="15dp"
+                        app:chipIconVisible="true" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <!-- Results Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/explore_results_header"
+                    android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
+
+                <TextView
+                    android:id="@+id/tvExploreResultsCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_results_count"
+                    android:textAppearance="@style/TextAppearance.Yumie.LabelMedium"
+                    android:textColor="@color/yumie_primary_text_accent" />
+            </LinearLayout>
+
+            <!-- Loading State -->
+            <LinearLayout
+                android:id="@+id/layoutExploreLoading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/space_xl"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:indeterminateTint="@color/yumie_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/explore_loading"
+                    android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
+            </LinearLayout>
+
+            <!-- Error / Offline State -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/layoutExploreError"
+                style="@style/Widget.Yumie.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:id="@+id/tvExploreErrorMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExploreRetry"
+                        style="@style/Widget.Yumie.Button.Primary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/home_reload_cta" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Empty Database State -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/layoutExploreDbEmpty"
+                style="@style/Widget.Yumie.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/explore_db_empty_title"
+                        android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:text="@string/explore_db_empty_desc"
+                        android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExploreDbEmptyReload"
+                        style="@style/Widget.Yumie.Button.Tonal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/home_reload_cta" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 2-COLUMN RECIPE GRID -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvExploreRecipes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                tools:listitem="@layout/item_explore_recipe" />
+
+            <!-- Empty Search / Filter State -->
+            <include
+                android:id="@+id/includeExploreEmpty"
+                layout="@layout/layout_explore_empty_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

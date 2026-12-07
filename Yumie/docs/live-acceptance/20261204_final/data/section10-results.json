@@ -1,0 +1,162 @@
+{
+  "section10": {
+    "noCriteria": {
+      "dt": 17063,
+      "countTxt": "Tìm thấy 100 món phù hợp",
+      "notice": "",
+      "emptyDesc": "",
+      "hasRelaxedBtn": false,
+      "titles": [
+        "Trứng ốp la",
+        "Rau muống xào tỏi"
+      ],
+      "scores": [
+        "Gợi ý mở",
+        "Gợi ý mở"
+      ],
+      "times": [
+        "Khoảng 5 phút"
+      ],
+      "reasons": [
+        "Khoảng 5 phút",
+        "Khoảng 13 phút"
+      ]
+    },
+    "meals": {
+      "chipMealMorning": {
+        "countTxt": "Tìm thấy 43 món phù hợp",
+        "topTitle": "Trứng ốp la",
+        "topScore": "Phù hợp 100%",
+        "dt": 7966
+      },
+      "chipMealNoon": {
+        "countTxt": "Tìm thấy 93 món phù hợp",
+        "topTitle": "Rau muống xào tỏi",
+        "topScore": "Phù hợp 100%",
+        "dt": 11059
+      },
+      "chipMealEvening": {
+        "countTxt": "Tìm thấy 92 món phù hợp",
+        "topTitle": "Rau muống xào tỏi",
+        "topScore": "Phù hợp 100%",
+        "dt": 10300
+      }
+    },
+    "ingredients": {
+      "singleEgg": {
+        "countTxt": "Tìm thấy 100 món phù hợp",
+        "titles": [
+          "Trứng ốp la",
+          "Canh cà chua trứng"
+        ],
+        "scores": [
+          "Phù hợp 100%",
+          "Phù hợp 100%"
+        ]
+      },
+      "multi": {
+        "countTxt": "Tìm thấy 100 món phù hợp",
+        "titles": [
+          "Canh cà chua trứng",
+          "Bánh mì chảo"
+        ],
+        "scores": [
+          "Phù hợp 67%",
+          "Phù hợp 67%"
+        ],
+        "dt": 11882
+      }
+    },
+    "timeFilters": {
+      "under15": {
+        "countTxt": "Tìm thấy 6 món phù hợp",
+        "titles": [
+          "Trứng ốp la"
+        ],
+        "times": [
+          "Khoảng 5 phút"
+        ]
+      },
+      "from15To30": {
+        "countTxt": "Tìm thấy 29 món phù hợp",
+        "sampleTitles": [
+          "Bánh mì Việt Nam"
+        ]
+      },
+      "over30": {
+        "countTxt": "Tìm thấy 53 món phù hợp",
+        "sampleTitles": [
+          "Chè bắp"
+        ]
+      }
+    },
+    "vegan": {
+      "countTxt": "Tìm thấy 13 món phù hợp",
+      "titles": [
+        "Hủ tiếu chay",
+        "Chả giò chay"
+      ],
+      "scores": [
+        "Phù hợp 100%",
+        "Phù hợp 100%"
+      ]
+    },
+    "broth": {
+      "countTxt": "Tìm thấy 27 món phù hợp",
+      "titles": [
+        "Canh cà chua trứng",
+        "Canh chua cá"
+      ]
+    },
+    "impossibleEmpty": {
+      "dt": 5590,
+      "countTxt": "0 món phù hợp",
+      "notice": "",
+      "emptyDesc": "Không có món nào khớp đúng khoảng thời gian đã chọn. Hiện có 27 món khớp bữa ăn &amp; chế độ ăn nhưng khác thời gian nấu.",
+      "hasRelaxedBtn": true,
+      "titles": [],
+      "scores": [],
+      "times": [],
+      "reasons": []
+    },
+    "afterRelaxedOptIn": {
+      "countTxt": "Món khác khoảng thời gian (27 món)",
+      "notice": "Đang hiển thị gợi ý nới lỏng thời gian theo lựa chọn của bạn — vẫn giữ đúng bữa ăn &amp; chế độ ăn.",
+      "emptyDesc": "",
+      "hasRelaxedBtn": false,
+      "titles": [
+        "Canh cà chua trứng"
+      ],
+      "scores": [
+        "Khác thời gian • 50%",
+        "Khác thời gian • 50%"
+      ],
+      "times": [
+        "Khoảng 16 phút"
+      ],
+      "reasons": [
+        "Thời gian nấu (16 phút) dài hơn mức Dưới 15 phút • Món nước"
+      ]
+    },
+    "shuffle": {
+      "beforeTitles": [
+        "Cơm chiên tôm trứng",
+        "Cơm sườn nướng (Sườn bì chả)"
+      ],
+      "beforeScores": [
+        100,
+        100
+      ],
+      "afterTitles": [
+        "Cơm sườn nướng (Sườn bì chả)",
+        "Trứng chiên lá mơ"
+      ],
+      "afterScores": [
+        100,
+        100
+      ]
+    },
+    "openDetailOk": true,
+    "detailFavoriteTapOutcome": "STAYED_ON_\r\nWINDOW MANAGER LAST ANR (dumpsys window lastanr)\r\n  <no ANR has occurred since boot>\r\n\r\nWINDOW MANAGER POLICY STATE (dumpsys window policy)\r\n    mSafeMode=false mSystemReady=true mSystemBooted=true\r"
+  }
+}

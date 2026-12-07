@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.yumie.RecipeParserAndFormatterTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T19:08:59.283Z" hostname="CHIPIU" time="0.007">
+  <properties/>
+  <testcase name="parseRecipeIngredients_handlesNullArraySafely" classname="com.example.yumie.RecipeParserAndFormatterTest" time="0.001"/>
+  <testcase name="parseRecipe_sortsEmbeddedIngredientsAndStepsAscending" classname="com.example.yumie.RecipeParserAndFormatterTest" time="0.004"/>
+  <testcase name="displayHelper_formatsLabelsAndLicensesAccurately" classname="com.example.yumie.RecipeParserAndFormatterTest" time="0.002"/>
+  <testcase name="parseRecipe_preservesNullNumericAndImageFields" classname="com.example.yumie.RecipeParserAndFormatterTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

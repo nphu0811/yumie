@@ -1,0 +1,1 @@
+PASS Edge: empty/populated Dashboard; detail; approve/reject; profiles pagination/search; image preview, failed upload, failed RPC cleanup, successful save. 1440/390px; no overflow/page errors. Mock auth/API only.

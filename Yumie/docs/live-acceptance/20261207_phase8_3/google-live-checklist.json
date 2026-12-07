@@ -1,0 +1,58 @@
+{
+  "step1_firstGoogleLoginAnd008": {
+    "userId": "e4f04cc7-c332-41fc-8314-687de8aa00c3",
+    "sessionDisplayName": "Phú Dương Ngọc",
+    "uiDisplayName": "Phú Dương Ngọc",
+    "maskedUiEmail": "duo***@gmail.com",
+    "uiAvatarPresent": true,
+    "hasEncryptedTokens": true,
+    "noPlainJwtInTokenStore": true,
+    "dbProfileRowsCount": 1,
+    "dbAvatarIsHttps": true,
+    "dbAvatarHost": "lh3.googleusercontent.com"
+  },
+  "step2_sessionPersistence": {
+    "homeCatalogText": "Mới cập nhật từ Supabase • Đang hiển thị 15/100 công thức",
+    "sameUserId": true,
+    "sessionGeneration": 1
+  },
+  "step3_refreshToken": {
+    "expBefore": 1796673678,
+    "expAfter": 1796674719,
+    "sameUserId": true
+  },
+  "step4_googleFavoritesAndRls": {
+    "savedCountUi": "1 món",
+    "persistedAcrossRestart": true,
+    "userBReadCount": 0,
+    "unfavoritedCleanly": true
+  },
+  "step5_googleRecipeBug3AndRls": {
+    "draftId": "3ffe57c4-e45c-4dc9-a324-644db20dcda6",
+    "userBReadDraftCount": 0,
+    "userBDeleteStorageStatus": 400,
+    "bug3OldImageStatus": 400,
+    "bug3NewImageStatus": 200,
+    "bug3StorageCountAfterReplace": 1,
+    "cleanedAfterDelete": true
+  },
+  "step6_logoutAndAccountSwitch": {
+    "googleLogoutClearedSession": true,
+    "googleLogoutClearedTokens": true,
+    "switchedToUserAIdMatch": true,
+    "isolatedFromGoogleUser": true,
+    "userALogoutReturnedToSplash": true
+  },
+  "step7_cancelAndOfflineGoogle": {
+    "sawCredentialChooser": true,
+    "cancelErrorMessage": "Bạn đã hủy đăng nhập Google.",
+    "cancelSavedSession": false,
+    "offlineErrorMessage": "Lỗi Google Credential Manager: [28404] Failed to retrieve an ID token",
+    "offlineSavedSession": false
+  },
+  "step8_returningGoogleLogin": {
+    "autoTappedContinue": true,
+    "sameUserId": true,
+    "profileRowCount": 1
+  }
+}

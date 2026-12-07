@@ -1,0 +1,108 @@
+{
+  "marker": "[YUMIE_P5_LIVE_5a1c8e6d-0c8d-464d-a446-3441159fcc44]",
+  "startedAt": "2026-12-02T12:31:41.906Z",
+  "baseline": {
+    "counts": {
+      "all": 0,
+      "published": 0,
+      "pending": 0,
+      "draft": 0,
+      "rejected": 0
+    },
+    "ingredientCount": 0,
+    "profileCount": 1
+  },
+  "recipeIds": [
+    "ac5c11fb-55ef-41ca-9b55-e9d95857393d",
+    "cb2f72e7-0bdf-4c77-8f1e-339ac544f1a2",
+    "6d1cf79c-752d-4a27-a287-bfae7c20ed71"
+  ],
+  "ingredientIds": [
+    "5afc1dd8-763b-4a08-8317-8071ee615f56"
+  ],
+  "storagePaths": [
+    "system/e98e4b1f-7af8-490d-af6f-da2a82e8b16d.png"
+  ],
+  "checks": [
+    {
+      "name": "Dashboard số liệu thật và empty state",
+      "status": "passed",
+      "detail": "API thật và giao diện cùng trả recipes=0, ingredients=0, profiles=1."
+    },
+    {
+      "name": "Authenticated non-admin RPC và Storage",
+      "status": "not_tested",
+      "detail": "Người dùng xác nhận chưa có tài khoản thường; không tạo tài khoản mới."
+    },
+    {
+      "name": "Users hiển thị đúng hồ sơ",
+      "status": "passed",
+      "detail": "Hồ sơ hiển thị khớp public.profiles của tài khoản hiện tại; 1 hồ sơ, số công thức ban đầu 0."
+    },
+    {
+      "name": "Thêm công thức có upload ảnh",
+      "status": "passed",
+      "detail": "Lưu nháp bằng giao diện; ảnh PNG đã upload vào recipe-images và image_url cùng dữ liệu nguyên liệu/bước nấu được đọc lại từ Supabase."
+    },
+    {
+      "name": "F5 vẫn thấy công thức và ảnh",
+      "status": "passed",
+      "detail": "Sau reload và đợi ảnh tải xong: dữ liệu đọc lại đúng; ảnh Storage 64x64 hiển thị thật, attribution còn nguyên và nguồn bị khóa."
+    },
+    {
+      "name": "Chỉnh sửa công thức",
+      "status": "passed",
+      "detail": "Đọc lại cùng UUID: tên/bước nấu thay đổi, total_minutes=20; owner_id/source_type/image_url giữ nguyên."
+    },
+    {
+      "name": "Duyệt công thức pending",
+      "status": "passed",
+      "detail": "Duyệt qua giao diện và RPC thật; đọc lại published, owner_id/source_type và dữ liệu con giữ nguyên."
+    },
+    {
+      "name": "Từ chối công thức pending",
+      "status": "passed",
+      "detail": "Từ chối qua giao diện và RPC thật; đọc lại rejected, owner_id/source_type giữ nguyên."
+    },
+    {
+      "name": "Chặn xóa ảnh đang được sử dụng",
+      "status": "passed",
+      "detail": "Gọi trực tiếp Storage remove bằng Admin khi 3 recipe TEST cùng tham chiếu; 0 object bị xóa và list xác nhận ảnh còn tồn tại."
+    },
+    {
+      "name": "Dashboard khi có dữ liệu",
+      "status": "passed",
+      "detail": "API và UI cùng phản ánh 3 recipe TEST: 1 draft, 1 published, 1 rejected, 0 pending; 1 nguyên liệu và 1 hồ sơ."
+    },
+    {
+      "name": "Users số công thức và danh sách theo owner",
+      "status": "passed",
+      "detail": "Hồ sơ hiển thị 3 recipe của đúng owner; drawer có đủ 3 công thức TEST."
+    },
+    {
+      "name": "Anonymous RPC và upload",
+      "status": "passed",
+      "detail": "Không đăng nhập: RPC review trả 42501; upload bị RLS từ chối. Đây không phải ca authenticated non-admin."
+    },
+    {
+      "name": "Dọn toàn bộ dữ liệu kiểm thử",
+      "status": "passed",
+      "detail": "Đã xóa 3 recipe bằng giao diện, xác nhận 0 dòng con; xóa 1 nguyên liệu và 1 object Storage. Tổng recipes=0, ingredients=0, profiles=1 như ban đầu."
+    }
+  ],
+  "probeStoragePaths": [
+    "system/f01bcffa-e8de-4135-bce9-45bb6a351348.png"
+  ],
+  "cleanup": {
+    "complete": true,
+    "recipesRemaining": 0,
+    "recipeIngredientsRemaining": 0,
+    "recipeStepsRemaining": 0,
+    "ingredientsRemaining": 0,
+    "imagesRemoved": 1,
+    "storagePathsRemaining": 0,
+    "anonymousProbeAbsent": true,
+    "profileCount": 1
+  },
+  "finishedAt": "2026-12-02T12:36:46.414Z"
+}

@@ -1,0 +1,22 @@
+{
+  "deletedRecipes": [],
+  "deletedStorageObjects": [],
+  "deletedFavorites": {
+    "TEST_USER_A": 0,
+    "TEST_USER_B": 0
+  },
+  "postCleanupVerification": {
+    "publishedRecipesCount": 100,
+    "wikiMissingCount": 0,
+    "extraPublishedCount": 0,
+    "ingredientsCount": 207,
+    "recipeIngredientsCount": 1000,
+    "recipeStepsCount": 351,
+    "remainingTestRecipes": 0,
+    "remainingStorageA": 0,
+    "remainingStorageB": 0,
+    "remainingStorageSystem": 0,
+    "remainingFavoritesA": 0,
+    "remainingFavoritesB": 0
+  }
+}

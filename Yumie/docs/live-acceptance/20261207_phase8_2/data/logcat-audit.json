@@ -1,0 +1,9 @@
+{
+  "capturedAt": "2026-12-07T19:39:41.191Z",
+  "totalLogcatLines": 169124,
+  "appLines": 2742,
+  "appCrashes": 0,
+  "credentialLeaks": 0,
+  "favorites403HitsInApp": 0,
+  "scope": "Logcat across Phase 8.2 live Emulator test session; raw logs not persisted"
+}

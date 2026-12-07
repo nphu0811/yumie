@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi" class="auth-checking">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duyệt công thức — Yumie Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body data-page="approvals" data-base-path="..">
+  <div id="auth-guard-loader" class="auth-guard-loader" role="status" aria-live="polite">
+    <div class="auth-guard-loader-box">
+      <span class="btn-spinner auth-guard-spinner" aria-hidden="true"></span>
+      <div class="auth-guard-loader-title">Đang xác minh quyền quản trị Yumie...</div>
+      <div class="auth-guard-loader-sub">Kiểm tra phiên Supabase Auth và quyền Admin</div>
+    </div>
+  </div>
+  <a class="skip-link" href="#main-content">Chuyển tới hàng đợi duyệt công thức</a>
+
+  <div class="app-shell">
+    <!-- Fixed Left Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Điều hướng quản trị Yumie">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-row">
+          <a class="brand-link" href="../index.html">
+            <img class="brand-logo" src="../assets/icons/yumie-logo.svg" alt="Logo Yumie Admin" width="38" height="38">
+            <span class="brand-meta">
+              <span class="brand-title">Yumie Admin</span>
+              <span class="brand-subtitle">Quản trị kho công thức</span>
+            </span>
+          </a>
+          <button id="sidebar-close-btn" type="button" class="sidebar-close-btn" aria-label="Đóng thanh điều hướng">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Danh mục trang quản trị">
+          <div class="nav-section">
+            <span class="nav-section-label">Tổng quan</span>
+            <ul class="nav-list">
+              <li>
+                <a class="nav-link" href="../index.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+                      <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+                      <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+                      <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+                    </svg>
+                    <span>Bảng điều khiển</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="nav-section">
+            <span class="nav-section-label">Nội dung món ăn</span>
+            <ul class="nav-list">
+              <li>
+                <a class="nav-link" href="./recipes.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <span>Quản lý công thức</span>
+                  </span>
+                  <span class="nav-count">—</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link" href="./recipe-form.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+                    </svg>
+                    <span>Soạn công thức</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link" href="./ingredients.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                    </svg>
+                    <span>Nguyên liệu</span>
+                  </span>
+                  <span class="nav-count">—</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link is-active" href="./approvals.html" aria-current="page">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 11l3 3L22 4"></path>
+                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    <span>Duyệt công thức</span>
+                  </span>
+                  <span class="nav-count">—</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="nav-section">
+            <span class="nav-section-label">Cộng đồng</span>
+            <ul class="nav-list">
+              <li>
+                <a class="nav-link" href="./users.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Người dùng</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile-card">
+          <div class="admin-avatar" aria-hidden="true">AD</div>
+          <div class="admin-profile-info">
+            <div class="admin-name">Quản trị viên</div>
+            <div class="admin-role">Đang xác thực…</div>
+          </div>
+        </div>
+        <a class="sidebar-logout-link" href="../login.html" data-logout-btn>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Đăng xuất</span>
+        </a>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Right Workspace -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle-btn" type="button" class="menu-toggle-btn" aria-label="Mở menu điều hướng" aria-controls="app-sidebar" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="topbar-title-group">
+            <h1 class="page-heading">Duyệt công thức</h1>
+            <span class="demo-pill">Hàng đợi pending · Supabase</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="./recipes.html" class="btn btn-secondary topbar-secondary-desktop">&larr; Kho công thức</a>
+          <a href="./recipe-form.html" class="btn btn-primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Thêm công thức mới</span>
+          </a>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content">
+        <div id="ap-error" class="alert alert--error" role="alert" hidden></div>
+        <div id="ap-loading" class="alert alert--info" role="status" hidden>Đang tải công thức chờ duyệt…</div>
+        <!-- Moderation Session Counters -->
+        <section class="kpi-ledger kpi-ledger--3" aria-label="Tiến độ duyệt công thức">
+          <article class="kpi-cell">
+            <div class="kpi-head">
+              <span class="kpi-label">Công thức chờ duyệt</span>
+              <span class="kpi-icon-dot" style="background: var(--color-primary);" aria-hidden="true"></span>
+            </div>
+            <div id="ap-stat-pending" class="kpi-value kpi-value--primary">—</div>
+            <div class="kpi-meta kpi-meta--attention">Theo bộ lọc hiện tại</div>
+          </article>
+
+          <article class="kpi-cell">
+            <div class="kpi-head">
+              <span class="kpi-label">Đã duyệt trong phiên</span>
+              <span class="kpi-icon-dot" style="background: var(--color-success);" aria-hidden="true"></span>
+            </div>
+            <div id="ap-stat-approved" class="kpi-value kpi-value--success">0</div>
+            <div class="kpi-meta">Chuyển sang trạng thái published</div>
+          </article>
+
+          <article class="kpi-cell">
+            <div class="kpi-head">
+              <span class="kpi-label">Đã từ chối trong phiên</span>
+              <span class="kpi-icon-dot" style="background: var(--color-danger);" aria-hidden="true"></span>
+            </div>
+            <div id="ap-stat-rejected" class="kpi-value">0</div>
+            <div class="kpi-meta">Trạng thái rejected</div>
+          </article>
+        </section>
+
+        <!-- Queue Filter Bar -->
+        <section class="status-strip-card" aria-label="Bộ lọc chế độ xem hàng đợi duyệt">
+          <div class="status-strip-header">
+            <h2 class="section-title">Chế độ xem hàng đợi kiểm duyệt</h2>
+            <button id="ap-refresh-btn" type="button" class="btn btn-secondary btn-sm">Tải lại hàng đợi</button>
+          </div>
+          <div class="status-strip-legend"><span class="section-caption">Danh sách chỉ hiển thị công thức đang chờ duyệt (pending).</span></div>
+        </section>
+
+        <!-- Split Master-Detail Approval Workbench -->
+        <section class="approvals-workbench" aria-label="Khu vực kiểm duyệt chi tiết công thức">
+          <!-- Left Queue List -->
+          <div class="approval-queue-card">
+            <div class="approval-queue-search">
+              <div class="input-wrap">
+                <svg class="input-leading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <label class="sr-only" for="ap-search-input">Tìm công thức chờ duyệt</label>
+                <input id="ap-search-input" type="search" class="input input--with-icon" placeholder="Tìm theo tên món ăn...">
+              </div>
+            </div>
+
+            <ul id="ap-queue-list" class="approval-queue-items">
+              <!-- Rendered by js/approvals.js -->
+            </ul>
+
+            <div id="ap-queue-empty" class="empty-state" hidden>
+              <h3 class="empty-state-title">Không còn công thức trong mục này</h3>
+              <p class="empty-state-desc">Không có công thức pending phù hợp. Hãy thử đổi từ khóa hoặc tải lại hàng đợi.</p>
+            </div>
+            <nav id="ap-pagination" class="pagination-controls" aria-label="Phân trang công thức chờ duyệt"></nav>
+          </div>
+
+          <!-- Right Inspection & Moderation Panel -->
+          <div id="ap-inspector-card" class="approval-inspector-card">
+            Chọn công thức để xem chi tiết.
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="../js/vendor/supabase.min.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/recipe-dao.js"></script>
+  <script src="../js/page-ui.js"></script>
+  <script src="../js/approval-dao.js"></script>
+  <script src="../js/approvals.js"></script>
+  <script src="../js/dashboard-dao.js"></script>
+  <script src="../js/navigation.js"></script>
+</body>
+</html>

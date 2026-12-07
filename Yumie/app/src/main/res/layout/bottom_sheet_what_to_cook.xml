@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/sheetWhatToCook"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:orientation="vertical"
+    tools:context=".fragments.WhatToCookBottomSheet">
+
+    <!-- Drag Handle -->
+    <View
+        android:layout_width="42dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_drag_handle" />
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_lg"
+        android:paddingTop="@dimen/space_md"
+        android:paddingEnd="@dimen/space_sm">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvSurveyTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/survey_title"
+                android:textAppearance="@style/TextAppearance.Yumie.Headline"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/tvSurveySubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/survey_subtitle"
+                android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/btnCloseSurvey"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:contentDescription="@string/action_close">
+
+            <FrameLayout
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_icon_circle_peach">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_close"
+                    app:tint="@color/yumie_text_primary" />
+            </FrameLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Scrollable Survey Groups -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_base"
+        android:layout_weight="1"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_lg"
+            android:paddingEnd="@dimen/space_lg"
+            android:paddingBottom="@dimen/space_lg">
+
+            <!-- Group 1: Bữa ăn -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/survey_group_meal"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupMeal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="6dp"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMealMorning"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_meal_morning" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMealNoon"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="@string/survey_meal_noon" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMealEvening"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_meal_evening" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Group 2: Thời gian nấu -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/survey_group_time"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="6dp"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTimeUnder15"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_time_under_15" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTime15To30"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="@string/survey_time_15_30" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTimeOver30"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_time_over_30" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Group 3: Sở thích -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/survey_group_preference"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupPreference"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="6dp"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPrefSavory"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="@string/survey_pref_savory" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPrefBroth"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_pref_broth" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPrefVegan"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_pref_vegan" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPrefAnything"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_pref_anything" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Group 4: Nguyên liệu có sẵn -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/survey_group_ingredients"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupIngredients"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="6dp"
+                app:singleSelection="false">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipIngEgg"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="@string/survey_ing_egg" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipIngMeat"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="@string/survey_ing_meat" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipIngFish"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_ing_fish" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipIngVeggie"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_ing_veggie" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipIngTofu"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_ing_tofu" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipIngTomato"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_ing_tomato" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipIngChicken"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_ing_chicken" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipIngNoodle"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/survey_ing_noodle" />
+            </com.google.android.material.chip.ChipGroup>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Sticky Bottom Action Bar -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/yumie_divider" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/yumie_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_lg"
+        android:paddingTop="14dp"
+        android:paddingEnd="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_lg">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSurveyReset"
+            style="@style/Widget.Yumie.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/button_primary_height"
+            android:layout_marginEnd="@dimen/space_md"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="@string/action_reset"
+            app:cornerRadius="@dimen/radius_md" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSurveyFind"
+            style="@style/Widget.Yumie.Button.Primary"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/button_primary_height"
+            android:layout_weight="1"
+            android:text="@string/survey_cta_find"
+            app:icon="@drawable/ic_sparkle"
+            app:iconGravity="textStart"
+            app:iconPadding="8dp"
+            app:iconSize="18dp" />
+    </LinearLayout>
+
+</LinearLayout>

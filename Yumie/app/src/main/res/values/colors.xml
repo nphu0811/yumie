@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Brand Palette -->
+    <color name="yumie_primary">#F97345</color>
+    <color name="yumie_primary_dark">#EA592D</color>
+    <color name="yumie_primary_text_accent">#C8431B</color>
+    <color name="yumie_cream_bg">#FFF9F3</color>
+    <color name="yumie_surface">#FFFFFF</color>
+    <color name="yumie_surface_warm">#FFF3E8</color>
+    <color name="yumie_light_peach">#FFE8D8</color>
+    <color name="yumie_peach_pressed">#FAD6BE</color>
+
+    <!-- Text Colors -->
+    <color name="yumie_text_primary">#292522</color>
+    <color name="yumie_text_secondary">#817971</color>
+    <color name="yumie_text_muted">#6E665F</color>
+    <color name="yumie_text_on_primary">#FFFFFF</color>
+    <color name="yumie_text_on_primary_soft">#FFF2EA</color>
+
+    <!-- Fresh Green & Positive States -->
+    <color name="yumie_fresh_green">#4A9568</color>
+    <color name="yumie_fresh_green_text">#2F6E48</color>
+    <color name="yumie_fresh_green_bg">#E8F5EE</color>
+    <color name="yumie_fresh_green_border">#C4E4D1</color>
+
+    <!-- Warm Borders, Dividers & Overlays -->
+    <color name="yumie_border">#EFE5DC</color>
+    <color name="yumie_divider">#F3EBE3</color>
+    <color name="yumie_handle">#D9CFC6</color>
+    <color name="yumie_badge_overlay">#EBFFFFFF</color>
+    <color name="yumie_scrim_top">#59292522</color>
+    <color name="yumie_scrim_bottom">#80292522</color>
+    <color name="yumie_dim_backdrop">#66292522</color>
+    <color name="yumie_star_amber">#F59E0B</color>
+    <color name="yumie_splash_ring">#1AF97345</color>
+    <color name="yumie_splash_hero_bg">#241C17</color>
+    <color name="yumie_facebook_blue">#1877F2</color>
+    <color name="yumie_google_stroke">#E4D7CC</color>
+    <color name="yumie_danger_red">#C93B3B</color>
+
+    <!-- Standard Fallbacks -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

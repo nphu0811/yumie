@@ -1,0 +1,698 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/addEditRecipeRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/yumie_cream_bg"
+    android:fitsSystemWindows="true"
+    tools:context=".activities.AddEditRecipeActivity">
+
+    <!-- Top App Bar -->
+    <LinearLayout
+        android:id="@+id/topBarAddRecipe"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_sm"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingEnd="@dimen/space_base"
+        android:paddingBottom="@dimen/space_sm"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <FrameLayout
+            android:id="@+id/btnFormBack"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:contentDescription="@string/action_back">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/yumie_text_primary" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvFormTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/form_title_add"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
+
+            <TextView
+                android:id="@+id/tvFormSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/form_subtitle"
+                android:textAppearance="@style/TextAppearance.Yumie.Caption" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Loading Overlay when loading existing recipe for edit -->
+    <LinearLayout
+        android:id="@+id/layoutFormLoading"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/layoutFormBottomBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topBarAddRecipe">
+
+        <ProgressBar
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:indeterminateTint="@color/yumie_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Đang tải dữ liệu công thức..."
+            android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
+    </LinearLayout>
+
+    <!-- Scrollable Form -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollAddEditForm"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="@dimen/space_xl"
+        app:layout_constraintBottom_toTopOf="@id/layoutFormBottomBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topBarAddRecipe">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_lg"
+            android:paddingTop="@dimen/space_sm"
+            android:paddingEnd="@dimen/space_lg">
+
+            <!-- Rejection or status note banner -->
+            <TextView
+                android:id="@+id/tvFormStatusBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_md"
+                android:background="@drawable/bg_badge_peach"
+                android:padding="12dp"
+                android:textAppearance="@style/TextAppearance.Yumie.Caption"
+                android:textColor="@color/yumie_primary_text_accent"
+                android:visibility="gone" />
+
+            <!-- 1. Hình ảnh món ăn -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/form_photo_label"
+                    android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnClearFormPhoto"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="0dp"
+                    android:text="Xóa ảnh"
+                    android:textAllCaps="false"
+                    android:textColor="@color/yumie_danger_red"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/boxUploadPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="184dp"
+                android:layout_marginTop="@dimen/space_sm"
+                android:background="@drawable/bg_image_upload_dashed"
+                android:padding="6dp">
+
+                <ImageView
+                    android:id="@+id/ivFormPhotoPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/form_photo_label"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/layoutFormPhotoPlaceholder"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_base">
+
+                    <FrameLayout
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_icon_circle_peach">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@string/form_photo_cta"
+                            android:src="@drawable/ic_camera_add"
+                            app:tint="@color/yumie_primary_dark" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="@font/be_vietnam_pro_bold"
+                        android:text="@string/form_photo_cta"
+                        android:textColor="@color/yumie_primary_text_accent"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:id="@+id/tvFormPhotoStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/form_photo_hint"
+                        android:textAppearance="@style/TextAppearance.Yumie.Caption" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- 2. Tên món & Mô tả ngắn -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/form_name_label"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilRecipeName"
+                style="@style/Widget.Yumie.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etRecipeName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_regular"
+                    android:hint="@string/form_name_hint"
+                    android:inputType="textCapSentences"
+                    android:textColor="@color/yumie_text_primary"
+                    android:textSize="14.5sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base"
+                android:text="Mô tả ngắn (không bắt buộc)"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleSmall" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Yumie.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etRecipeDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top|start"
+                    android:hint="VD: Món ăn thanh đạm, đưa cơm cho bữa tối..."
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:minLines="2"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- 3. Bữa ăn phù hợp (multi-select matching meal_types) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="Bữa ăn phù hợp"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFormMealTypes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                app:chipSpacingHorizontal="8dp"
+                app:singleSelection="false">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormMealBreakfast"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/cat_breakfast" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormMealLunch"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="@string/cat_lunch" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormMealDinner"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="@string/cat_dinner" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Loại món ăn (dish_type) + is_soup -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base"
+                android:text="Loại món ăn"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFormDishType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormDishSavory"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="Món mặn" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormDishBroth"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="Món nước" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormDishVegan"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/cat_vegan" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormDishOther"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="Khác" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <CheckBox
+                android:id="@+id/cbFormIsSoup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/be_vietnam_pro_regular"
+                android:text="Có nước dùng / là món canh"
+                android:textColor="@color/yumie_text_primary"
+                android:textSize="13.5sp" />
+
+            <!-- 4. Thời gian sơ chế, thời gian nấu & Khẩu phần -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sơ chế (phút)"
+                        android:textAppearance="@style/TextAppearance.Yumie.TitleSmall" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Yumie.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        app:hintEnabled="false">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etRecipePrepTime"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="VD: 10"
+                            android:inputType="number"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Nấu (phút)"
+                        android:textAppearance="@style/TextAppearance.Yumie.TitleSmall" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Yumie.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        app:hintEnabled="false">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etRecipeCookTime"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/form_time_hint"
+                            android:inputType="number"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/form_servings_label"
+                        android:textAppearance="@style/TextAppearance.Yumie.TitleSmall" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Yumie.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        app:hintEnabled="false">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etRecipeServings"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="VD: 2"
+                            android:inputType="number"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <CheckBox
+                android:id="@+id/cbFormTimeEstimate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/be_vietnam_pro_regular"
+                android:text="Thời gian là ước lượng"
+                android:textColor="@color/yumie_text_secondary"
+                android:textSize="13sp" />
+
+            <!-- Độ khó & Mức chi phí -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/form_difficulty_label"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleSmall" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFormDifficulty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormDiffEasy"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="@string/diff_easy" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormDiffMedium"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/diff_medium" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormDiffHard"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/diff_hard" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base"
+                android:text="Mức chi phí"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleSmall" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFormCost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCostLow"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="Tiết kiệm" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCostMedium"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="Vừa phải" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCostHigh"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="Cao" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- 5. Nguyên liệu động -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/form_ingredients_label"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <TextView
+                android:id="@+id/tvFormIngredientsHelper"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Chọn từ kho nguyên liệu hoặc nhập tên nguyên liệu mới kèm định lượng."
+                android:textAppearance="@style/TextAppearance.Yumie.Caption" />
+
+            <LinearLayout
+                android:id="@+id/layoutIngredientsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddIngredientRow"
+                style="@style/Widget.Yumie.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                android:text="@string/form_add_ingredient" />
+
+            <!-- 6. Các bước thực hiện động -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/form_steps_label"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <LinearLayout
+                android:id="@+id/layoutStepsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddStepRow"
+                style="@style/Widget.Yumie.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                android:text="@string/form_add_step" />
+
+            <!-- Mẹo nấu ăn -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/form_tip_label"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleSmall" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Yumie.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etRecipeTip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top|start"
+                    android:hint="@string/form_tip_hint"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:minLines="2"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Sticky Bottom Action Bar -->
+    <LinearLayout
+        android:id="@+id/layoutFormBottomBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/yumie_surface"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/yumie_divider" />
+
+        <TextView
+            android:id="@+id/tvFormSavingStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="6dp"
+            android:textAppearance="@style/TextAppearance.Yumie.Caption"
+            android:textColor="@color/yumie_primary_text_accent"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_lg"
+            android:paddingTop="10dp"
+            android:paddingEnd="@dimen/space_lg"
+            android:paddingBottom="12dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveDraft"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/button_primary_height"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/be_vietnam_pro_bold"
+                android:text="@string/form_cta_save_draft"
+                android:textAllCaps="false"
+                android:textColor="@color/yumie_primary_text_accent"
+                app:cornerRadius="@dimen/radius_pill"
+                app:strokeColor="@color/yumie_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSubmitPending"
+                style="@style/Widget.Yumie.Button.Primary"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/button_primary_height"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1.3"
+                android:text="@string/form_cta_submit_pending" />
+        </LinearLayout>
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

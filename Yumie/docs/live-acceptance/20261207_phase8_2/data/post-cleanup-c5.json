@@ -1,0 +1,35 @@
+{
+  "deletedRecipes": [
+    {
+      "id": "25a802ac-bd1f-42a3-ba5b-8047333a3ed2",
+      "title": "[YUMIE_TEST_20261207_82] Khoai lang chanh v3",
+      "prevStatus": "published",
+      "http": 200
+    }
+  ],
+  "deletedStorageObjects": [
+    {
+      "owner": "TEST_USER_A",
+      "path": "users/ddee8101-2078-42d7-8fad-b974b2937b74/8414d74c-ea22-43b0-8add-3491e22b45a3.png",
+      "status": 200
+    }
+  ],
+  "deletedFavorites": {
+    "TEST_USER_A": 0,
+    "TEST_USER_B": 0
+  },
+  "postCleanupVerification": {
+    "publishedRecipesCount": 100,
+    "wikiMissingCount": 0,
+    "extraPublishedCount": 0,
+    "ingredientsCount": 207,
+    "recipeIngredientsCount": 1210,
+    "recipeStepsCount": 351,
+    "remainingTestRecipes": 0,
+    "remainingStorageA": 0,
+    "remainingStorageB": 0,
+    "remainingStorageSystem": 0,
+    "remainingFavoritesA": 0,
+    "remainingFavoritesB": 0
+  }
+}

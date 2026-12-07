@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập — Yumie Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/global.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <link rel="stylesheet" href="./css/components.css">
+</head>
+<body data-page="login" data-base-path=".">
+  <a class="skip-link" href="#login-main">Chuyển tới biểu mẫu đăng nhập</a>
+
+  <div class="login-page">
+    <!-- Left Brand Panel (Desktop) -->
+    <aside class="login-brand-panel" aria-label="Thông tin thương hiệu Yumie Admin">
+      <div class="login-brand-head">
+        <img class="brand-logo" src="./assets/icons/yumie-logo.svg" alt="Logo Yumie Admin" width="40" height="40">
+        <div class="brand-meta">
+          <span class="brand-title">Yumie Admin</span>
+          <span class="brand-subtitle">Cổng quản trị nội dung ẩm thực</span>
+        </div>
+      </div>
+
+      <div class="login-brand-copy">
+        <h2 class="login-slogan">Không biết nấu gì? Để Yumie chọn giúp!</h2>
+        <p class="login-desc">
+          Không gian làm việc nội bộ dành cho biên tập viên và quản trị viên Yumie — chuẩn hóa công thức, quản lý nguyên liệu và kiểm duyệt món ăn đồng bộ với ứng dụng Yumie Android.
+        </p>
+
+        <div class="login-catalog-preview" aria-label="Ảnh minh họa món ăn trong kho công thức Yumie">
+          <div class="login-dish-frame">
+            <img src="./assets/images/pho-bo.jpg" alt="Phở Bò Tái Nạm Truyền Thống" loading="eager">
+          </div>
+          <div class="login-dish-frame">
+            <img src="./assets/images/com-tam.jpg" alt="Cơm Tấm Sườn Bì Chả Trứng" loading="eager">
+          </div>
+          <div class="login-dish-frame">
+            <img src="./assets/images/banh-xeo.jpg" alt="Bánh Xèo Miền Tây Giòn Rụm" loading="eager">
+          </div>
+        </div>
+      </div>
+
+      <div class="login-brand-foot">
+        <span>Đồng bộ hệ sinh thái: Yumie Android · Yumie Admin Web · Supabase</span>
+        <span>Chỉ dành cho tài khoản nội bộ trong bảng private.admin_users</span>
+      </div>
+    </aside>
+
+    <!-- Right Authentication Form Panel -->
+    <main id="login-main" class="login-form-panel">
+      <section class="login-card" aria-labelledby="login-title">
+        <header class="login-card-header">
+          <div class="login-mobile-brand">
+            <img class="brand-logo" src="./assets/icons/yumie-logo.svg" alt="Logo Yumie Admin" width="36" height="36">
+            <div class="brand-meta">
+              <span class="brand-title" style="color: var(--color-text);">Yumie Admin</span>
+              <span class="brand-subtitle" style="color: var(--color-text-muted);">Không biết nấu gì? Để Yumie chọn giúp!</span>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <h1 id="login-title" class="login-heading">Đăng nhập quản trị</h1>
+            <span class="demo-pill">Supabase Auth</span>
+          </div>
+          <p class="login-subheading">
+            Nhập email và mật khẩu quản trị viên Yumie để tiếp tục.
+          </p>
+        </header>
+
+        <!-- Authentication Error Banner -->
+        <div id="login-error-alert" class="alert alert--error" role="alert" hidden>
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div>
+            <strong id="login-error-title">Không thể đăng nhập:</strong>
+            <span id="login-error-text">Email hoặc mật khẩu không chính xác.</span>
+          </div>
+        </div>
+
+        <!-- Session / Logout Status Banner -->
+        <div id="login-info-alert" class="alert alert--info" role="status" hidden>
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div>
+            <span id="login-info-text">Vui lòng đăng nhập bằng tài khoản quản trị để tiếp tục.</span>
+          </div>
+        </div>
+
+        <form id="login-form" class="login-form" novalidate>
+          <div class="field">
+            <label class="field-label" for="login-email">Email quản trị viên</label>
+            <div class="input-wrap">
+              <svg class="input-leading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <polyline points="3 7 12 13 21 7"></polyline>
+              </svg>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                class="input input--with-icon"
+                placeholder="admin@yumie.vn"
+                autocomplete="username"
+                aria-describedby="login-email-error"
+                required
+              >
+            </div>
+            <span id="login-email-error" class="field-error" hidden>Vui lòng nhập địa chỉ email hợp lệ.</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="login-password">Mật khẩu</label>
+            <div class="input-wrap">
+              <svg class="input-leading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                class="input input--with-icon input--with-action"
+                placeholder="Nhập mật khẩu quản trị"
+                autocomplete="current-password"
+                aria-describedby="login-password-error"
+                required
+              >
+              <button
+                id="toggle-password-btn"
+                type="button"
+                class="input-trailing-btn"
+                aria-label="Hiện mật khẩu"
+                aria-pressed="false"
+              >
+                <svg id="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg id="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"></path>
+                  <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-2.16 3.19"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+            <span id="login-password-error" class="field-error" hidden>Vui lòng nhập mật khẩu để kiểm tra giao diện.</span>
+          </div>
+
+          <button id="login-submit-btn" type="submit" class="btn btn-primary btn-lg btn-block">
+            <span id="login-spinner" class="btn-spinner" hidden aria-hidden="true"></span>
+            <span id="login-submit-label">Đăng nhập</span>
+          </button>
+        </form>
+
+        <p class="login-internal-note">
+          Cổng quản trị không hỗ trợ đăng ký tài khoản công khai. Quyền truy cập được xác thực qua Supabase Auth và kiểm tra quyền bằng RPC <code>my_admin_status()</code>.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="./js/vendor/supabase.min.js"></script>
+  <script src="./js/supabase-client.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/ui.js"></script>
+</body>
+</html>

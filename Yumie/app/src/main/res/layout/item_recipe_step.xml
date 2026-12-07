@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Yumie.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="@dimen/space_base">
+
+        <TextView
+            android:id="@+id/tvItemStepNumber"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_step_number"
+            android:fontFamily="@font/be_vietnam_pro_bold"
+            android:gravity="center"
+            android:textColor="@color/yumie_text_on_primary"
+            android:textSize="13.5sp"
+            tools:text="1" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvItemStepTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium"
+                tools:text="Sơ chế nguyên liệu" />
+
+            <TextView
+                android:id="@+id/tvItemStepInstruction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:lineSpacingExtra="4dp"
+                android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
+                android:textColor="@color/yumie_text_primary"
+                tools:text="Rửa sạch nguyên liệu và để ráo nước trước khi chế biến." />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

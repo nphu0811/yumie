@@ -1,0 +1,6 @@
+{
+  "check": "real Supabase anonymous RPC denial",
+  "status": 401,
+  "code": "42501",
+  "message": "permission denied for function admin_save_recipe"
+}

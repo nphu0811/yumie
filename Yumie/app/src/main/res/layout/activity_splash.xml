@@ -1,0 +1,793 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/splashRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/yumie_splash_hero_bg"
+    android:fitsSystemWindows="true"
+    tools:context=".activities.SplashActivity">
+
+    <!-- INNER LAYOUT 1: Running Background Dish Gallery + App Logo Overlay -->
+    <FrameLayout
+        android:id="@+id/layoutWelcomeHero"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!-- 3 Animated Horizontal Food Rows Running in Background -->
+        <LinearLayout
+            android:id="@+id/layoutRunningGallery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="0.9"
+            android:orientation="vertical"
+            android:paddingTop="12dp">
+
+            <!-- Row 1 (glides left) -->
+            <HorizontalScrollView
+                android:id="@+id/hsvBgGallery1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="false"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="false"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/rowBgGallery1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_thit_kho_trung"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_canh_chua_ca"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_bun_thit_xao"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_com_chien_trung"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <!-- Seamless Loop Duplicate Half -->
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_thit_kho_trung"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_canh_chua_ca"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_bun_thit_xao"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_com_chien_trung"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- Row 2 (glides right) -->
+            <HorizontalScrollView
+                android:id="@+id/hsvBgGallery2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:clickable="false"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="false"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/rowBgGallery2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_trung_sot_ca_chua"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_ga_kho_gung"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_dau_hu_sot_ca"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_mi_xao_rau"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <!-- Seamless Loop Duplicate Half -->
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_trung_sot_ca_chua"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_ga_kho_gung"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_dau_hu_sot_ca"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_mi_xao_rau"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- Row 3 (glides left) -->
+            <HorizontalScrollView
+                android:id="@+id/hsvBgGallery3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:clickable="false"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="false"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/rowBgGallery3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_banh_mi_trung"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_canh_bi_thit_bam"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_thit_kho_trung"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_dau_hu_sot_ca"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <!-- Seamless Loop Duplicate Half -->
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_banh_mi_trung"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_canh_bi_thit_bam"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_thit_kho_trung"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="144dp"
+                        android:layout_height="146dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_dau_hu_sot_ca"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+                </LinearLayout>
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <!-- Warm Espresso Scrim for Crisp Logo Legibility -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_welcome_hero_scrim" />
+
+        <!-- Centered App Brand Logo & Slogan (LinearLayout) -->
+        <LinearLayout
+            android:id="@+id/layoutWelcomeBrand"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingStart="28dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="28dp"
+            android:paddingBottom="300dp">
+
+            <ImageView
+                android:id="@+id/ivSplashLogo"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
+                android:contentDescription="@string/app_name"
+                android:elevation="8dp"
+                android:src="@drawable/ic_yumie_logo" />
+
+            <TextView
+                android:id="@+id/tvSplashAppName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:fontFamily="@font/be_vietnam_pro_extrabold"
+                android:letterSpacing="-0.03"
+                android:shadowColor="#66000000"
+                android:shadowDy="2"
+                android:shadowRadius="8"
+                android:text="@string/app_name"
+                android:textColor="@color/white"
+                android:textSize="34sp" />
+
+            <TextView
+                android:id="@+id/tvSplashSlogan"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/be_vietnam_pro_medium"
+                android:gravity="center"
+                android:lineSpacingExtra="3dp"
+                android:shadowColor="#66000000"
+                android:shadowDy="1"
+                android:shadowRadius="6"
+                android:text="@string/app_slogan"
+                android:textColor="@color/yumie_text_on_primary_soft"
+                android:textSize="14.5sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- INNER LAYOUT 2: Top-Rounded Overlapping Login Sheet -->
+    <LinearLayout
+        android:id="@+id/layoutAuthSheet"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="64dp"
+        android:background="@drawable/bg_welcome_auth_sheet"
+        android:clipChildren="true"
+        android:clipToPadding="true"
+        android:elevation="12dp"
+        android:orientation="vertical"
+        app:layout_constrainedHeight="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="1.0">
+
+        <!-- Subtle Sheet Top Pill -->
+        <View
+            android:layout_width="38dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/bg_drag_handle" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollAuthSheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:overScrollMode="never">
+
+            <FrameLayout
+                android:id="@+id/layoutAuthPages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="true"
+                android:clipToPadding="true">
+
+                <!-- PAGE 1: Quick Welcome Options (Google / Facebook + "Đã có tài khoản? Đăng nhập") -->
+                <LinearLayout
+                    android:id="@+id/panelWelcomeOptions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_xl"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="@dimen/space_xl"
+                    android:paddingBottom="@dimen/space_xl">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/auth_welcome_title"
+                        android:textAppearance="@style/TextAppearance.Yumie.Headline"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/auth_welcome_subtitle"
+                        android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLoginGoogle"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="20dp"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="@string/auth_continue_google"
+                        android:textAllCaps="false"
+                        android:textColor="@color/yumie_text_primary"
+                        android:textSize="14.5sp"
+                        app:backgroundTint="@color/yumie_surface"
+                        app:cornerRadius="@dimen/radius_md"
+                        app:icon="@drawable/ic_google"
+                        app:iconGravity="textStart"
+                        app:iconPadding="10dp"
+                        app:iconSize="20dp"
+                        app:iconTint="@null"
+                        app:strokeColor="@color/yumie_google_stroke"
+                        app:strokeWidth="1.2dp" />
+
+                    <!-- Tạm ẩn trên UI production do Facebook yêu cầu xác minh doanh nghiệp; giữ nguyên toàn bộ mã nguồn OAuth PKCE để bật lại khi đủ điều kiện -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLoginFacebook"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="@string/auth_continue_facebook"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="14.5sp"
+                        android:visibility="gone"
+                        app:backgroundTint="@color/yumie_facebook_blue"
+                        app:cornerRadius="@dimen/radius_md"
+                        app:icon="@drawable/ic_facebook"
+                        app:iconGravity="textStart"
+                        app:iconPadding="10dp"
+                        app:iconSize="20dp"
+                        app:iconTint="@color/white" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutSocialProgress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <ProgressBar
+                            android:id="@+id/progressSocialLogin"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:indeterminateTint="@color/yumie_primary" />
+
+                        <TextView
+                            android:id="@+id/tvSocialProgress"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:textAppearance="@style/TextAppearance.Yumie.Caption"
+                            android:textColor="@color/yumie_text_secondary"
+                            tools:text="Đang xác thực tài khoản Google..." />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvSocialError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_badge_peach"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
+                        android:padding="10dp"
+                        android:textColor="@color/yumie_danger_red"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        tools:text="Đăng nhập mạng xã hội thất bại." />
+
+                    <LinearLayout
+                        android:id="@+id/layoutOpenAccountLogin"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="44dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/auth_has_account_prompt"
+                            android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/be_vietnam_pro_bold"
+                            android:text="@string/auth_has_account_action"
+                            android:textColor="@color/yumie_primary_text_accent"
+                            android:textSize="13.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- PAGE 2: Account Login Page (Slides in horizontally; Back btn + Form + Register link) -->
+                <LinearLayout
+                    android:id="@+id/panelAccountLogin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_xl"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="@dimen/space_xl"
+                    android:paddingBottom="@dimen/space_xl"
+                    android:visibility="gone"
+                    tools:visibility="gone">
+
+                    <!-- Back Button to Welcome Social Options -->
+                    <LinearLayout
+                        android:id="@+id/btnBackToWelcome"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="44dp"
+                        android:orientation="horizontal"
+                        android:paddingEnd="12dp">
+
+                        <FrameLayout
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:background="@drawable/bg_icon_circle_peach">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_arrow_back"
+                                app:tint="@color/yumie_primary_dark" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:text="@string/action_back"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/auth_account_title"
+                        android:textAppearance="@style/TextAppearance.Yumie.Headline"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/auth_account_subtitle"
+                        android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilLoginEmail"
+                        style="@style/Widget.Yumie.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:hint="@string/auth_email_hint"
+                        app:startIconDrawable="@drawable/ic_mail"
+                        app:startIconTint="@color/yumie_text_secondary">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etLoginEmail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="emailAddress"
+                            android:fontFamily="@font/be_vietnam_pro_regular"
+                            android:imeOptions="actionNext"
+                            android:importantForAutofill="yes"
+                            android:inputType="textEmailAddress"
+                            android:singleLine="true"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="14.5sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilLoginPassword"
+                        style="@style/Widget.Yumie.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="@string/auth_password_hint"
+                        app:endIconMode="password_toggle"
+                        app:endIconTint="@color/yumie_text_secondary"
+                        app:startIconDrawable="@drawable/ic_lock"
+                        app:startIconTint="@color/yumie_text_secondary">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etLoginPassword"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="password"
+                            android:fontFamily="@font/be_vietnam_pro_regular"
+                            android:imeOptions="actionDone"
+                            android:importantForAutofill="yes"
+                            android:inputType="textPassword"
+                            android:singleLine="true"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="14.5sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        android:id="@+id/tvLoginError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_badge_peach"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
+                        android:padding="10dp"
+                        android:textColor="@color/yumie_danger_red"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        tools:text="Email hoặc mật khẩu không chính xác."
+                        tools:visibility="visible" />
+
+                    <ProgressBar
+                        android:id="@+id/progressLogin"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="12dp"
+                        android:indeterminateTint="@color/yumie_primary"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLoginAccount"
+                        style="@style/Widget.Yumie.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="18dp"
+                        android:text="@string/auth_login_cta" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginBottom="4dp"
+                        android:background="@color/yumie_divider" />
+
+                    <!-- Register New Account Link (shown only inside Account Login page) -->
+                    <LinearLayout
+                        android:id="@+id/layoutGoToRegister"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="44dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/auth_no_account_prompt"
+                            android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/be_vietnam_pro_bold"
+                            android:text="@string/auth_no_account_action"
+                            android:textColor="@color/yumie_primary_text_accent"
+                            android:textSize="13.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- PAGE 3: Session Restore / Offline Retry Panel -->
+                <LinearLayout
+                    android:id="@+id/panelSessionRestore"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_xl"
+                    android:paddingTop="24dp"
+                    android:paddingEnd="@dimen/space_xl"
+                    android:paddingBottom="@dimen/space_xl"
+                    android:visibility="gone"
+                    tools:visibility="gone">
+
+                    <ProgressBar
+                        android:id="@+id/progressSessionRestore"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:indeterminateTint="@color/yumie_primary" />
+
+                    <TextView
+                        android:id="@+id/tvSessionRestoreTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center"
+                        android:text="@string/auth_session_checking"
+                        android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+                    <TextView
+                        android:id="@+id/tvSessionRestoreDesc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:text="@string/auth_session_offline_desc"
+                        android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSessionRetry"
+                        style="@style/Widget.Yumie.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="18dp"
+                        android:text="@string/auth_session_retry"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSessionSwitchAccount"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:text="@string/auth_session_switch_account"
+                        android:textAllCaps="false"
+                        android:textColor="@color/yumie_primary_text_accent"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+            </FrameLayout>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

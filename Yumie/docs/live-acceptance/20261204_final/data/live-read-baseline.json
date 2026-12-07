@@ -1,0 +1,100 @@
+{
+  "timestamp": "2026-12-04T00:54:06.137Z",
+  "scope": "anonymous public visibility only; NOT authenticated acceptance",
+  "recipes": 100,
+  "published": 100,
+  "wiki": 100,
+  "userRecipesVisibleAnon": 0,
+  "nullTime": 12,
+  "estimatedTime": 88,
+  "withImage": 59,
+  "withoutImage": 41,
+  "links": 1210,
+  "steps": 351,
+  "authSettings": {
+    "mailer_autoconfirm": false,
+    "external_email": true
+  },
+  "requests": [
+    {
+      "route": "/rest/v1/recipes?select=*,recipe_ingredients(*,ingredients(*)),recipe_steps(*)&order=id",
+      "method": "GET",
+      "status": 200,
+      "sqlstate": null,
+      "count": "0-99/100",
+      "ms": 2624
+    },
+    {
+      "route": "/rest/v1/ingredients?select=*&limit=0",
+      "method": "GET",
+      "status": 206,
+      "sqlstate": null,
+      "count": "*/207",
+      "ms": 234
+    },
+    {
+      "route": "/rest/v1/favorites?select=*&limit=0",
+      "method": "GET",
+      "status": 401,
+      "sqlstate": "42501",
+      "count": null,
+      "ms": 675
+    },
+    {
+      "route": "/rest/v1/profiles?select=*&limit=0",
+      "method": "GET",
+      "status": 401,
+      "sqlstate": "42501",
+      "count": null,
+      "ms": 237
+    },
+    {
+      "route": "/rest/v1/recipe_ingredients?select=*&limit=0",
+      "method": "GET",
+      "status": 206,
+      "sqlstate": null,
+      "count": "*/1210",
+      "ms": 211
+    },
+    {
+      "route": "/rest/v1/recipe_steps?select=*&limit=0",
+      "method": "GET",
+      "status": 206,
+      "sqlstate": null,
+      "count": "*/351",
+      "ms": 218
+    },
+    {
+      "route": "/auth/v1/settings",
+      "method": "GET",
+      "status": 200,
+      "sqlstate": null,
+      "count": null,
+      "ms": 548
+    },
+    {
+      "route": "/rest/v1/rpc/user_save_recipe",
+      "method": "POST",
+      "status": 401,
+      "sqlstate": "42501",
+      "count": null,
+      "ms": 214
+    },
+    {
+      "route": "/rest/v1/rpc/admin_review_recipe",
+      "method": "POST",
+      "status": 401,
+      "sqlstate": "42501",
+      "count": null,
+      "ms": 195
+    },
+    {
+      "route": "/storage/v1/object/list/recipe-images",
+      "method": "POST",
+      "status": 200,
+      "sqlstate": null,
+      "count": null,
+      "ms": 297
+    }
+  ]
+}

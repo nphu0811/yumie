@@ -1,0 +1,77 @@
+{
+  "adminPagesSmoke": {
+    "pagesChecked": [
+      {
+        "path": "/index.html",
+        "title": "Tổng quan — Yumie Admin",
+        "url": "http://127.0.0.1:8081/index.html"
+      },
+      {
+        "path": "/pages/recipes.html",
+        "title": "Quản lý công thức — Yumie Admin",
+        "url": "http://127.0.0.1:8081/pages/recipes.html"
+      },
+      {
+        "path": "/pages/ingredients.html",
+        "title": "Quản lý nguyên liệu — Yumie Admin",
+        "url": "http://127.0.0.1:8081/pages/ingredients.html"
+      },
+      {
+        "path": "/pages/approvals.html",
+        "title": "Duyệt công thức — Yumie Admin",
+        "url": "http://127.0.0.1:8081/pages/approvals.html"
+      },
+      {
+        "path": "/pages/users.html",
+        "title": "Quản lý người dùng — Yumie Admin",
+        "url": "http://127.0.0.1:8081/pages/users.html"
+      }
+    ],
+    "pageErrorsCount": 0
+  },
+  "bug3Retest": {
+    "emptyValidationRejected": true,
+    "createDraft1": {
+      "id": "25a802ac-bd1f-42a3-ba5b-8047333a3ed2",
+      "img1Http": 200,
+      "storageCount": 1
+    },
+    "saveFailureRetainedOldPhoto": {
+      "img1Http": 200,
+      "storageCount": 1
+    },
+    "bug3DraftPhotoReplace": {
+      "oldImg1OriginStatus": 400,
+      "newImg2Status": 200,
+      "storageCountForA": 1,
+      "storageNamesForA": [
+        "4f8c6a29-6b18-4047-abbd-e3bcd428e4ad.png"
+      ]
+    },
+    "pendingLock": {
+      "delButtonsOnPending": 0,
+      "openedActivity": "com.example.yumie/com.example.yumie.activities.RecipeDetailActivity"
+    },
+    "pendingRecipeId": "25a802ac-bd1f-42a3-ba5b-8047333a3ed2",
+    "img2Url": "https://piwsivlnxrmxltcdihch.supabase.co/storage/v1/object/public/recipe-images/users/ddee8101-2078-42d7-8fad-b974b2937b74/4f8c6a29-6b18-4047-abbd-e3bcd428e4ad.png",
+    "bug3RejectedPhotoReplace": {
+      "oldImg2OriginStatus": 400,
+      "newImg3Status": 200,
+      "storageCountForA": 1,
+      "storageNamesForA": [
+        "8414d74c-ea22-43b0-8add-3491e22b45a3.png"
+      ]
+    },
+    "publishedExploreAndFavoritePass": {
+      "countTxt": "1 / 101 món",
+      "favoritedInserted": true
+    }
+  },
+  "googleUserCleanAfterTests": {
+    "userId": "e4f04cc7-c332-41fc-8314-687de8aa00c3",
+    "profileRows": 1,
+    "avatarIsHttps": true,
+    "remainingRecipes": 0,
+    "remainingStorageObjects": 0
+  }
+}

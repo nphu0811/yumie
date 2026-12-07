@@ -1,0 +1,97 @@
+[
+  {
+    "antipattern": "cream-palette",
+    "name": "Cream / beige palette",
+    "description": "A warm cream or beige page background has become the default \"tasteful\" AI surface, reached for by reflex. Choose a background that comes from a deliberate palette, not the safe warm off-white.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin\\index.html",
+    "line": 0,
+    "snippet": "cream/beige page background rgb(255, 249, 243)"
+  },
+  {
+    "antipattern": "em-dash-overuse",
+    "name": "Em-dash overuse",
+    "description": "Em-dash saturation in body copy is an AI cadence tell. Advisory only: humans use em-dashes legitimately, so this fires only on saturation — at least 8 em-dashes (— or --) at a density near one per 500 characters of body text — never on a long article that uses a few. Prefer commas, colons, periods, or parentheses.",
+    "severity": "advisory",
+    "category": "slop",
+    "file": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin\\index.html",
+    "line": 0,
+    "snippet": "13 em-dashes in body text",
+    "advisory": true
+  },
+  {
+    "antipattern": "cream-palette",
+    "name": "Cream / beige palette",
+    "description": "A warm cream or beige page background has become the default \"tasteful\" AI surface, reached for by reflex. Choose a background that comes from a deliberate palette, not the safe warm off-white.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin\\pages\\approvals.html",
+    "line": 0,
+    "snippet": "cream/beige page background rgb(255, 249, 243)"
+  },
+  {
+    "antipattern": "cream-palette",
+    "name": "Cream / beige palette",
+    "description": "A warm cream or beige page background has become the default \"tasteful\" AI surface, reached for by reflex. Choose a background that comes from a deliberate palette, not the safe warm off-white.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin\\pages\\users.html",
+    "line": 0,
+    "snippet": "cream/beige page background rgb(255, 249, 243)"
+  },
+  {
+    "antipattern": "cream-palette",
+    "name": "Cream / beige palette",
+    "description": "A warm cream or beige page background has become the default \"tasteful\" AI surface, reached for by reflex. Choose a background that comes from a deliberate palette, not the safe warm off-white.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin\\pages\\recipe-form.html",
+    "line": 0,
+    "snippet": "cream/beige page background rgb(255, 249, 243)"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin\\pages\\recipes.html",
+    "line": 0,
+    "snippet": "background rgb(184, 56, 43) on button \"Xóa công thức\" is outside DESIGN.md colors",
+    "advisory": true,
+    "ignoreValue": "rgb(184, 56, 43)"
+  },
+  {
+    "antipattern": "cream-palette",
+    "name": "Cream / beige palette",
+    "description": "A warm cream or beige page background has become the default \"tasteful\" AI surface, reached for by reflex. Choose a background that comes from a deliberate palette, not the safe warm off-white.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin\\pages\\recipes.html",
+    "line": 0,
+    "snippet": "cream/beige page background rgb(255, 249, 243)"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin\\pages\\ingredients.html",
+    "line": 0,
+    "snippet": "background rgb(184, 56, 43) on button \"Xóa nguyên liệu\" is outside DESIGN.md colors",
+    "advisory": true,
+    "ignoreValue": "rgb(184, 56, 43)"
+  },
+  {
+    "antipattern": "cream-palette",
+    "name": "Cream / beige palette",
+    "description": "A warm cream or beige page background has become the default \"tasteful\" AI surface, reached for by reflex. Choose a background that comes from a deliberate palette, not the safe warm off-white.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin\\pages\\ingredients.html",
+    "line": 0,
+    "snippet": "cream/beige page background rgb(255, 249, 243)"
+  }
+]

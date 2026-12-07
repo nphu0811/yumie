@@ -1,0 +1,80 @@
+{
+  "section9_bug1": {
+    "initialDbCounts": {
+      "userA": 0,
+      "userB": 0
+    },
+    "targetRecipe": {
+      "id": "7cc7b1fb-f4e6-45dd-9561-5c9fd04d67df",
+      "title": "Ba chỉ kho nấm đông cô"
+    },
+    "step1_homeAdd": {
+      "activity": "com.example.yumie/com.example.yumie.activities.MainActivity",
+      "dbCount": 1,
+      "matchedHome": true,
+      "sessionGenUnchanged": true
+    },
+    "step2_exploreSync": {
+      "searchQuery": "Ba chi kho",
+      "heartDesc": "Bỏ yêu thích"
+    },
+    "step3_detailSync": {
+      "heartDesc": "Bỏ yêu thích"
+    },
+    "step4_favoritesAndRestart": {
+      "favCountText": "1 món",
+      "favTitles": [
+        "Ba chỉ kho nấm đông cô"
+      ],
+      "persistedAfterForceStop": true
+    },
+    "step5_duplicateIdempotent": {
+      "httpStatus": 201,
+      "dbCountAfterDuplicate": 1
+    },
+    "step6_unfavorite": {
+      "dbCount": 0,
+      "hasEmptyCta": true
+    },
+    "step7_rapidTap": {
+      "stayedInDetail": true,
+      "dbCount": 1
+    },
+    "step8_offlineAction": {
+      "stayedInMain": true,
+      "revertedCountVisible": "1 món",
+      "dbCountAfterReconnect": 1
+    },
+    "step9_tokenRefresh": {
+      "expBefore": 1796667012,
+      "expForced": 1700000000,
+      "expAfter": 1796667125,
+      "dbCountAfterRefreshUnfav": 0,
+      "dbCountAfterRefreshReadd": 1
+    },
+    "step10_11_accountSwitchAndRls": {
+      "genBeforeLogout": 1,
+      "genAfterSwitchB": 3,
+      "userBFavEmptyUi": true,
+      "userBReadAFavorites": {
+        "status": 200,
+        "rows": 0
+      },
+      "userBInsertAFavorite": {
+        "status": 403,
+        "body": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"favorites\\\"\"}"
+      },
+      "userBDeleteAFavorite": {
+        "status": 200,
+        "affectedRows": 0
+      },
+      "userAFavIntactCount": 1
+    },
+    "step12_http403Probe": {
+      "livePatch403Status": 403,
+      "livePatch403Body": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT UPDATE ON public.favorites TO authenticated;\",\"message\":\"permission denied for table favorites\"}",
+      "liveCrossUserPost403Status": 403,
+      "appRemainedInMainActivityDuringAllOps": true
+    }
+  }
+}

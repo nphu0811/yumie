@@ -1,0 +1,64 @@
+{
+  "homeStatus": "Mới cập nhật từ Supabase • Đang hiển thị 15/100 công thức",
+  "exploreInitial": "100 / 100 món",
+  "searchPhoBo": {
+    "countTxt": "1 / 100 món",
+    "title": "Phở bò",
+    "timeBadge": "Khoảng 445 phút"
+  },
+  "detailPhoBo": {
+    "title": "Phở bò",
+    "prepCook": "Khoảng 25p • 420p",
+    "difficulty": "Khó",
+    "ingCount": "20 nguyên liệu",
+    "stepsCount": "5 bước",
+    "license": "CC BY-SA 4.0",
+    "startCookingStep1": "Bước 1/5 — Xào thơm hành tây"
+  },
+  "nullTimeBunOc": {
+    "countTxt": "1 / 100 món",
+    "title": "Bún ốc",
+    "timeBadge": "Chưa rõ thời gian"
+  },
+  "placeholderBunXaoChay": {
+    "countTxt": "1 / 100 món",
+    "title": "Bún xào chay",
+    "timeBadge": "Khoảng 30 phút"
+  },
+  "searchTrung": "10 / 100 món",
+  "searchDauHu": {
+    "countTxt": "1 / 100 món",
+    "title": "Canh nấm đậu hũ trứng"
+  },
+  "accentedChips": {
+    "Phở bò": "1 / 100 món",
+    "Trứng": "10 / 100 món",
+    "Đậu hũ": "1 / 100 món"
+  },
+  "emptySearch": {
+    "countTxt": "0 / 100 món",
+    "emptyVisible": true,
+    "restoredAfterClear": "100 / 100 món"
+  },
+  "categories": {
+    "breakfast": "43 / 100 món",
+    "lunch": "93 / 100 món",
+    "dinner": "92 / 100 món",
+    "quick": "35 / 100 món",
+    "vegan": "13 / 100 món",
+    "soup": "27 / 100 món"
+  },
+  "filterCombo": {
+    "under30": "22 / 100 món",
+    "under30Easy": "22 / 100 món",
+    "under30EasyBudget": "16 / 100 món",
+    "under30EasyBudgetHasImage": "5 / 100 món"
+  },
+  "offlineRefresh": "Lỗi tải dữ liệu",
+  "onlineRecoveryCount": "1 / 100 món",
+  "rotation": {
+    "rotActivity": "com.example.yumie/com.example.yumie.activities.MainActivity",
+    "hasExploreCountInLandscape": false
+  },
+  "tabSwitchingPass": true
+}

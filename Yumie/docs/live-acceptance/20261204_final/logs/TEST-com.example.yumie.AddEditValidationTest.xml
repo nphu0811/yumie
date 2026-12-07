@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.yumie.AddEditValidationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T19:08:59.070Z" hostname="CHIPIU" time="0.076">
+  <properties/>
+  <testcase name="buildUserSaveRpcBody_neverIncludesGeneratedTotalMinutes" classname="com.example.yumie.AddEditValidationTest" time="0.039"/>
+  <testcase name="storageHelper_validatesAllowedImageMimeExtensionSizeAndUserPath" classname="com.example.yumie.AddEditValidationTest" time="0.007"/>
+  <testcase name="validate_pendingRequiresAtLeastOneIngredientAndStep" classname="com.example.yumie.AddEditValidationTest" time="0.001"/>
+  <testcase name="validate_enforcesSchemaV2BoundsAndStepMinLength" classname="com.example.yumie.AddEditValidationTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

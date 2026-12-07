@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Identity -->
+    <string name="app_name">Yumie</string>
+    <string name="app_slogan">Không biết nấu gì? Để Yumie chọn giúp!</string>
+    <string name="splash_tagline">Góc bếp ấm áp cho bữa cơm mỗi ngày</string>
+    <string name="splash_version">Phiên bản 1.0</string>
+
+    <!-- Welcome, Login & Register -->
+    <string name="auth_welcome_title">Chào mừng đến với Yumie</string>
+    <string name="auth_welcome_subtitle">Đăng nhập nhanh để lưu công thức tủ và nhận gợi ý món ngon mỗi ngày.</string>
+    <string name="auth_account_title">Đăng nhập tài khoản</string>
+    <string name="auth_account_subtitle">Nhập thông tin tài khoản Yumie để tiếp tục vào bếp nhé!</string>
+    <string name="auth_continue_google">Tiếp tục với Google</string>
+    <string name="auth_continue_facebook">Tiếp tục với Facebook</string>
+    <string name="auth_has_account_prompt">Đã có tài khoản? </string>
+    <string name="auth_has_account_action">Đăng nhập</string>
+    <string name="auth_no_account_prompt">Chưa có tài khoản? </string>
+    <string name="auth_no_account_action">Đăng ký tài khoản mới</string>
+    <string name="auth_email_hint">Email</string>
+    <string name="auth_password_hint">Mật khẩu</string>
+    <string name="auth_login_cta">Đăng nhập</string>
+    <string name="auth_login_loading">Đang đăng nhập...</string>
+    <string name="auth_error_email_empty">Vui lòng nhập địa chỉ email hợp lệ</string>
+    <string name="auth_error_password_empty">Vui lòng nhập mật khẩu</string>
+    <!-- OAuth Public Config (Google Web Client ID ONLY — never put Client Secret / App Secret here) -->
+    <string name="google_web_client_id" translatable="false">193691245113-qa4mjis7cb2s1ig75f1fptb0ov5fb67b.apps.googleusercontent.com</string>
+    <string name="auth_social_google_loading">Đang xác thực tài khoản Google...</string>
+    <string name="auth_social_facebook_loading">Đang mở trình duyệt xác thực Facebook...</string>
+    <string name="auth_social_pkce_loading">Đang hoàn tất đăng nhập Facebook...</string>
+    <string name="auth_social_google_missing_client_id">Đăng nhập Google chưa được cấu hình Web Client ID trong ứng dụng.</string>
+    <string name="auth_social_google_canceled">Bạn đã hủy đăng nhập Google.</string>
+    <string name="auth_social_facebook_canceled">Bạn đã hủy đăng nhập Facebook hoặc chưa hoàn tất xác thực.</string>
+    <string name="auth_social_google_unavailable">Thiết bị chưa có tài khoản Google khả dụng hoặc chưa hỗ trợ Credential Manager.</string>
+    <string name="auth_social_browser_unavailable">Thiết bị không có trình duyệt hợp lệ để đăng nhập Facebook.</string>
+    <string name="auth_session_checking">Đang làm mới phiên đăng nhập...</string>
+    <string name="auth_session_offline_title">Mất kết nối khi khôi phục phiên</string>
+    <string name="auth_session_offline_desc">Phiên đăng nhập trên máy vẫn được giữ lại. Hãy kiểm tra Internet rồi bấm Thử lại.</string>
+    <string name="auth_session_retry">Thử lại</string>
+    <string name="auth_session_switch_account">Đăng nhập tài khoản khác</string>
+    <string name="auth_session_expired">Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại.</string>
+
+    <string name="register_title">Tạo tài khoản mới</string>
+    <string name="register_subtitle">Tham gia góc bếp Yumie để lưu món mê và chia sẻ công thức của riêng bạn.</string>
+    <string name="register_name_label">Họ và tên</string>
+    <string name="register_name_hint">VD: Minh Anh</string>
+    <string name="register_email_label">Email</string>
+    <string name="register_email_hint">ban@example.com</string>
+    <string name="register_password_label">Mật khẩu</string>
+    <string name="register_password_hint">Tối thiểu 6 ký tự</string>
+    <string name="register_confirm_label">Xác nhận mật khẩu</string>
+    <string name="register_confirm_hint">Nhập lại mật khẩu</string>
+    <string name="register_cta">Đăng ký tài khoản</string>
+    <string name="register_loading">Đang tạo tài khoản...</string>
+    <string name="register_verify_email_title">Xác minh email của bạn</string>
+    <string name="register_verify_email_cta">Đến trang đăng nhập</string>
+    <string name="register_has_account_action">Đăng nhập ngay</string>
+    <string name="register_error_name_empty">Vui lòng nhập họ và tên của bạn</string>
+    <string name="register_error_email_invalid">Vui lòng nhập địa chỉ email hợp lệ</string>
+    <string name="register_error_password_short">Mật khẩu cần tối thiểu 6 ký tự</string>
+    <string name="register_error_password_mismatch">Mật khẩu nhập lại chưa khớp</string>
+    <string name="register_success_toast">Đăng ký thành công! Chào mừng đến với Yumie</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_explore">Khám phá</string>
+    <string name="nav_favorites">Yêu thích</string>
+    <string name="nav_profile">Cá nhân</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_see_all">Xem tất cả</string>
+    <string name="action_back">Quay lại</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_favorite">Yêu thích</string>
+    <string name="action_unfavorite">Bỏ yêu thích</string>
+    <string name="action_filter">Bộ lọc</string>
+    <string name="action_clear">Xóa từ khóa</string>
+    <string name="action_reset">Chọn lại</string>
+
+    <!-- Difficulty Levels -->
+    <string name="diff_very_easy">Rất dễ</string>
+    <string name="diff_easy">Dễ</string>
+    <string name="diff_medium">Trung bình</string>
+    <string name="diff_hard">Khó</string>
+
+    <!-- Categories -->
+    <string name="cat_all">Tất cả</string>
+    <string name="cat_breakfast">Ăn sáng</string>
+    <string name="cat_lunch">Ăn trưa</string>
+    <string name="cat_dinner">Ăn tối</string>
+    <string name="cat_quick">Món ăn nhanh</string>
+    <string name="cat_vegan">Món chay</string>
+    <string name="cat_soup">Món canh</string>
+
+    <!-- Screen 02: Home -->
+    <string name="home_greeting">Hôm nay ăn gì ngon ta?</string>
+    <string name="home_subtitle">Yumie có vài gợi ý dành cho bạn!</string>
+    <string name="home_search_hint">Tìm món ăn, nguyên liệu...</string>
+    <string name="home_hero_title">Không biết nấu gì?</string>
+    <string name="home_hero_subtitle">Để Yumie chọn giúp!</string>
+    <string name="home_hero_cta">Gợi ý ngay</string>
+    <string name="home_section_categories">Danh mục món ăn</string>
+    <string name="home_section_recommended">Gợi ý cho bạn</string>
+    <string name="home_section_quick">Món ngon dưới 30 phút</string>
+    <string name="home_quick_badge">Nhanh gọn</string>
+
+    <!-- Screen 03: What To Cook Survey Sheet -->
+    <string name="survey_title">Hôm nay bạn muốn nấu gì?</string>
+    <string name="survey_subtitle">Chọn vài tiêu chí bên dưới để Yumie gợi ý món chuẩn gu nhất nhé!</string>
+    <string name="survey_group_meal">Bữa ăn</string>
+    <string name="survey_meal_morning">Sáng</string>
+    <string name="survey_meal_noon">Trưa</string>
+    <string name="survey_meal_evening">Tối</string>
+    <string name="survey_group_time">Thời gian nấu</string>
+    <string name="survey_time_under_15">Dưới 15 phút</string>
+    <string name="survey_time_15_30">15–30 phút</string>
+    <string name="survey_time_over_30">Trên 30 phút</string>
+    <string name="survey_group_preference">Sở thích</string>
+    <string name="survey_pref_savory">Món mặn</string>
+    <string name="survey_pref_broth">Món nước</string>
+    <string name="survey_pref_vegan">Món chay</string>
+    <string name="survey_pref_anything">Ăn gì cũng được</string>
+    <string name="survey_group_ingredients">Nguyên liệu có sẵn</string>
+    <string name="survey_ing_egg">Trứng</string>
+    <string name="survey_ing_meat">Thịt</string>
+    <string name="survey_ing_fish">Cá</string>
+    <string name="survey_ing_veggie">Rau</string>
+    <string name="survey_ing_tofu">Đậu hũ</string>
+    <string name="survey_ing_tomato">Cà chua</string>
+    <string name="survey_ing_chicken">Thịt gà</string>
+    <string name="survey_ing_noodle">Mì / Bún</string>
+    <string name="survey_cta_find">Tìm món cho tui!</string>
+
+    <!-- Screen 04: Recommendation Results -->
+    <string name="results_title">Yumie chọn cho bạn!</string>
+    <string name="results_summary_label">Lựa chọn của bạn</string>
+    <string name="results_summary_meal">Bữa trưa</string>
+    <string name="results_summary_time">15–30 phút</string>
+    <string name="results_summary_pref">Món mặn</string>
+    <string name="results_summary_ing">Trứng, Thịt</string>
+    <string name="results_count">Tìm thấy 4 món phù hợp</string>
+    <string name="results_badge_match">Phù hợp với bạn</string>
+    <string name="results_action_shuffle">Đổi gợi ý</string>
+    <string name="results_match_egg_tomato">Có sẵn: Trứng, Cà chua</string>
+    <string name="results_match_egg">Có sẵn: Trứng</string>
+    <string name="results_match_pork_egg">Có sẵn: Thịt, Trứng</string>
+    <string name="results_match_pork_veggie">Có sẵn: Thịt, Rau</string>
+
+    <!-- Screen 05: Recipe Detail -->
+    <string name="detail_category_tag">Món mặn truyền thống</string>
+    <string name="detail_desc_thit_kho">Món cơm nhà quốc dân với thịt ba chỉ mềm rục, trứng thấm đẫm nước dừa tươi béo thơm, màu cánh gián óng ánh ăn kèm cơm nóng cực kỳ hao cơm.</string>
+    <string name="detail_label_prep_cook">Chuẩn bị &amp; nấu</string>
+    <string name="detail_value_prep_cook">15p • 45p</string>
+    <string name="detail_label_difficulty">Độ khó</string>
+    <string name="detail_label_servings">Khẩu phần</string>
+    <string name="detail_value_servings">3–4 người</string>
+    <string name="detail_section_ingredients">Nguyên liệu</string>
+    <string name="detail_ingredients_count">8 nguyên liệu</string>
+    <string name="detail_section_steps">Các bước chế biến</string>
+    <string name="detail_steps_count">5 bước</string>
+    <string name="detail_tip_title">Mẹo nấu ăn từ Yumie</string>
+    <string name="detail_tip_body">Chần sơ thịt với ít muối và gừng khoảng 2 phút giúp khử mùi và làm nước kho trong đẹp mắt hơn. Mở nắp khi kho để nước màu lên cánh gián tự nhiên nhé!</string>
+    <string name="detail_cta_start">Bắt đầu nấu</string>
+
+    <!-- Detail Ingredients (Thịt kho trứng) -->
+    <string name="ing_pork_belly">Thịt ba chỉ heo</string>
+    <string name="ing_pork_belly_qty">500 g</string>
+    <string name="ing_duck_eggs">Trứng vịt (hoặc trứng gà)</string>
+    <string name="ing_duck_eggs_qty">5 quả</string>
+    <string name="ing_coconut_water">Nước dừa tươi</string>
+    <string name="ing_coconut_water_qty">400 ml</string>
+    <string name="ing_fish_sauce">Nước mắm ngon</string>
+    <string name="ing_fish_sauce_qty">3 muỗng canh</string>
+    <string name="ing_palm_sugar">Đường thốt nốt (hoặc đường cát)</string>
+    <string name="ing_palm_sugar_qty">2 muỗng canh</string>
+    <string name="ing_shallot_garlic">Hành tím &amp; tỏi băm nhuyễn</string>
+    <string name="ing_shallot_garlic_qty">2 củ</string>
+    <string name="ing_black_pepper">Tiêu xay</string>
+    <string name="ing_black_pepper_qty">1 muỗng cà phê</string>
+    <string name="ing_chili">Ớt tươi bỏ hạt</string>
+    <string name="ing_chili_qty">2 trái</string>
+
+    <!-- Detail Steps (Thịt kho trứng) -->
+    <string name="step_1_title">Sơ chế thịt và luộc trứng</string>
+    <string name="step_1_desc">Rửa sạch thịt ba chỉ với nước muối loãng, cắt miếng vuông vừa ăn khoảng 3–4 cm. Luộc trứng chín trong 8 phút, ngâm nước lạnh rồi bóc vỏ sạch.</string>
+    <string name="step_2_title">Ướp thịt thấm đều gia vị</string>
+    <string name="step_2_desc">Ướp thịt với hành tỏi băm, 2 muỗng canh nước mắm, 1 muỗng đường và tiêu xay trong khoảng 20–30 phút để miếng thịt đậm đà từ bên trong.</string>
+    <string name="step_3_title">Thắng nước màu cánh gián</string>
+    <string name="step_3_desc">Cho 1 muỗng đường cùng ít dầu ăn vào nồi, đun lửa nhỏ đến khi đường tan chảy và chuyển sang màu hổ phách đẹp mắt thì tắt bếp ngay để tránh bị đắng.</string>
+    <string name="step_4_title">Xào săn thịt và thêm nước dừa</string>
+    <string name="step_4_desc">Cho thịt đã ướp vào đảo đều với nước màu trên lửa vừa khoảng 5 phút cho thịt săn lại, sau đó đổ ngập nước dừa tươi và đun sôi, hớt sạch bọt.</string>
+    <string name="step_5_title">Kho liu riu cùng trứng</string>
+    <string name="step_5_desc">Hạ lửa nhỏ, cho trứng đã bóc vỏ cùng phần nước mắm còn lại vào kho liu riu 35–40 phút đến khi thịt mềm rục, nước sánh nhẹ. Thêm hành lá và ớt là hoàn thành!</string>
+
+    <!-- Screen 06: Explore / Search -->
+    <string name="explore_title">Khám phá món ngon</string>
+    <string name="explore_popular_title">Gợi ý tìm kiếm phổ biến</string>
+    <string name="explore_pop_1">Trứng</string>
+    <string name="explore_pop_2">Thịt kho</string>
+    <string name="explore_pop_3">Canh chua</string>
+    <string name="explore_pop_4">Đậu hũ</string>
+    <string name="explore_pop_5">Phở bò</string>
+    <string name="explore_pop_6">Cơm chiên</string>
+    <string name="explore_filter_under_30">Dưới 30 phút</string>
+    <string name="explore_filter_easy">Độ khó: Dễ</string>
+    <string name="explore_filter_budget">Tiết kiệm</string>
+    <string name="explore_filter_has_image">Có ảnh</string>
+    <string name="explore_results_header">Tất cả công thức</string>
+    <string name="explore_results_count">Đang tải...</string>
+    <string name="explore_loading">Đang tải danh sách công thức...</string>
+    <string name="explore_db_empty_title">Kho công thức chưa có món nào</string>
+    <string name="explore_db_empty_desc">Hãy thử tải lại dữ liệu từ Supabase hoặc thêm công thức mới.</string>
+    <string name="explore_empty_title">Chưa tìm thấy món phù hợp</string>
+    <string name="explore_empty_desc">Thử tìm bằng nguyên liệu quen thuộc như trứng, đậu hũ, thịt gà hoặc bỏ bớt bộ lọc nhé!</string>
+    <string name="explore_empty_action_clear">Xóa bộ lọc</string>
+    <string name="explore_empty_action_suggest">Nhờ Yumie gợi ý</string>
+
+    <!-- Screen 07: Favorites -->
+    <string name="favorites_title">Món tui mê</string>
+    <string name="favorites_subtitle">Những công thức bạn lưu lại để nấu bất cứ lúc nào</string>
+    <string name="favorites_count_badge">4 món đã lưu</string>
+    <string name="favorites_empty_title">Chưa có món nào trong danh sách mê</string>
+    <string name="favorites_empty_desc">Thả tim những món bạn muốn nấu để lưu lại góc bếp riêng trên Yumie nhé!</string>
+    <string name="favorites_empty_cta">Khám phá món ngon</string>
+
+    <!-- Screen 08: Profile & My Recipes -->
+    <string name="profile_user_name">Minh Anh</string>
+    <string name="profile_user_bio">Đầu bếp tại gia • Sinh viên thích nấu ăn</string>
+    <string name="profile_stat_recipes_num">3</string>
+    <string name="profile_stat_recipes_label">Công thức</string>
+    <string name="profile_stat_favs_num">4</string>
+    <string name="profile_stat_favs_label">Món mê</string>
+    <string name="profile_stat_cooked_num">12</string>
+    <string name="profile_stat_cooked_label">Đã nấu</string>
+    <string name="profile_banner_add_title">Thêm món ăn mới</string>
+    <string name="profile_banner_add_desc">Lưu lại công thức tủ của riêng bạn vào Yumie</string>
+    <string name="profile_my_recipes_title">Công thức của tôi</string>
+    <string name="profile_my_recipes_count">3 món</string>
+    <string name="profile_menu_my_recipes">Công thức của tôi</string>
+    <string name="profile_menu_my_recipes_sub">Quản lý bản nháp, chờ duyệt và món đã đăng</string>
+    <string name="profile_menu_add_recipe">Thêm món ăn mới</string>
+    <string name="profile_menu_add_recipe_sub">Tự tạo công thức chuẩn vị của bạn</string>
+    <string name="profile_menu_settings">Cài đặt</string>
+    <string name="profile_menu_settings_sub">Giao diện, thông báo, ngôn ngữ</string>
+    <string name="profile_menu_about">Giới thiệu Yumie</string>
+    <string name="profile_menu_about_sub">Phiên bản 1.0 • Không biết nấu gì? Để Yumie chọn giúp!</string>
+
+    <!-- Screen 08B: Add / Edit Recipe Form -->
+    <string name="form_title_add">Thêm công thức mới</string>
+    <string name="form_subtitle">Ghi lại bí quyết món ngon của riêng bạn</string>
+    <string name="form_photo_label">Hình ảnh món ăn</string>
+    <string name="form_photo_cta">Thêm ảnh món ăn hấp dẫn</string>
+    <string name="form_photo_hint">Chạm để chọn ảnh từ thư viện (PNG, JPG)</string>
+    <string name="form_name_label">Tên món ăn</string>
+    <string name="form_name_hint">VD: Trứng sốt cà chua kiểu sinh viên</string>
+    <string name="form_category_label">Danh mục món ăn</string>
+    <string name="form_time_label">Thời gian nấu (phút)</string>
+    <string name="form_time_hint">VD: 20</string>
+    <string name="form_servings_label">Khẩu phần</string>
+    <string name="form_servings_hint">VD: 2 người</string>
+    <string name="form_difficulty_label">Độ khó</string>
+    <string name="form_ingredients_label">Nguyên liệu</string>
+    <string name="form_ingredients_helper">Nhập tên nguyên liệu và định lượng tương ứng</string>
+    <string name="form_ing_name_hint">Tên nguyên liệu</string>
+    <string name="form_ing_qty_hint">Định lượng</string>
+    <string name="form_sample_ing_1">Trứng gà</string>
+    <string name="form_sample_qty_1">3 quả</string>
+    <string name="form_sample_ing_2">Cà chua chín</string>
+    <string name="form_sample_qty_2">2 trái</string>
+    <string name="form_add_ingredient">+ Thêm nguyên liệu</string>
+    <string name="form_steps_label">Các bước thực hiện</string>
+    <string name="form_step_1_label">Bước 1</string>
+    <string name="form_step_1_hint">VD: Đập trứng vào chén, thêm chút nước mắm và hành lá rồi đánh tan...</string>
+    <string name="form_step_2_label">Bước 2</string>
+    <string name="form_step_2_hint">VD: Phi thơm hành tím, cho cà chua cắt múi cau vào xào mềm...</string>
+    <string name="form_add_step">+ Thêm bước thực hiện</string>
+    <string name="form_tip_label">Mẹo nấu ăn (không bắt buộc)</string>
+    <string name="form_tip_hint">Chia sẻ bí quyết nhỏ để món ăn ngon hơn...</string>
+    <string name="form_cta_save">Lưu công thức</string>
+
+    <!-- Sample Vietnamese Dishes -->
+    <string name="dish_thit_kho_trung">Thịt kho trứng</string>
+    <string name="dish_trung_sot_ca_chua">Trứng sốt cà chua</string>
+    <string name="dish_canh_chua_ca">Canh chua cá</string>
+    <string name="dish_com_chien_trung">Cơm chiên trứng</string>
+    <string name="dish_ga_kho_gung">Gà kho gừng</string>
+    <string name="dish_dau_hu_sot_ca">Đậu hũ sốt cà</string>
+    <string name="dish_bun_thit_xao">Bún thịt xào</string>
+    <string name="dish_canh_bi_thit_bam">Canh bí thịt bằm</string>
+    <string name="dish_mi_xao_rau">Mì xào rau</string>
+    <string name="dish_banh_mi_trung">Bánh mì trứng</string>
+
+    <!-- Sample Cook Times & Short Descriptions -->
+    <string name="time_10m">10 phút</string>
+    <string name="time_15m">15 phút</string>
+    <string name="time_20m">20 phút</string>
+    <string name="time_25m">25 phút</string>
+    <string name="time_30m">30 phút</string>
+    <string name="time_35m">35 phút</string>
+    <string name="time_45m">45 phút</string>
+
+    <string name="desc_com_chien_trung">Hạt cơm tơi vàng ươm, thơm nức mùi hành phi và trứng béo.</string>
+    <string name="desc_dau_hu_sot_ca">Đậu hũ chiên giòn bên ngoài, thấm sốt cà chua đậm đà dễ làm.</string>
+    <string name="desc_banh_mi_trung">Bữa sáng chuẩn sinh viên, giòn rụm gọn lẹ mà đủ năng lượng.</string>
+    <string name="desc_trung_sot_ca_chua">Nhanh gọn chỉ 15 phút, vị chua ngọt bắt cơm cực hợp ngày bận rộn.</string>
+    <string name="desc_bun_thit_xao">Thịt xào đậm đà ăn cùng bún tươi, rau sống mát lành.</string>
+    <!-- Status / Network / Loading / Attribution Helpers -->
+    <string name="home_loading_recipes">Đang tải công thức từ Supabase...</string>
+    <string name="home_empty_recipes">Chưa có công thức nào được xuất bản.</string>
+    <string name="home_quick_empty">Chưa có món ăn dưới 30 phút.</string>
+    <string name="home_reload_cta">Tải lại</string>
+    <string name="home_recommended_note_loading">Đang kết nối kho công thức Yumie...</string>
+    <string name="home_action_collapse">Thu gọn</string>
+    <string name="time_unknown">Chưa rõ thời gian</string>
+    <string name="detail_loading">Đang tải chi tiết công thức...</string>
+    <string name="detail_section_source">Nguồn công thức &amp; bản quyền</string>
+    <string name="detail_open_source">Xem công thức gốc</string>
+    <string name="detail_open_license">Xem giấy phép</string>
+    <string name="detail_open_image_source">Xem trang ảnh gốc</string>
+    <string name="profile_default_name">Đầu bếp Yumie</string>
+    <string name="profile_loading">Đang tải hồ sơ cá nhân...</string>
+    <string name="profile_logout_cta">Đăng xuất</string>
+    <string name="profile_logout_loading">Đang đăng xuất...</string>
+    <string name="favorites_loading">Đang tải danh sách yêu thích...</string>
+    <string name="favorites_count_format">%d món</string>
+    <string name="favorites_unavailable_notice">Có %d món đã lưu hiện không còn khả dụng hoặc đang chờ duyệt.</string>
+    <string name="favorites_added_toast">Đã thêm vào Yêu thích.</string>
+    <string name="favorites_removed_toast">Đã bỏ khỏi Yêu thích.</string>
+    <string name="favorites_toggle_busy">Đang cập nhật, vui lòng chờ giây lát...</string>
+    <string name="profile_stat_recipes">Công thức</string>
+    <string name="profile_stat_favorites">Yêu thích</string>
+    <string name="form_title_edit">Chỉnh sửa công thức</string>
+    <string name="form_cta_save_draft">Lưu nháp</string>
+    <string name="form_cta_submit_pending">Gửi duyệt</string>
+</resources>

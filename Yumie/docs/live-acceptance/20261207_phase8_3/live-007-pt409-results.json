@@ -1,0 +1,38 @@
+{
+  "tempId": "8e29b976-37ee-483b-a51c-fdb4b11bc978",
+  "step1_createDraft": {
+    "status": 200,
+    "elapsedMs": 459
+  },
+  "step2_userSaveDuplicateUuid": {
+    "status": 409,
+    "code": "PT409",
+    "message": "Công thức với mã thao tác này đã tồn tại trên máy chủ. Vui lòng đối chiếu và tải lại dữ liệu trước khi lưu tiếp.",
+    "elapsedMs": 273
+  },
+  "step3_userSaveStaleTimestamp": {
+    "status": 409,
+    "code": "PT409",
+    "message": "Công thức đã thay đổi kể từ lúc bạn mở biểu mẫu. Vui lòng tải lại dữ liệu mới nhất.",
+    "elapsedMs": 235
+  },
+  "step4_adminReviewDirectPt409": {
+    "status": 409,
+    "code": "PT409",
+    "elapsedMs": 311
+  },
+  "step5_adminWebUiConflict": {
+    "alertText": "Công thức đã thay đổi hoặc được xử lý ở phiên khác. Hãy tải lại trước khi duyệt.",
+    "inspectorText": "Công thức đã thay đổi. Bấm Tải lại để xem dữ liệu hiện tại.",
+    "rpcCallsFromBrowser": 1,
+    "dbStatusUnchanged": "rejected",
+    "pageErrorsCount": 0
+  },
+  "baselineAfter": {
+    "published": 100,
+    "ingredients": 207,
+    "recipeIngredients": 1210,
+    "recipeSteps": 351,
+    "remainingTemp": 0
+  }
+}

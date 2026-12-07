@@ -1,0 +1,26 @@
+{
+  "mode": "c1_c3",
+  "pageErrors": [],
+  "c2NonAdminBlocked": {
+    "url": "http://127.0.0.1:8081/login.html",
+    "errText": "Tài khoản không có quyền quản trị"
+  },
+  "inspector": {
+    "queueCount": 1,
+    "queueItemTitle": "[YUMIE_TEST_20261204_81F] Khoai lang chanh v2",
+    "inspectorSummary": {
+      "textLen": 496,
+      "hasIngredients": true,
+      "imgs": [
+        {
+          "srcOk": true,
+          "complete": true,
+          "naturalWidth": 240
+        }
+      ],
+      "approveDisabled": false,
+      "rejectDisabled": false
+    }
+  },
+  "c3RejectedStat": "1"
+}

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Warm Light Peach Circular Backdrop -->
+    <path
+        android:fillColor="#FFE8D8"
+        android:pathData="M48,0a48,48 0,1 0,0 96a48,48 0,1 0,0 -96z" />
+
+    <!-- Soft Subtle Inner Halo -->
+    <path
+        android:fillColor="#FFF3E8"
+        android:pathData="M48,10a38,38 0,1 0,0 76a38,38 0,1 0,0 -76z" />
+
+    <!-- Hair Back -->
+    <path
+        android:fillColor="#292522"
+        android:pathData="M28,44c0,-13 9,-22 20,-22s20,9 20,22v16c0,6 -4,10 -10,10H38c-6,0 -10,-4 -10,-10V44z" />
+
+    <!-- Shoulders / Cozy Terracotta Apron -->
+    <path
+        android:fillColor="#F97345"
+        android:pathData="M18,92c2,-15 13,-24 30,-24s28,9 30,24z" />
+
+    <!-- Apron Straps & Cream Tee Collar -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,69h22l-3,12H40z" />
+    <path
+        android:fillColor="#EA592D"
+        android:pathData="M34,70h5v22h-5zM57,70h5v22h-5zM36,78h24v14H36z" />
+
+    <!-- Neck -->
+    <path
+        android:fillColor="#F4C7A8"
+        android:pathData="M42,58h12v13H42z" />
+
+    <!-- Face -->
+    <path
+        android:fillColor="#F8D2B8"
+        android:pathData="M33,44c0,-9 6.7,-16 15,-16s15,7 15,16c0,9.5 -6.7,17 -15,17S33,53.5 33,44z" />
+
+    <!-- Hair Bangs -->
+    <path
+        android:fillColor="#292522"
+        android:pathData="M32,42c1,-10 7.5,-16 16,-16c8.5,0 15,6 16,16c-3,-4 -8,-7 -16,-7C40,35 35,38 32,42z" />
+
+    <!-- Rosy Cheeks -->
+    <path
+        android:fillColor="#44F97345"
+        android:pathData="M37,49m-3,0a3,2 0,1 1,6 0a3,2 0,1 1,-6 0" />
+    <path
+        android:fillColor="#44F97345"
+        android:pathData="M59,49m-3,0a3,2 0,1 1,6 0a3,2 0,1 1,-6 0" />
+
+    <!-- Happy Eyes -->
+    <path
+        android:fillColor="#292522"
+        android:pathData="M41.5,45.5m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    <path
+        android:fillColor="#292522"
+        android:pathData="M54.5,45.5m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+
+    <!-- Friendly Warm Smile -->
+    <path
+        android:pathData="M43.5,52c1.5,2 3.2,2.8 4.5,2.8s3,-0.8 4.5,-2.8"
+        android:strokeWidth="2.2"
+        android:strokeColor="#292522"
+        android:strokeLineCap="round" />
+
+    <!-- Cute Chef Accent Sprout / Badge -->
+    <path
+        android:fillColor="#4A9568"
+        android:pathData="M48,84.5m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+</vector>

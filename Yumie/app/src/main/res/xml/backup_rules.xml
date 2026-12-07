@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="yumie_session_prefs.xml" />
+    <exclude domain="sharedpref" path="yumie_secure_tokens.xml" />
+    <exclude domain="sharedpref" path="yumie_user_media_journal.xml" />
+    <exclude domain="sharedpref" path="yumie_oauth_pending.xml" />
+</full-backup-content>

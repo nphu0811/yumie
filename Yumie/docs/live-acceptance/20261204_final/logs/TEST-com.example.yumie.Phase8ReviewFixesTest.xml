@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.yumie.Phase8ReviewFixesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T19:08:59.256Z" hostname="CHIPIU" time="0.025">
+  <properties/>
+  <testcase name="storageHelper_parsesUrlQueriesAndListDeleteVerification" classname="com.example.yumie.Phase8ReviewFixesTest" time="0.001"/>
+  <testcase name="parseSaveRecipeResponse_parsesJsonbAndRejectsEmptyOrMalformed" classname="com.example.yumie.Phase8ReviewFixesTest" time="0.001"/>
+  <testcase name="parseDeletedRecipeCount_neverReportsSuccessOnZeroRows" classname="com.example.yumie.Phase8ReviewFixesTest" time="0.001"/>
+  <testcase name="buildUserSaveRpcBody_includesPreGeneratedIdAndExpectedUpdatedAt" classname="com.example.yumie.Phase8ReviewFixesTest" time="0.006"/>
+  <testcase name="imageValidationHelper_enforcesMagicBytesSizeAndDimensions" classname="com.example.yumie.Phase8ReviewFixesTest" time="0.004"/>
+  <testcase name="userMediaJournal_isolatesUsersAndTracksUploadAndPendingSaveWithoutTokens" classname="com.example.yumie.Phase8ReviewFixesTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

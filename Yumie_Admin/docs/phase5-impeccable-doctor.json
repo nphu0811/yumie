@@ -1,0 +1,28 @@
+{
+  "projectRoot": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin",
+  "repoRoot": "C:\\Users\\admin\\AndroidStudioProjects\\Yumie_Admin",
+  "isMonorepo": false,
+  "productPath": "PRODUCT.md",
+  "designPath": "DESIGN.md",
+  "platform": "web",
+  "ruleRegistryAvailable": true,
+  "findings": [
+    {
+      "id": "config-build-path-unset",
+      "artifact": "config.json",
+      "path": ".impeccable/config.json",
+      "severity": "mention",
+      "summary": "This project has run visual direction work but records no `buildPath`, so Persuade and Experience rounds take the comp-first default without anyone having chosen it.",
+      "fix": "Only when image generation exists in your tool surface, offer the choice once, saying it covers landing pages and showcase surfaces (app screens and documents build code-first either way): **comp-first** (an image sets the bar before any code; bolder composition, slower) or **code-first** (build directly; ambition carried by the direction contract; leaner, faster). Write the answer to `.impeccable/config.json` as `\"buildPath\": \"comp\"` or `\"buildPath\": \"code\"`, merging with the keys already there. Without image generation there is no choice to record: stay silent."
+    },
+    {
+      "id": "hook-not-installed",
+      "artifact": "hook manifest",
+      "path": ".codex/hooks.json",
+      "severity": "route",
+      "summary": "No Impeccable design hook is installed for this project, so UI edits are not reviewed as they land.",
+      "fix": "Run `impeccable update` to reinstall it, or `impeccable hooks off` to keep it off and stop this finding."
+    }
+  ],
+  "workspaces": []
+}

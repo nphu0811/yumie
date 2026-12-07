@@ -1,0 +1,9 @@
+{
+  "mode": "c1_c3",
+  "pageErrors": [],
+  "c2NonAdminBlocked": {
+    "url": "http://127.0.0.1:8081/login.html",
+    "errText": "Tài khoản không có quyền quản trị"
+  },
+  "c3RejectedStat": "1"
+}

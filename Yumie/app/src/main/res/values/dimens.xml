@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing Scale -->
+    <dimen name="space_2xs">2dp</dimen>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_base">16dp</dimen>
+    <dimen name="space_lg">20dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_2xl">32dp</dimen>
+    <dimen name="space_3xl">40dp</dimen>
+
+    <!-- Corner Radii -->
+    <dimen name="radius_xs">8dp</dimen>
+    <dimen name="radius_sm">12dp</dimen>
+    <dimen name="radius_md">16dp</dimen>
+    <dimen name="radius_card">20dp</dimen>
+    <dimen name="radius_hero">24dp</dimen>
+    <dimen name="radius_sheet">28dp</dimen>
+    <dimen name="radius_pill">999dp</dimen>
+
+    <!-- Component Sizes & Accessibility Targets -->
+    <dimen name="touch_target_min">48dp</dimen>
+    <dimen name="button_primary_height">54dp</dimen>
+    <dimen name="button_compact_height">44dp</dimen>
+    <dimen name="search_bar_height">52dp</dimen>
+    <dimen name="bottom_nav_height">72dp</dimen>
+    <dimen name="icon_size_xs">14dp</dimen>
+    <dimen name="icon_size_sm">18dp</dimen>
+    <dimen name="icon_size_md">22dp</dimen>
+    <dimen name="icon_size_lg">26dp</dimen>
+    <dimen name="avatar_size_header">46dp</dimen>
+    <dimen name="avatar_size_profile">76dp</dimen>
+    <dimen name="recipe_card_width">216dp</dimen>
+    <dimen name="recipe_card_image_height">148dp</dimen>
+    <dimen name="quick_card_thumb_size">88dp</dimen>
+    <dimen name="favorite_card_thumb_size">96dp</dimen>
+    <dimen name="detail_hero_height">300dp</dimen>
+
+    <!-- Elevation & Stroke -->
+    <dimen name="stroke_thin">1dp</dimen>
+    <dimen name="stroke_medium">1.5dp</dimen>
+    <dimen name="elevation_none">0dp</dimen>
+    <dimen name="elevation_card">2dp</dimen>
+    <dimen name="elevation_raised">4dp</dimen>
+    <dimen name="elevation_nav">8dp</dimen>
+</resources>

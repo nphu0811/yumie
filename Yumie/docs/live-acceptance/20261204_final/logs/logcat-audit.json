@@ -1,0 +1,7 @@
+{
+  "capturedAt": "2026-12-03T19:11:16.597Z",
+  "crashHits": 0,
+  "possibleCredentialLines": 0,
+  "appLines": 427,
+  "scope": "Logcat after instrumentation run on emulator-5554; raw log never persisted"
+}

@@ -1,0 +1,15 @@
+﻿.gradle/
+**/.gradle/
+**/build/
+**/local.properties
+**/.idea/
+**/node_modules/
+*.zip
+*.iml
+.DS_Store
+hs_err_pid*.log
+replay_pid*.log
+.impeccable/
+Yumie/docs/live-acceptance/20261204_81/
+*.keystore
+*.jks

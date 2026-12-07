@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="vi" class="auth-checking">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soạn công thức — Yumie Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body data-page="recipe-form" data-base-path="..">
+  <div id="auth-guard-loader" class="auth-guard-loader" role="status" aria-live="polite">
+    <div class="auth-guard-loader-box">
+      <span class="btn-spinner auth-guard-spinner" aria-hidden="true"></span>
+      <div class="auth-guard-loader-title">Đang xác minh quyền quản trị Yumie...</div>
+      <div class="auth-guard-loader-sub">Kiểm tra phiên Supabase Auth và quyền Admin</div>
+    </div>
+  </div>
+  <a class="skip-link" href="#main-content">Chuyển tới biểu mẫu công thức</a>
+
+  <div class="app-shell">
+    <!-- Fixed Left Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Điều hướng quản trị Yumie">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-row">
+          <a class="brand-link" href="../index.html">
+            <img class="brand-logo" src="../assets/icons/yumie-logo.svg" alt="Logo Yumie Admin" width="38" height="38">
+            <span class="brand-meta">
+              <span class="brand-title">Yumie Admin</span>
+              <span class="brand-subtitle">Quản trị kho công thức</span>
+            </span>
+          </a>
+          <button id="sidebar-close-btn" type="button" class="sidebar-close-btn" aria-label="Đóng thanh điều hướng">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Danh mục trang quản trị">
+          <div class="nav-section">
+            <span class="nav-section-label">Tổng quan</span>
+            <ul class="nav-list">
+              <li>
+                <a class="nav-link" href="../index.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+                      <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+                      <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+                      <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+                    </svg>
+                    <span>Bảng điều khiển</span>
+                  </span>
+                  
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="nav-section">
+            <span class="nav-section-label">Nội dung món ăn</span>
+            <ul class="nav-list">
+              <li>
+                <a class="nav-link" href="./recipes.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <span>Quản lý công thức</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link is-active" href="./recipe-form.html" aria-current="page">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+                    </svg>
+                    <span>Soạn công thức</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link" href="./ingredients.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                    </svg>
+                    <span>Nguyên liệu</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link" href="./approvals.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 11l3 3L22 4"></path>
+                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    <span>Duyệt công thức</span>
+                  </span>
+                  
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="nav-section">
+            <span class="nav-section-label">Cộng đồng</span>
+            <ul class="nav-list">
+              <li>
+                <a class="nav-link" href="./users.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Người dùng</span>
+                  </span>
+                  
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile-card">
+          <div class="admin-avatar" aria-hidden="true">AD</div>
+          <div class="admin-profile-info">
+            <div class="admin-name">Quản trị viên</div>
+            <div class="admin-role">Đang xác thực...</div>
+          </div>
+        </div>
+        <a class="sidebar-logout-link" href="../login.html" data-logout-btn>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Đăng xuất</span>
+        </a>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Right Workspace -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle-btn" type="button" class="menu-toggle-btn" aria-label="Mở menu điều hướng" aria-controls="app-sidebar" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="topbar-title-group">
+            <h1 id="rf-page-heading" class="page-heading">Thêm công thức mới</h1>
+            <span class="demo-pill">Supabase · RPC Transaction</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="./recipes.html" class="btn btn-secondary topbar-secondary-desktop">&larr; Quay lại danh sách</a>
+          <button id="rf-top-draft-btn" type="button" class="btn btn-secondary">Lưu nháp</button>
+          <button id="rf-top-publish-btn" type="button" class="btn btn-primary">Xuất bản</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content">
+        <!-- Edit Mode Banner -->
+        <div id="rf-edit-banner" class="alert alert--info" role="status" hidden>
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div style="flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <span id="rf-edit-banner-text">Đang chỉnh sửa công thức đã lưu.</span>
+            <a href="./recipe-form.html" style="font-weight: 600; white-space: nowrap;">+ Tạo công thức mới &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Validation / API Error Alert -->
+        <div id="rf-validation-alert" class="alert alert--error" role="alert" hidden>
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div id="rf-validation-text">Vui lòng kiểm tra lại thông tin nhập.</div>
+        </div>
+
+        <!-- Initial Data Loading -->
+        <div id="rf-loading-state" class="surface-card" hidden>
+          <div class="loading-state" role="status">
+            <span class="btn-spinner auth-guard-spinner" aria-hidden="true"></span>
+            <span>Đang tải danh sách nguyên liệu và dữ liệu công thức...</span>
+          </div>
+        </div>
+
+        <form id="recipe-editor-form" class="editor-layout" novalidate>
+          <!-- Left Main Column -->
+          <div class="editor-main-col">
+            <!-- 1. Basic Recipe Info (public.recipes) -->
+            <section class="surface-card" aria-labelledby="rf-basic-heading">
+              <div class="surface-card-header">
+                <div>
+                  <h2 id="rf-basic-heading" class="section-title">Thông tin cơ bản (public.recipes)</h2>
+                  <p class="section-caption">Khớp chính xác các cột và ràng buộc Schema V2 trên Supabase</p>
+                </div>
+              </div>
+
+              <div class="form-section-body">
+                <div class="field">
+                  <label class="field-label" for="rf-title">Tên món ăn (title)<span class="required-mark" aria-hidden="true">*</span></label>
+                  <input
+                    id="rf-title"
+                    name="title"
+                    type="text"
+                    maxlength="150"
+                    class="input"
+                    placeholder="Nhập tên món ăn (từ 2 đến 150 ký tự)"
+                    required
+                  >
+                  <span id="rf-title-error" class="field-error" hidden>Tên món ăn phải từ 2 đến 150 ký tự.</span>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="rf-description">Mô tả món ăn (description)</label>
+                  <textarea
+                    id="rf-description"
+                    name="description"
+                    class="textarea"
+                    rows="3"
+                    placeholder="Mô tả hương vị, đặc điểm nổi bật của món ăn..."
+                  ></textarea>
+                  <span id="rf-desc-count" class="field-hint">0 ký tự</span>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label class="field-label" for="rf-prep-minutes">Thời gian chuẩn bị (prep_minutes)</label>
+                    <input id="rf-prep-minutes" name="prep_minutes" type="number" min="0" max="480" class="input" placeholder="15" value="15">
+                    <span class="field-hint">0 – 480 phút</span>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="rf-cook-minutes">Thời gian nấu (cook_minutes)</label>
+                    <input id="rf-cook-minutes" name="cook_minutes" type="number" min="0" max="1440" class="input" placeholder="30" value="30">
+                    <span class="field-hint">0 – 1440 phút</span>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="rf-servings">Số khẩu phần (servings)</label>
+                    <input id="rf-servings" name="servings" type="number" min="1" max="30" class="input" placeholder="4" value="4">
+                    <span class="field-hint">1 – 30 người</span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span id="rf-total-preview" class="field-hint" style="font-weight: 600; color: var(--color-text);">
+                    Tổng thời gian dự kiến (cột tự tính total_minutes): 45 phút
+                  </span>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label class="field-label" for="rf-dish-type">Loại món (dish_type)<span class="required-mark" aria-hidden="true">*</span></label>
+                    <select id="rf-dish-type" name="dish_type" class="select" required>
+                      <option value="mon_man" selected>Món mặn (mon_man)</option>
+                      <option value="mon_nuoc">Món nước (mon_nuoc)</option>
+                      <option value="mon_chay">Món chay (mon_chay)</option>
+                      <option value="khac">Món khác (khac)</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label" for="rf-difficulty">Độ khó (difficulty)</label>
+                    <select id="rf-difficulty" name="difficulty" class="select">
+                      <option value="">-- Chưa chọn --</option>
+                      <option value="de">Dễ (de)</option>
+                      <option value="trung_binh" selected>Trung bình (trung_binh)</option>
+                      <option value="kho">Khó (kho)</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label" for="rf-cost-level">Mức chi phí (cost_level)</label>
+                    <select id="rf-cost-level" name="cost_level" class="select">
+                      <option value="">-- Chưa chọn --</option>
+                      <option value="thap">Thấp (thap)</option>
+                      <option value="vua" selected>Vừa (vua)</option>
+                      <option value="cao">Cao (cao)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span class="field-label">Bữa ăn phù hợp (meal_types)<span class="required-mark" aria-hidden="true">*</span></span>
+                  <div class="check-chip-group" role="group" aria-label="Chọn ít nhất một bữa ăn phù hợp">
+                    <label class="check-chip">
+                      <input type="checkbox" name="meal_types" value="sang">
+                      <span>Bữa sáng (sang)</span>
+                    </label>
+                    <label class="check-chip">
+                      <input type="checkbox" name="meal_types" value="trua" checked>
+                      <span>Bữa trưa (trua)</span>
+                    </label>
+                    <label class="check-chip">
+                      <input type="checkbox" name="meal_types" value="toi" checked>
+                      <span>Bữa tối (toi)</span>
+                    </label>
+                  </div>
+                  <span class="field-hint">Bắt buộc chọn ít nhất 1 bữa ăn theo ràng buộc cơ sở dữ liệu.</span>
+                </div>
+
+                <div class="field">
+                  <span class="field-label">Thuộc tính bổ sung</span>
+                  <div class="check-chip-group">
+                    <label class="check-chip">
+                      <input id="rf-is-soup" type="checkbox" name="is_soup">
+                      <span>Món canh / có nước dùng (is_soup)</span>
+                    </label>
+                    <label class="check-chip">
+                      <input id="rf-time-estimate" type="checkbox" name="time_is_estimate">
+                      <span>Thời gian là ước tính (time_is_estimate)</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Recipe Ingredients (public.recipe_ingredients) -->
+            <section class="surface-card" aria-labelledby="rf-ingredients-heading">
+              <div class="surface-card-header">
+                <div>
+                  <h2 id="rf-ingredients-heading" class="section-title">Danh sách nguyên liệu (public.recipe_ingredients)</h2>
+                  <p class="section-caption">Chọn từ nguyên liệu có sẵn trong kho, nhập định lượng và đơn vị</p>
+                </div>
+                <button id="rf-add-ingredient-btn" type="button" class="btn btn-secondary btn-sm">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Thêm dòng nguyên liệu</span>
+                </button>
+              </div>
+
+              <div class="form-section-body">
+                <div id="rf-no-ingredients-alert" class="alert alert--info" hidden>
+                  <div>
+                    <strong>Kho nguyên liệu hiện đang trống:</strong> Bạn cần thêm nguyên liệu tại trang
+                    <a href="./ingredients.html" style="font-weight: 600; text-decoration: underline;">Quản lý nguyên liệu</a>
+                    trước khi gắn nguyên liệu vào công thức.
+                  </div>
+                </div>
+
+                <div id="rf-ingredients-list" class="dynamic-list"></div>
+                <span id="rf-ingredients-count" class="field-hint">Đang có 0 dòng nguyên liệu</span>
+              </div>
+            </section>
+
+            <!-- 3. Recipe Steps (public.recipe_steps) -->
+            <section class="surface-card" aria-labelledby="rf-steps-heading">
+              <div class="surface-card-header">
+                <div>
+                  <h2 id="rf-steps-heading" class="section-title">Các bước chế biến (public.recipe_steps)</h2>
+                  <p class="section-caption">Sắp xếp theo thứ tự thực hiện; nội dung hướng dẫn mỗi bước tối thiểu 10 ký tự</p>
+                </div>
+                <button id="rf-add-step-btn" type="button" class="btn btn-secondary btn-sm">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Thêm bước nấu</span>
+                </button>
+              </div>
+
+              <div class="form-section-body">
+                <div id="rf-steps-list" class="dynamic-list"></div>
+                <span id="rf-steps-count" class="field-hint">Đang có 0 bước chế biến</span>
+              </div>
+            </section>
+
+            <!-- 4. Cooking Tips -->
+            <section class="surface-card" aria-labelledby="rf-tips-heading">
+              <div class="surface-card-header">
+                <div>
+                  <h2 id="rf-tips-heading" class="section-title">Mẹo nấu ăn (tips)</h2>
+                  <p class="section-caption">Lưu ý chọn nguyên liệu, giữ hương vị hoặc cách bảo quản</p>
+                </div>
+              </div>
+              <div class="form-section-body">
+                <div class="field">
+                  <label class="sr-only" for="rf-tips">Mẹo nấu ăn</label>
+                  <textarea
+                    id="rf-tips"
+                    name="tips"
+                    class="textarea"
+                    rows="3"
+                    placeholder="Nhập mẹo nấu ăn hữu ích (tùy chọn)..."
+                  ></textarea>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Sticky Metadata Column -->
+          <div class="editor-side-col">
+            <!-- Image URL Card -->
+            <section class="surface-card" aria-labelledby="rf-media-heading">
+              <div class="surface-card-header">
+                <h2 id="rf-media-heading" class="section-title">Hình ảnh món ăn (image_url)</h2>
+              </div>
+              <div class="form-section-body">
+                <div id="rf-image-frame" class="image-preview-frame">
+                  <div id="rf-image-placeholder" class="image-preview-placeholder">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>Nhập URL ảnh hợp lệ để xem trước</span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="rf-image-file">Chọn ảnh từ máy tính</label>
+                  <input id="rf-image-file" type="file" class="input" accept="image/jpeg,image/png,image/webp">
+                  <span class="field-hint">JPEG, PNG, WebP · tối đa 5 MB. Ảnh được tải lên khi lưu công thức.</span>
+                  <p id="rf-image-upload-status" class="field-hint" role="status"></p>
+                  <button id="rf-image-file-clear" type="button" class="btn btn-secondary btn-sm">Bỏ chọn ảnh</button>
+                  <button id="rf-cleanup-images" type="button" class="btn btn-ghost btn-sm">Dọn ảnh tải lên chưa sử dụng</button>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="rf-image-url">URL hình ảnh (http/https)</label>
+                  <input id="rf-image-url" name="image_url" type="url" class="input" placeholder="https://example.com/anh-mon-an.jpg">
+                  <span class="field-hint">Hỗ trợ URL ảnh trực tiếp từ Wikimedia Commons hoặc ảnh đã có giấy phép.</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Source & Attribution Card -->
+            <section class="surface-card" aria-labelledby="rf-source-heading">
+              <div class="surface-card-header">
+                <h2 id="rf-source-heading" class="section-title">Nguồn &amp; bản quyền</h2>
+              </div>
+              <div class="form-section-body">
+                <div class="field">
+                  <label class="field-label" for="rf-source-type">Loại nguồn (source_type)<span class="required-mark" aria-hidden="true">*</span></label>
+                  <select id="rf-source-type" name="source_type" class="select">
+                    <option value="user" selected>Nội bộ / Người dùng (user)</option>
+                    <option value="wiki">Wikibooks / Wikipedia (wiki)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="rf-source-url">URL nguồn công thức (source_url)</label>
+                  <input id="rf-source-url" name="source_url" type="url" class="input" placeholder="https://vi.wikibooks.org/...">
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="rf-source-author">Tác giả nguồn (source_author)</label>
+                  <input id="rf-source-author" name="source_author" type="text" class="input" placeholder="Ví dụ: Đội ngũ Yumie / Wikibooks">
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="rf-source-license">Giấy phép nguồn (source_license)</label>
+                  <input id="rf-source-license" name="source_license" type="text" class="input" placeholder="Ví dụ: Nội bộ Yumie, CC BY-SA 4.0...">
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="rf-source-changes">Ghi chú chỉnh sửa (source_changes)</label>
+                  <input id="rf-source-changes" name="source_changes" type="text" class="input" placeholder="Tóm tắt thay đổi nếu biên tập lại">
+                </div>
+
+                <div id="rf-image-attr-group" style="padding-top: 10px; border-top: 1px solid var(--color-divider); display: flex; flex-direction: column; gap: 12px;">
+                  <span class="field-hint"><strong>Ghi công hình ảnh</strong> (bắt buộc nếu loại nguồn là <code>wiki</code> và có nhập URL ảnh):</span>
+                  <div class="field">
+                    <label class="field-label" for="rf-image-source-url">URL nguồn ảnh (image_source_url)</label>
+                    <input id="rf-image-source-url" name="image_source_url" type="url" class="input" placeholder="https://commons.wikimedia.org/...">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="rf-image-author">Tác giả ảnh (image_author)</label>
+                    <input id="rf-image-author" name="image_author" type="text" class="input" placeholder="Tên người chụp">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="rf-image-license">Giấy phép ảnh (image_license)</label>
+                    <input id="rf-image-license" name="image_license" type="text" class="input" placeholder="Ví dụ: CC BY-SA 4.0">
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Publishing Actions Card -->
+            <section class="surface-card" aria-labelledby="rf-publish-heading">
+              <div class="surface-card-header">
+                <h2 id="rf-publish-heading" class="section-title">Lưu &amp; Xuất bản</h2>
+                <span id="rf-status-badge-slot"><span class="badge badge--draft">Nháp <span class="badge-code">(draft)</span></span></span>
+              </div>
+              <div class="form-section-body">
+                <p class="section-caption" style="line-height: 1.55;">
+                  Công thức, nguyên liệu và các bước nấu được lưu đồng thời trong một transaction PostgreSQL.
+                </p>
+                <button id="rf-publish-btn" type="button" class="btn btn-primary btn-block">Xuất bản công thức (published)</button>
+                <button id="rf-save-draft-btn" type="button" class="btn btn-secondary btn-block">Lưu nháp (draft)</button>
+                <button id="rf-reset-btn" type="button" class="btn btn-ghost btn-block">Đặt lại biểu mẫu</button>
+              </div>
+            </section>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="../js/vendor/supabase.min.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/ingredient-dao.js"></script>
+  <script src="../js/recipe-dao.js"></script>
+  <script src="../js/storage-helper.js"></script>
+  <script src="../js/recipe-form.js"></script>
+  <script src="../js/dashboard-dao.js"></script>
+  <script src="../js/navigation.js"></script>
+</body>
+</html>

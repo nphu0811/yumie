@@ -1,0 +1,43 @@
+{
+  "faultRecipeId": "cc639436-fb7b-499f-b0b1-19c570a537d3",
+  "proxyEvents": [
+    {
+      "event": "FAULT_INJECTED_POST_COMMIT_SOCKET_RESET",
+      "upstreamHttpStatus": 200,
+      "committedOnServer": true
+    }
+  ],
+  "clientSocketError": "fetch failed",
+  "reconciledAfterDrop": {
+    "count": 1,
+    "row": {
+      "id": "cc639436-fb7b-499f-b0b1-19c570a537d3",
+      "title": "[YUMIE_TEST_20261204_81F] Fault Injection Post-Commit",
+      "status": "draft",
+      "updated_at": "2026-12-04T01:37:33.326725+00:00",
+      "recipe_ingredients": [
+        {
+          "ingredient_id": "cf08d5ec-1677-45e5-bd84-192334a485e9"
+        }
+      ],
+      "recipe_steps": [
+        {
+          "step_number": 1
+        }
+      ]
+    }
+  },
+  "reconciledRetry": {
+    "status": 200,
+    "result": {
+      "id": "cc639436-fb7b-499f-b0b1-19c570a537d3",
+      "status": "draft",
+      "updated_at": "2026-12-04T01:37:33.943231+00:00"
+    },
+    "matchingRowCount": 1
+  },
+  "staleConflictCheck": {
+    "liveBug_PostgREST40001HangTimeoutMs": 6000,
+    "error": "The operation was aborted due to timeout"
+  }
+}

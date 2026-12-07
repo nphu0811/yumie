@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.yumie.RecommendationEngineTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T19:08:59.295Z" hostname="CHIPIU" time="0.027">
+  <properties/>
+  <testcase name="veganConstraint_neverRelaxesIntoMeatFallback" classname="com.example.yumie.RecommendationEngineTest" time="0.004"/>
+  <testcase name="noCriteriaSelected_handlesEmptyWeightsWithoutDivisionByZeroAndBoundsScore" classname="com.example.yumie.RecommendationEngineTest" time="0.011"/>
+  <testcase name="timeMismatchFallback_usesAccurateDirectionExplanationAndRequiresOptIn" classname="com.example.yumie.RecommendationEngineTest" time="0.002"/>
+  <testcase name="brothPreference_matchesEitherIsSoupOrMonNuoc" classname="com.example.yumie.RecommendationEngineTest" time="0.002"/>
+  <testcase name="timeBandBoundaries_excludeExactBoundariesAndNullTimes" classname="com.example.yumie.RecommendationEngineTest" time="0.0"/>
+  <testcase name="ingredientScoring_deduplicatesSameGroupAndExcludesOptionalIngredients" classname="com.example.yumie.RecommendationEngineTest" time="0.002"/>
+  <testcase name="shuffleSuggestionsPreservingOrderBand_neverBreaksDescendingScoreOrder" classname="com.example.yumie.RecommendationEngineTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

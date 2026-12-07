@@ -1,0 +1,11 @@
+{
+  "buttonsEnabled": {
+    "google": true,
+    "facebook": true
+  },
+  "googleMissingConfig": "Đăng nhập Google chưa được cấu hình Web Client ID trong ứng dụng.",
+  "facebookOpenedBrowserFocus": "com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity",
+  "facebookUserCancelMsg": "Bạn đã hủy đăng nhập Facebook hoặc chưa hoàn tất xác thực.",
+  "forgedDeepLinkRejectedMsg": "Phản hồi OAuth không dùng mã PKCE hợp lệ và đã bị từ chối.",
+  "emailPasswordLoginAndLogoutWelcomePass": true
+}

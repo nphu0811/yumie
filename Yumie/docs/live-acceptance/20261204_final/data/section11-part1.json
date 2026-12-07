@@ -1,0 +1,21 @@
+{
+  "pendingRecipeId": "dd599400-0a0e-41c7-85e9-8b8b432938aa",
+  "pendingRecipeTitle": "[YUMIE_TEST_20261204_81F] Khoai lang chanh v2",
+  "pendingImageUrl": "https://piwsivlnxrmxltcdihch.supabase.co/storage/v1/object/public/recipe-images/users/ddee8101-2078-42d7-8fad-b974b2937b74/74f29634-014a-4baf-9f23-89fe9421f926.png",
+  "emptyValidationRejected": true,
+  "createDraftIngCount": 2,
+  "createDraftStepsCount": 2,
+  "replacePhoto": {
+    "oldImageRetainedInStorageCount": 2,
+    "newImageReachable": true
+  },
+  "pendingLockVerified": {
+    "dbStatus": "pending",
+    "actionOpenedDetailReadOnly": true
+  },
+  "deleteDraftVerified": true,
+  "discardCompositionVerified": {
+    "savedRowCountAfter": 2,
+    "storageObjectCount": 2
+  }
+}

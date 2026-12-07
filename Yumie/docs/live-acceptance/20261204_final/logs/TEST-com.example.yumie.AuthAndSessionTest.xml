@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.yumie.AuthAndSessionTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T19:08:59.156Z" hostname="CHIPIU" time="0.041">
+  <properties/>
+  <testcase name="sessionHelper_generationGuardBlocksStaleRefreshAndAccountSwitchOverwrite" classname="com.example.yumie.AuthAndSessionTest" time="0.007"/>
+  <testcase name="parseVolleyAuthError_mapsAuthAndNetworkErrorsCleanly" classname="com.example.yumie.AuthAndSessionTest" time="0.011"/>
+  <testcase name="parseSignUpResponse_returnsNullOnObfuscatedDuplicateEmail" classname="com.example.yumie.AuthAndSessionTest" time="0.001"/>
+  <testcase name="sessionHelper_preClearsLoggedInFlagOnAccountSwitchIfTokenCommitFails" classname="com.example.yumie.AuthAndSessionTest" time="0.002"/>
+  <testcase name="parseSignUpResponse_requiresEmailConfirmationWhenNoAccessToken" classname="com.example.yumie.AuthAndSessionTest" time="0.004"/>
+  <testcase name="sessionHelper_encryptsTokensTracksExpiryAndClearsEverythingOnLogout" classname="com.example.yumie.AuthAndSessionTest" time="0.002"/>
+  <testcase name="sessionHelper_saveSessionRejectsMissingOrFailedEncryptionWithoutPartialWrites" classname="com.example.yumie.AuthAndSessionTest" time="0.004"/>
+  <testcase name="parseTokenSessionResponse_extractsTokensUserAndExpiry" classname="com.example.yumie.AuthAndSessionTest" time="0.001"/>
+  <testcase name="parseMyProfileArray_enforcesUserIdMatch" classname="com.example.yumie.AuthAndSessionTest" time="0.003"/>
+  <testcase name="sessionHelper_detectsTornWriteTokenMismatchAndFailsClosed" classname="com.example.yumie.AuthAndSessionTest" time="0.002"/>
+  <testcase name="supabaseConfig_separatesPublicAndAuthenticatedHeaders" classname="com.example.yumie.AuthAndSessionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,1244 @@
+[
+  {
+    "id": "8f07bb77-ec15-5618-bd2e-121609b15197",
+    "name": "Bánh canh",
+    "ingredient_group": "mi_bun",
+    "created_by": null
+  },
+  {
+    "id": "78a5198b-efb3-5c78-b27d-7e86263846bd",
+    "name": "Bánh mì",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "9f11eda0-00a2-54d5-9702-6eed7fc52499",
+    "name": "Bánh phở",
+    "ingredient_group": "mi_bun",
+    "created_by": null
+  },
+  {
+    "id": "d983923e-e607-5aa0-8a36-5d9f1f8794ba",
+    "name": "Bánh tráng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "336f2c86-0a03-5785-bf50-311e2e74d257",
+    "name": "Bánh đa đỏ",
+    "ingredient_group": "mi_bun",
+    "created_by": null
+  },
+  {
+    "id": "8b875a0c-8986-5e59-8346-970b2021ef34",
+    "name": "Bì heo",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "07e951d3-3a68-5953-9b29-4e4a61e1f767",
+    "name": "Bí đao",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "54d33ef9-b045-56dc-ae26-b28e3db4ecba",
+    "name": "Bò viên",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "7c7c8f22-66d4-5873-9e3c-382c1ccf0454",
+    "name": "Bún khô",
+    "ingredient_group": "mi_bun",
+    "created_by": null
+  },
+  {
+    "id": "431486e7-b458-5f6b-b8c8-08e4a8aaec53",
+    "name": "Bún tươi",
+    "ingredient_group": "mi_bun",
+    "created_by": null
+  },
+  {
+    "id": "0748bc40-bf3c-5a5a-b968-247827709e39",
+    "name": "Bơ đậu phộng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "8b984887-777c-51ab-bf87-1c9ed860b952",
+    "name": "Bưởi",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "9be4cbbf-e0bd-53dc-9186-d17765e17c54",
+    "name": "Bắp chuối",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "f23d4bfc-7a14-509b-9eb9-386f2220bbe9",
+    "name": "Bắp cải",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "10967bcb-a5ed-5c30-af61-3bdc0210d880",
+    "name": "Bắp cải tím",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "360312f1-39a0-55d1-a07d-0f0fa790e646",
+    "name": "Bắp ngọt",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "4768fc26-0af5-512f-8d5e-beca7c0bcc24",
+    "name": "Bột báng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "4ebc46ba-22ff-539f-a28e-13eadef55c9e",
+    "name": "Bột bắp",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "0c661f9b-c31c-5735-bda1-5fe38d28da31",
+    "name": "Bột gia vị bò kho",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "493b6891-8d66-5373-93e5-b949fd9d60d8",
+    "name": "Bột gạo",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "d4b16d53-10c6-5595-ace1-1b216a802ffb",
+    "name": "Bột khoai",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "10b9f8eb-ba5b-5927-b99a-e7656df797e8",
+    "name": "Bột mì",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "acae2c41-ccd5-5aa9-b8e6-f3f190dd341c",
+    "name": "Bột nghệ",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "ab78d206-a1e8-5f52-b215-2c47fd8d3955",
+    "name": "Bột ngọt",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "a361d0f8-88fd-5ebd-b972-845fe785fef8",
+    "name": "Bột năng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "799d7b0c-8c1a-5e17-a160-71672f2c2893",
+    "name": "Bột nếp",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "30f56248-a3f9-55da-b20f-878e7b52b368",
+    "name": "Bột trà xanh",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "22a3ca2b-0f9d-586c-9f34-cf65c3ea1973",
+    "name": "Chanh",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "e70a662d-f97f-5f5f-b5ad-67311340a3f0",
+    "name": "Chao trắng",
+    "ingredient_group": "dau_hu",
+    "created_by": null
+  },
+  {
+    "id": "eacad376-e6c4-5c15-9a3e-adc2097d68ed",
+    "name": "Chuối sứ",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "7360d5be-e7bb-5cf1-bb0a-d9942cbeb86d",
+    "name": "Chuối xanh",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "6f52fa3e-70b7-5006-9364-8c728f666a4e",
+    "name": "Chân giò heo",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "48bf749f-984c-5ff8-a914-2fff0612ee39",
+    "name": "Chả chay",
+    "ingredient_group": "dau_hu",
+    "created_by": null
+  },
+  {
+    "id": "8d6e1f35-2906-54ba-8201-61c6d7ce83cd",
+    "name": "Chả cá",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "7d5346a4-0061-509b-81a8-98345843187b",
+    "name": "Chả cốm",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "21c02264-d838-5838-b2d1-3bcb1112ece7",
+    "name": "Chả giò",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "8a031cc4-85b5-554b-84f5-4f131182800f",
+    "name": "Chả lá lốt",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "02505769-a758-5095-b773-1266f38a63bf",
+    "name": "Chả lụa",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "477c2e3f-1fa5-5e78-bc86-92b24a58b1f1",
+    "name": "Cua đồng",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "0cf8a1de-d28a-5fe3-be32-97fef25eb2b3",
+    "name": "Cà chua",
+    "ingredient_group": "ca_chua",
+    "created_by": null
+  },
+  {
+    "id": "6432517d-1917-5b41-b0a9-b3e2ff64aec9",
+    "name": "Cà rốt",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "873a5eb6-b888-5efb-a63f-41d97c929304",
+    "name": "Cà tím",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "c18b1c97-f414-5bd3-a5db-addf56e32a92",
+    "name": "Cá basa",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "c3ffcda0-592b-50c5-bc2f-82cd779b45ad",
+    "name": "Cá bống",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "0d1309b0-9f0a-568f-93dd-49d0cbb7dddd",
+    "name": "Cá hồi",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "893bc86b-b0bc-561f-be16-b15e24f12c5d",
+    "name": "Cá lóc",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "019c4135-0400-5983-a4dc-0fc11147b542",
+    "name": "Cá lăng",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "04481c8b-88d2-59f9-a06a-966471f39b03",
+    "name": "Cá nục",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "ac67ed3c-9f56-52b7-9d6b-401b60f1d2c2",
+    "name": "Cánh gà",
+    "ingredient_group": "ga",
+    "created_by": null
+  },
+  {
+    "id": "57f0eb93-d15c-5db1-b144-d38fe2c185ac",
+    "name": "Cơm nguội",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "406fd732-6ee9-5e61-8bf5-2aff6bf4fed6",
+    "name": "Cải ngọt",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "f7b40eb2-b0a6-549f-b6c6-7aa9ca50cdc5",
+    "name": "Cải thìa",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "de10dedb-1995-500d-9fb1-c045bea9aabc",
+    "name": "Cải thảo",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "c6cdc95f-249f-52c4-8681-a53ed85eea69",
+    "name": "Cật heo",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "b914d541-7309-52e4-8db8-3d8e5c73ffc1",
+    "name": "Củ cải khô",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "a7d11931-0024-5694-b24f-668a4548f028",
+    "name": "Củ cải trắng",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "f845eadd-3fcc-560a-aaa8-d89871a45d77",
+    "name": "Củ sắn",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "4844c0d9-51ec-5970-9f6f-c547d49bb661",
+    "name": "Dưa chua",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "3d62ac80-e447-5c69-b5cb-c449f676c302",
+    "name": "Dưa leo",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "dadbcd2c-7b98-5a05-bcd9-ea9cc9c4a6ff",
+    "name": "Dấm bỗng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "5a72c4d6-5a0c-5259-9c8d-81ad034fb796",
+    "name": "Dầu hào",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "5e66b0dc-7001-5db1-ae38-73e5210807a2",
+    "name": "Dầu hào chay",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "e33d64f7-2077-544b-86b7-aa9088bbb778",
+    "name": "Dầu mè",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "8b6c32eb-6bba-5bd5-8ffd-7019f312da70",
+    "name": "Dầu ăn",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "956f0b88-5ff7-5b25-876a-eca2884b4921",
+    "name": "Dọc mùng",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "fd852842-59f7-56a8-a5f9-a36eb6e66f0f",
+    "name": "Dứa",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "7dbf93c3-49fc-5366-8a78-2eea0f8ce1f9",
+    "name": "Gan heo",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "519c80f2-635d-56fd-91ad-5a8172e57a5a",
+    "name": "Gelatin",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "e06332a4-2e47-5f25-a947-6dc0d77ced8c",
+    "name": "Giá đỗ",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "bb29319d-bc5f-5e5b-9051-fbd39b11f05d",
+    "name": "Giò sống",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "34c13091-6f88-5f64-942e-38ff2413ecc8",
+    "name": "Giấm",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "06832284-0e82-5903-987c-40adc0d3c563",
+    "name": "Gạo nếp",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "2a946550-57fb-5a41-bb79-1f5d70247dba",
+    "name": "Gạo tấm",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "1c6b9203-2187-5804-93a2-8284f2f1c59c",
+    "name": "Gạo tẻ",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "2aef2950-8775-5550-a676-6564c54a22e8",
+    "name": "Gừng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "f0410abf-9d6e-5f3b-810f-b3490abf6d3d",
+    "name": "Hoa hồi",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "5560f7d1-f422-56c2-ac9c-2a99105832b0",
+    "name": "Hoa thiên lý",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "94e625f8-278a-54fd-9e16-ae81c61b740b",
+    "name": "Hoành thánh",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "bdd9c4b4-ee9e-5010-b825-5072c73534c6",
+    "name": "Hành boa rô",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "1109ff5f-a49a-5ebf-aa23-76a4ac78932f",
+    "name": "Hành lá",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "1080ead3-bbec-553a-b5b7-4360667886f3",
+    "name": "Hành phi",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "c68678dc-0ece-59a5-a1d6-a3f2e8db2f0b",
+    "name": "Hành tây",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "dfe30b44-424a-5542-8e2f-bf97bc2b4255",
+    "name": "Hành tím",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "5f3ce1e6-c894-5423-877c-ea6db893332e",
+    "name": "Hạnh nhân",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "1fb2455a-cc8e-5229-ae7c-f9e16b325bfe",
+    "name": "Hạt nêm",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "c9e23dc5-fe56-5a1d-b115-c2704d1b3d93",
+    "name": "Hạt nêm chay",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "512efc19-209e-5848-8a9a-6e37b99ff929",
+    "name": "Hạt điều màu",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "9ebd2417-bb63-57cd-a173-983691b103c3",
+    "name": "Hẹ",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "2ff84c93-725e-54b3-9f9a-00cb45916907",
+    "name": "Hến",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "e8086411-d280-5983-bc07-b3584e8abe4e",
+    "name": "Kem tươi",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "b505e49e-b0dd-5297-a72c-b83588e18aa5",
+    "name": "Khoai lang",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "9e6a95db-ffc1-5b05-a697-33560fcb5903",
+    "name": "Khoai mì",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "d5ff7fc3-aaf3-5b99-b1f6-1c3c59ae45c0",
+    "name": "Khoai tây",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "afc1a0c4-9005-53dd-a622-5fafadee1df0",
+    "name": "Khô bò",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "75500414-51b3-5842-a1c7-74d28a634327",
+    "name": "Khổ qua",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "a9d74a68-052f-5edc-8b2d-5e6f1081feca",
+    "name": "Kiệu chua",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "31d28e78-3b35-5872-91ba-707db6ac4fee",
+    "name": "Lá chuối",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "171788bc-86c3-5e18-a624-c755f4c62f78",
+    "name": "Lá dứa",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "66e04e13-e8c7-5007-8d2a-ad765ed63bb8",
+    "name": "Lá lốt",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "5206383f-dd10-5d2a-9007-7ab219f5e8a9",
+    "name": "Lá mơ",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "42c72aea-be9d-5cfa-b2c8-aa04cba37237",
+    "name": "Lê",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "986c446a-904e-5198-af60-9edfd86b0ec1",
+    "name": "Lạp xưởng",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "83cf6c5e-2dad-5c03-bd55-6dc5745cb4b6",
+    "name": "Me chín",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "3f91a17b-a8d0-5f38-bb81-48c9afd62a54",
+    "name": "Miến",
+    "ingredient_group": "mi_bun",
+    "created_by": null
+  },
+  {
+    "id": "cc5ee2d4-0270-5300-866c-e989631e39cf",
+    "name": "Muối",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "17e2985a-96b9-596d-a80e-07de2bd6f2fc",
+    "name": "Muối tôm",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "7691a35b-46cf-58e8-bcaa-4251694e79aa",
+    "name": "Mè trắng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "377c0050-bca2-5040-acf1-0059bf7ec41c",
+    "name": "Mì căn",
+    "ingredient_group": "dau_hu",
+    "created_by": null
+  },
+  {
+    "id": "b351a3cf-6418-5551-ac59-ad5f31e80815",
+    "name": "Mì tôm",
+    "ingredient_group": "mi_bun",
+    "created_by": null
+  },
+  {
+    "id": "63f682b1-1115-5e20-b59b-584c528fbb36",
+    "name": "Măng chua",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "8efac317-bf24-5a1b-b6c4-a200076deb1d",
+    "name": "Măng khô",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "e37c4e6c-190f-52b4-aff8-ce500ca3b367",
+    "name": "Măng tươi",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "9fc4414f-6685-5a01-b6b0-bc2901f7b571",
+    "name": "Mướp",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "8f02db1d-2cce-5804-a3c8-fdc4ce85765b",
+    "name": "Mật ong",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "cd4f3289-50bf-5148-80fa-bd94d49aacd6",
+    "name": "Mắm cá linh",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "011ff40e-1f69-5c96-94ea-e5f1403f2864",
+    "name": "Mắm nêm",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "b736cc2e-9fbb-5095-8eb2-0325785e413d",
+    "name": "Mắm ruốc",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "a98098b4-4e0b-5a99-81d0-82920d758d98",
+    "name": "Mắm tôm",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "8c16b7a3-a3b5-50ff-b835-6565abbd2be8",
+    "name": "Mẻ",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "fdd12d57-6092-5193-a4c5-9812ba9d47d9",
+    "name": "Mực khô",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "f045a092-34df-5b8d-a581-dc42273ad431",
+    "name": "Mực tươi",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "f8aef655-0d72-5635-a309-173ccc1ac9b6",
+    "name": "Nghêu",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "07666351-9236-5eae-a0e7-76052c36c510",
+    "name": "Nghệ",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "3dbedd39-5ae4-5d5b-bfe1-51615d20f8ed",
+    "name": "Ngò gai",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "85869416-d6b0-54ae-a5b6-3898976c180c",
+    "name": "Ngò rí",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "784ea7bf-4afc-5b57-af26-3c8b04331860",
+    "name": "Ngũ vị hương",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "aec4c5aa-c513-5eb2-bd82-c17bddedc3a7",
+    "name": "Nhãn",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "aabcd8f6-c8f3-5298-8c78-fe4ab8f34ed7",
+    "name": "Nước cốt dừa",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "65164868-1895-5099-83d8-dfc66f668134",
+    "name": "Nước dừa tươi",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "9bd156a9-d1e3-5a1d-b599-9f228849890b",
+    "name": "Nước màu",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "acd09c2a-4988-5cbd-b777-a59eb4575d7b",
+    "name": "Nước mắm",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "6a93302d-9b0a-56a8-bb26-5d6afcb99e5c",
+    "name": "Nước mắm chay",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "bf1601f0-08c2-5f2e-b716-9286292497c1",
+    "name": "Nước tương",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "d1fa953c-37b7-5d96-8c29-1147b4ea0653",
+    "name": "Nạm bò",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "90da1d1d-4109-5a0d-b6c5-eb2708fe896e",
+    "name": "Nấm bào ngư",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "27106bf0-fa58-57e3-a323-f22f938fd2cb",
+    "name": "Nấm kim châm",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "dbaff966-cc79-57eb-bdc1-e2f8293ff84b",
+    "name": "Nấm mèo",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "9cb57940-f85e-5145-94ef-5895389c8ae8",
+    "name": "Nấm rơm",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "b142cbc8-049e-5d2d-b654-896d0e013e9c",
+    "name": "Nấm đông cô",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "75e46a8c-3cc5-577d-b729-b55d00ef4fd9",
+    "name": "Pa tê",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "985f31fb-b8e4-51f9-96f6-93fa8113054e",
+    "name": "Phèn chua",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "b4d188e9-0212-5f01-a93a-3f03ddd3a89f",
+    "name": "Quả sấu",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "77e34f2d-d832-5efe-a8d2-4ced2cdbac6f",
+    "name": "Quế",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "c1340af1-f49d-537e-88ea-61fd8b8b8295",
+    "name": "Rau muống",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "eb2a4a37-34cc-594d-8886-78f6760bebf4",
+    "name": "Rau ngổ",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "45cc2b7e-a752-53cb-9f55-92f006e5006d",
+    "name": "Rau quế",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "f678d354-9f80-561c-b93c-074bde66a9eb",
+    "name": "Rau răm",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "ef446210-c660-519e-87c5-20e1bc2acee7",
+    "name": "Riềng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "330fd39e-05bd-5275-a0e2-fe29f44e9671",
+    "name": "Rượu trắng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "d29e44bd-f582-5a4c-be24-9455ec716c5b",
+    "name": "Sa tế",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "a2911bcd-d26a-5fdb-8775-083d47597ffd",
+    "name": "Sa tế chay",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "7e2572df-eb53-50a2-a349-badcaca001aa",
+    "name": "Su hào",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "fdfd8ac9-b649-5b56-b83b-d7497dd75466",
+    "name": "Sườn heo",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "13cdd602-208c-5922-b87e-8b1e7ff13cd9",
+    "name": "Sườn non chay",
+    "ingredient_group": "dau_hu",
+    "created_by": null
+  },
+  {
+    "id": "606b6667-0b2b-5571-a544-6f69fb880659",
+    "name": "Sả",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "71ae0ebe-6685-5163-8c4e-cd19e54ea327",
+    "name": "Sợi cao lầu",
+    "ingredient_group": "mi_bun",
+    "created_by": null
+  },
+  {
+    "id": "cef32e5a-870c-5d62-bddb-8c7233cc41ff",
+    "name": "Sợi hủ tiếu",
+    "ingredient_group": "mi_bun",
+    "created_by": null
+  },
+  {
+    "id": "8858f513-8c14-542e-95d0-b44bca4cc304",
+    "name": "Sữa tươi",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "7d79720d-b680-5ab5-8d2c-cdfdeb9de07f",
+    "name": "Thì là",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "42fd9423-a4fe-5d83-a391-2249f9a2e2c7",
+    "name": "Thảo quả",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "2032dc71-7911-51e3-9b40-1efa4311ff86",
+    "name": "Thịt ba chỉ",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "b3a8986c-52ec-59ab-a042-3d558da95d54",
+    "name": "Thịt bò thăn",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "3b3e4079-8e4f-509c-84ea-279aad0929c2",
+    "name": "Thịt cua",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "f118d716-27c8-5bf6-8a36-a57052fbc362",
+    "name": "Thịt cốt lết",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "9a254893-e688-5a9d-b333-ef845b7fa51d",
+    "name": "Thịt gà",
+    "ingredient_group": "ga",
+    "created_by": null
+  },
+  {
+    "id": "2c881993-f3ec-5b91-9a9d-084327e277bd",
+    "name": "Thịt heo quay",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "6fe49630-aa85-58f4-92b4-6ec72251d7d9",
+    "name": "Thịt heo xay",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "967e4a59-e0a1-59bb-ab61-a08a419d13b6",
+    "name": "Thịt nạc heo",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "9220aee1-6bc4-5958-8788-f519f42db5e1",
+    "name": "Thịt quả gấc",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "4ef0e3b8-edf8-5722-b0ba-b80faba0a6c7",
+    "name": "Thịt vịt",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "fb8b8fa5-3564-53b0-91a6-0b8e02698319",
+    "name": "Thịt xá xíu",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "e419681e-fb7b-5b1e-90d0-c11b37daca37",
+    "name": "Tim heo",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "b3907933-6d1c-5fa1-9abd-7842c4fdd365",
+    "name": "Tinh dầu bưởi",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "14800313-2cc7-500d-ac3c-ee89e71ba74a",
+    "name": "Tiêu",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "25ef0062-ec84-50a4-a2e0-fef048f98de3",
+    "name": "Tiêu xanh",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "cf4aac2b-0e2a-500e-a9e9-ea1206eb0f7f",
+    "name": "Trứng cút",
+    "ingredient_group": "trung",
+    "created_by": null
+  },
+  {
+    "id": "573935d8-8757-5581-a34a-80cc0cd0fcae",
+    "name": "Trứng gà",
+    "ingredient_group": "trung",
+    "created_by": null
+  },
+  {
+    "id": "152cfff7-8c3e-52ee-8e21-3aaa2e462f5f",
+    "name": "Trứng vịt",
+    "ingredient_group": "trung",
+    "created_by": null
+  },
+  {
+    "id": "dbc39587-687a-5ad0-bd51-0e294116cb3d",
+    "name": "Tàu hũ ky",
+    "ingredient_group": "dau_hu",
+    "created_by": null
+  },
+  {
+    "id": "79ff6647-3412-5a34-9a3c-7542a0af6a81",
+    "name": "Tía tô",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "02a41252-a9e6-5c37-9722-119ce2281da9",
+    "name": "Tóp mỡ",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "04d5dcf9-0d04-509a-a3f7-29e7173c634a",
+    "name": "Tôm khô",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "b13f317e-f160-5b5d-b12f-fbd60db2a866",
+    "name": "Tôm tươi",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "90d97cff-8998-5891-a6e4-a4da5b324d30",
+    "name": "Tương cà",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "a91474f9-184a-58b5-a4ed-d39b2bf9d363",
+    "name": "Tương hột",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "4d2c6263-a115-568b-9641-f049797e35fe",
+    "name": "Tương đen",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "56cfbff8-d69e-5467-8a58-767218de7776",
+    "name": "Tương ớt",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "d7f79889-a59b-5aa0-8a03-91cc876aa7c2",
+    "name": "Tắc",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "6cb613c1-5ab0-5d71-adb5-a9d70b0969dc",
+    "name": "Tỏi",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "816c9528-8703-59bb-a900-d12505f16d08",
+    "name": "Vôi trắng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "89595797-78b6-5c00-a8fb-5ef90e36305b",
+    "name": "Vỏ bưởi",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "b13874ad-5fe3-59f2-ab55-26742d27edfa",
+    "name": "Xà lách",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "9d15eff2-33c1-5472-8631-33cf80d3b8a8",
+    "name": "Xúc xích",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "cf286351-e1f6-5ad4-ad70-6a5a792f13d2",
+    "name": "Xương bò",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "41ead564-c98d-5290-a1ff-fca99b284095",
+    "name": "Xương heo",
+    "ingredient_group": "thit",
+    "created_by": null
+  },
+  {
+    "id": "1ef050b0-aade-56fa-9a12-66e188244f0d",
+    "name": "Đinh hương",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "880debbd-1399-52ae-96ab-ddb907027b53",
+    "name": "Đùi gà",
+    "ingredient_group": "ga",
+    "created_by": null
+  },
+  {
+    "id": "55d2bac9-ad30-5f40-b7a3-cfb94bdf6914",
+    "name": "Đường",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "2e9e9006-787a-5949-8ccd-ffa9a3b302b2",
+    "name": "Đường phèn",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "7f8e252f-fe57-5652-b352-bcc37362f173",
+    "name": "Đậu Hà Lan",
+    "ingredient_group": "rau",
+    "created_by": null
+  },
+  {
+    "id": "92af684a-076d-538d-ae1f-84201b458259",
+    "name": "Đậu hũ",
+    "ingredient_group": "dau_hu",
+    "created_by": null
+  },
+  {
+    "id": "52e9e043-613e-5364-84dc-6827582a1260",
+    "name": "Đậu phộng",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "61bb6c87-7b1a-5cb9-9256-091ad2c5c08a",
+    "name": "Đậu xanh",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "4634e896-d3f1-5397-bbf0-906b57c40a36",
+    "name": "Ốc bươu",
+    "ingredient_group": "ca",
+    "created_by": null
+  },
+  {
+    "id": "285a8702-2aa8-58fe-ba31-5e3b3eb3fe5a",
+    "name": "Ớt",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "25dac10e-187e-541d-8b09-9b29bb49db16",
+    "name": "Ớt bột",
+    "ingredient_group": "khac",
+    "created_by": null
+  },
+  {
+    "id": "3ffeff7a-7830-5771-bb87-14dd600b9668",
+    "name": "Ớt chuông",
+    "ingredient_group": "rau",
+    "created_by": null
+  }
+]

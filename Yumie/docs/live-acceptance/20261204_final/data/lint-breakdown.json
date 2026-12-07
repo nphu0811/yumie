@@ -1,0 +1,29 @@
+{
+  "total": 313,
+  "bySeverity": {
+    "Warning": 313
+  },
+  "byId": {
+    "UnusedResources": 114,
+    "SetTextI18n": 59,
+    "HardcodedText": 41,
+    "TypographyEllipsis": 16,
+    "UnusedAttribute": 15,
+    "NotifyDataSetChanged": 12,
+    "Overdraw": 12,
+    "IconLocation": 10,
+    "UselessParent": 9,
+    "ApplySharedPref": 6,
+    "DisableBaselineAlignment": 4,
+    "UseTomlInstead": 4,
+    "NewerVersionAvailable": 2,
+    "ClickableViewAccessibility": 2,
+    "CustomSplashScreen": 1,
+    "AndroidGradlePluginVersion": 1,
+    "GradleDependency": 1,
+    "StaticFieldLeak": 1,
+    "InefficientWeight": 1,
+    "TooManyViews": 1,
+    "RtlSymmetry": 1
+  }
+}

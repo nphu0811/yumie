@@ -1,0 +1,43 @@
+{
+  "observedLiveDefects": [
+    {
+      "id": "BUG-1",
+      "severity": "P0_BLOCKER",
+      "component": "Android FavoriteDAO.java (lines 472-534, 574-607)",
+      "summary": "Favorites write fails with HTTP 403 (42501) and forces user logout to SplashActivity on live Supabase.",
+      "rootCause": "FavoriteDAO sends POST /rest/v1/favorites?on_conflict=user_id,recipe_id with Prefer: resolution=merge-duplicates,return=minimal (ON CONFLICT DO UPDATE). Schema V2 intentionally has only SELECT/INSERT/DELETE policies on public.favorites and NO UPDATE policy/GRANT. PostgreSQL denies with 403 42501; handleAuthAwareError then treats 403 as session expiration and clears SessionHelper.",
+      "liveProbeComparison": {
+        "mergeDuplicatesHttp": 403,
+        "mergeDuplicatesCode": "42501",
+        "mergeDuplicatesMessage": "permission denied for table favorites",
+        "ignoreDuplicatesHttp": 201
+      },
+      "recommendedMinimalFix": "Change Prefer header in FavoriteDAO.executeFavoriteMutation to resolution=ignore-duplicates,return=minimal, and only wipe SessionHelper on 401/invalid refresh token rather than treating 403 RLS denials as expired sessions."
+    },
+    {
+      "id": "BUG-2",
+      "severity": "P0_HIGH",
+      "component": "SQL Migration 005_user_save_recipe_rpc.sql (now patched locally to PT409; pending user deploy) & 002_admin_review_recipe.sql / approval-dao.js",
+      "summary": "Live Supabase PostgREST retries SQLSTATE 40001 indefinitely (>45s HTTP timeout) instead of returning fast HTTP 409 Conflict.",
+      "liveTimingProof": {
+        "initialCreateMs": 364,
+        "validUpdateMs": 253,
+        "staleUpdatedAtWith40001Error": "HTTPS timeout after 45004ms"
+      },
+      "rootCause": "PostgREST treats PostgreSQL SQLSTATE 40001 (serialization_failure) as a transient retryable transaction failure. Calling user_save_recipe (or admin_review_recipe) with a stale p_expected_updated_at or duplicate p_recipe_id raises errcode='40001', causing PostgREST/gateway retry loop (>45s, exceeding Android Volley 15s timeout and turning deterministic conflicts into ambiguous timeouts; furthermore an orphaned retry can resurrect a subsequently deleted draft).",
+      "preparedLocalMigrationFix": "Updated sql/005_user_save_recipe_rpc.sql and tests/phase8-postgres-regression.sql to raise SQLSTATE 'PT409' (HTTP 409 Conflict immediately in PostgREST, matching RecipeDAO.java line 983 statusCode == 409). Not deployed to live Supabase yet awaiting user confirmation. Migration 002 was NOT modified per Phase 8.1 rules (001-004 frozen), but its identical use of 40001 + approval-dao.js check (code === '40001') are flagged in the acceptance report."
+    },
+    {
+      "id": "BUG-3",
+      "severity": "P2_MINOR",
+      "component": "Android AddEditRecipeActivity.java (lines 330-369)",
+      "summary": "When editing a previously saved recipe and replacing its photo, the old Storage object remains unreferenced in users/<uid>/ rather than being deleted.",
+      "liveObservation": {
+        "oldUrlStatusAfterEditSave": 200,
+        "newUrlStatusAfterEditSave": 200,
+        "storageObjectCountForUser": 2
+      },
+      "note": "Non-destructive (no data loss, and newly uploaded unsaved images cleaned cleanly on cancel/discard), but leaves an orphan image in Storage on replacement."
+    }
+  ]
+}

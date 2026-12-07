@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp"
+    android:height="128dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+
+    <!-- Soft Peach Backdrop Circle -->
+    <path
+        android:fillColor="#FFE8D8"
+        android:pathData="M64,14a50,50 0,1 0,0 100a50,50 0,1 0,0 -100z" />
+
+    <!-- Recipe Book Card -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,34h48c4.4,0 8,3.6 8,8v50c0,4.4 -3.6,8 -8,8H38c-4.4,0 -8,-3.6 -8,-8V42C30,37.6 33.6,34 38,34z"
+        android:strokeWidth="2.5"
+        android:strokeColor="#EFE5DC" />
+
+    <!-- Spine Accent -->
+    <path
+        android:fillColor="#4A9568"
+        android:pathData="M38,34h6v66h-6c-4.4,0 -8,-3.6 -8,-8V42C30,37.6 33.6,34 38,34z" />
+
+    <!-- Heart Emblem Center -->
+    <path
+        android:fillColor="#F97345"
+        android:pathData="M68,78l-2.1,-1.9C58.5,69.4 53.6,65 53.6,59.5c0,-4.4 3.5,-7.9 7.9,-7.9c2.5,0 4.9,1.2 6.5,3c1.6,-1.8 4,-3 6.5,-3c4.4,0 7.9,3.5 7.9,7.9c0,5.5 -4.9,9.9 -12.3,16.6L68,78z" />
+
+    <!-- Cute Recipe Lines -->
+    <path
+        android:pathData="M54,86h28"
+        android:strokeWidth="3.5"
+        android:strokeColor="#EFE5DC"
+        android:strokeLineCap="round" />
+
+    <!-- Floating Sparkle -->
+    <path
+        android:fillColor="#EA592D"
+        android:pathData="M98,28l1.6,4.4L104,34l-4.4,1.6L98,40l-1.6,-4.4L92,34l4.4,-1.6z" />
+</vector>

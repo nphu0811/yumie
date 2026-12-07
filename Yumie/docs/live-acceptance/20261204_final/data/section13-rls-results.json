@@ -1,0 +1,171 @@
+[
+  {
+    "id": "SEC-01",
+    "name": "Non-admin my_admin_status() false",
+    "passed": true,
+    "details": {
+      "A": false,
+      "B": false
+    }
+  },
+  {
+    "id": "SEC-02",
+    "name": "Non-admin blocked from admin RPCs",
+    "passed": true,
+    "details": {
+      "adminReview": {
+        "status": 403,
+        "body": {
+          "code": "42501",
+          "details": null,
+          "hint": null,
+          "message": "Tài khoản không có quyền quản trị."
+        }
+      },
+      "adminSave": {
+        "status": 403,
+        "body": {
+          "code": "42501",
+          "details": null,
+          "hint": null,
+          "message": "Tài khoản không có quyền quản trị."
+        }
+      },
+      "dbStatus": "draft"
+    }
+  },
+  {
+    "id": "SEC-03",
+    "name": "Non-admin self-publish blocked",
+    "passed": true,
+    "details": {
+      "rpcPubStatus": 403,
+      "rpcPubCode": "42501",
+      "patchPubStatus": 403,
+      "patchPubCode": "42501",
+      "postPubStatus": 403,
+      "dbStatus": "draft"
+    }
+  },
+  {
+    "id": "SEC-04",
+    "name": "Normal user cannot change/spoof owner_id",
+    "passed": true,
+    "details": {
+      "patchOwnerStatus": 403,
+      "postOwnerStatus": 403,
+      "ownerAfter": "ddee8101-2078-42d7-8fad-b974b2937b74"
+    }
+  },
+  {
+    "id": "SEC-05",
+    "name": "Normal user cannot set source_type=wiki",
+    "passed": true,
+    "details": {
+      "patchSourceStatus": 403,
+      "postSourceStatus": 403,
+      "sourceAfter": "user"
+    }
+  },
+  {
+    "id": "SEC-06",
+    "name": "Normal user cannot update/delete Wiki recipe",
+    "passed": true,
+    "details": {
+      "patchStatus": 200,
+      "patchRows": 0,
+      "delStatus": 200,
+      "delRows": 0,
+      "wikiUnchanged": true
+    }
+  },
+  {
+    "id": "SEC-07_08",
+    "name": "User B cannot read/update/delete User A private draft",
+    "passed": true,
+    "details": {
+      "bReadLen": 0,
+      "bPatchStatus": 200,
+      "bPatchRows": 0,
+      "bDelStatus": 200,
+      "bDelRows": 0,
+      "bRpcStatus": 500,
+      "bRpcCode": "P0002",
+      "titleIntact": true
+    }
+  },
+  {
+    "id": "SEC-09",
+    "name": "User B cannot read/insert/delete User A favorites",
+    "passed": true,
+    "details": {
+      "bReadLen": 0,
+      "bInsStatus": 403,
+      "bInsCode": "42501",
+      "bDelStatus": 200,
+      "bDelRows": 0,
+      "aFavStillExists": true
+    }
+  },
+  {
+    "id": "SEC-10",
+    "name": "Normal user blocked uploading to system/",
+    "passed": true,
+    "details": {
+      "status": 400,
+      "body": {
+        "statusCode": "403",
+        "error": "Unauthorized",
+        "message": "new row violates row-level security policy",
+        "code": "AccessDenied"
+      }
+    }
+  },
+  {
+    "id": "SEC-11",
+    "name": "User A blocked uploading to User B folder",
+    "passed": true,
+    "details": {
+      "status": 400,
+      "body": {
+        "statusCode": "403",
+        "error": "Unauthorized",
+        "message": "new row violates row-level security policy",
+        "code": "AccessDenied"
+      }
+    }
+  },
+  {
+    "id": "SEC-12",
+    "name": "No overwrite for user (even unused), unused delete works for owner, other user blocked",
+    "passed": true,
+    "details": {
+      "upUnusedStatus": 200,
+      "aUpsertUnusedStatus": 400,
+      "aUpsertUnusedBody": {
+        "statusCode": "403",
+        "error": "Unauthorized",
+        "message": "new row violates row-level security policy",
+        "code": "AccessDenied"
+      },
+      "aDelUnusedStatus": 200,
+      "bUpsertStatus": 400,
+      "bDelObjStatus": 400
+    }
+  },
+  {
+    "id": "SEC-13",
+    "name": "Deleting referenced recipe image blocked by Storage RLS + trigger",
+    "passed": true,
+    "details": {
+      "storageDeleteStatus": 400,
+      "storageDeleteBody": {
+        "statusCode": "403",
+        "error": "Unauthorized",
+        "message": "Access denied",
+        "code": "AccessDenied"
+      },
+      "publicGetStatusAfter": 200
+    }
+  }
+]

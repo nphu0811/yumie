@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Fresh leaf for vegan/vegetarian -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M5.5,19.5c0,-8.5 5,-14 13.5,-14.5c0,9 -4.5,14.5 -13.5,14.5zM5.5,19.5c2.5,-3 5.5,-5.5 9,-7.5"
+        android:strokeWidth="1.9"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[YUMIE_P4_TEST] Nghiệm thu Supabase thật</title>
+</head>
+<body>
+  <h1>Nghiệm thu Giai đoạn 4 — công cụ kiểm thử riêng</h1>
+  <p>Trang này thao tác Supabase thật. Chỉ tạo dữ liệu có nhãn [YUMIE_P4_TEST_…], rồi tự dọn trong finally. Không thay đổi schema.</p>
+  <p>Bạn tự đăng nhập tại trình duyệt. Không gửi mật khẩu, access token hoặc refresh token vào chat. Phiên đăng nhập dùng chung với Admin Web trên cùng địa chỉ.</p>
+  <form id="test-login">
+    <p><label>Email <input id="test-email" type="email" autocomplete="username" required></label></p>
+    <p><label>Mật khẩu <input id="test-password" type="password" autocomplete="current-password" required></label></p>
+    <button type="submit">Đăng nhập để kiểm thử</button>
+  </form>
+  <p id="test-status" role="status">Chưa kiểm tra phiên hiện tại.</p>
+  <p>
+    <button id="test-admin" type="button">Chạy bộ kiểm thử Admin thật</button>
+    <button id="test-non-admin" type="button">Kiểm tra tài khoản thường bị từ chối RPC</button>
+    <button id="test-cleanup" type="button">Dọn dữ liệu TEST còn sót bằng Admin</button>
+    <button id="test-signout" type="button">Đăng xuất</button>
+  </p>
+  <p>Khi chuyển sang tài khoản thường, dùng form trên ngay tại trang kiểm thử này. Trang đăng nhập Admin sẽ từ chối tài khoản thường trước khi bạn có thể kiểm tra RPC trực tiếp.</p>
+  <p>Nếu mất mạng hoặc đóng tab khi đang chạy: mở lại cùng địa chỉ bằng cùng trình duyệt, đăng nhập Admin rồi bấm dọn dữ liệu TEST. Giữ test marker/UUID trong kết quả cho tới khi cleanup đạt.</p>
+  <h2>Kết quả (có thể sao chép; không chứa mật khẩu/token)</h2>
+  <pre id="test-results" aria-live="polite">Chưa chạy.</pre>
+  <script src="../js/vendor/supabase.min.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/recipe-dao.js"></script>
+  <script src="../js/ingredient-dao.js"></script>
+  <script src="./phase4-live.js"></script>
+  <script src="./phase4-runner.js"></script>
+</body>
+</html>

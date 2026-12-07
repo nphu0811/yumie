@@ -1,0 +1,22 @@
+{
+  "mode": "c4_approve",
+  "pageErrors": [],
+  "inspector": {
+    "queueCount": 1,
+    "queueItemTitle": "[YUMIE_TEST_20261204_81F] Khoai lang chanh v3",
+    "inspectorSummary": {
+      "textLen": 496,
+      "hasIngredients": true,
+      "imgs": [
+        {
+          "srcOk": true,
+          "complete": true,
+          "naturalWidth": 240
+        }
+      ],
+      "approveDisabled": false,
+      "rejectDisabled": false
+    }
+  },
+  "c4ApprovedStat": "1"
+}

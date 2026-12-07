@@ -1,0 +1,34 @@
+{
+  "section7_b10": {
+    "logoutScreen": "com.example.yumie.activities.SplashActivity",
+    "backAfterLogoutScreen": "com.example.yumie.activities.SplashActivity",
+    "coldRelaunchAfterLogoutScreen": "com.example.yumie.activities.SplashActivity",
+    "sessionGenerationBefore": 5,
+    "sessionGenerationAfter": 6,
+    "switchedUserBProfile": {
+      "displayName": "Yumie Tester B",
+      "email": "yumieqab30ea8e@guerrillamailblock.com",
+      "myRecipeCount": "0",
+      "favoriteCount": "0"
+    }
+  },
+  "section14": {
+    "darkModeSupported": true,
+    "smallScreen720x1280Pass": true,
+    "landscapeRotationPass": true,
+    "finalLogcatAudit": {
+      "totalLines": 402594,
+      "appCrashes": 0,
+      "credentialLeaks": 0
+    },
+    "measuredTimings": {
+      "homeColdLoadMs": 2624,
+      "exploreInitialFetchAndRenderVerified": true,
+      "recommendationNoCriteriaMs": 17063,
+      "recommendationMorningMs": 7966,
+      "recommendationImpossibleMs": 5590,
+      "liveSupabaseUserSaveCreateMs": 364,
+      "liveSupabaseUserSaveUpdateMs": 253
+    }
+  }
+}

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Theme: Warm Cozy Espresso Kitchen -->
+    <color name="yumie_primary">#FF8359</color>
+    <color name="yumie_primary_dark">#F97345</color>
+    <color name="yumie_primary_text_accent">#FFA07D</color>
+    <color name="yumie_cream_bg">#1B1613</color>
+    <color name="yumie_surface">#26201C</color>
+    <color name="yumie_surface_warm">#312823</color>
+    <color name="yumie_light_peach">#3F291F</color>
+    <color name="yumie_peach_pressed">#4E3327</color>
+
+    <!-- Text Colors -->
+    <color name="yumie_text_primary">#F8F1EB</color>
+    <color name="yumie_text_secondary">#B5AAA1</color>
+    <color name="yumie_text_muted">#C5BBB2</color>
+    <color name="yumie_text_on_primary">#FFFFFF</color>
+    <color name="yumie_text_on_primary_soft">#FFEBE0</color>
+
+    <!-- Fresh Green & Positive States -->
+    <color name="yumie_fresh_green">#68BA89</color>
+    <color name="yumie_fresh_green_text">#8ED3AA</color>
+    <color name="yumie_fresh_green_bg">#1E3326</color>
+    <color name="yumie_fresh_green_border">#2F4D3B</color>
+
+    <!-- Warm Borders, Dividers & Overlays -->
+    <color name="yumie_border">#3A312B</color>
+    <color name="yumie_divider">#332B26</color>
+    <color name="yumie_handle">#5A4E46</color>
+    <color name="yumie_badge_overlay">#D926201C</color>
+    <color name="yumie_scrim_top">#66120E0C</color>
+    <color name="yumie_scrim_bottom">#99120E0C</color>
+    <color name="yumie_dim_backdrop">#80120E0C</color>
+    <color name="yumie_star_amber">#FBBF24</color>
+    <color name="yumie_splash_ring">#24FF8359</color>
+    <color name="yumie_splash_hero_bg">#15100D</color>
+    <color name="yumie_facebook_blue">#1877F2</color>
+    <color name="yumie_google_stroke">#443933</color>
+    <color name="yumie_danger_red">#FF6B6B</color>
+</resources>
