@@ -11,6 +11,8 @@ public class User {
     private String displayName;
     private String avatarUrl;
     private String createdAt;
+    private String phone;
+    private String birthDate;
 
     public User() {
     }
@@ -61,5 +63,21 @@ public class User {
 
     public void setCreatedAt(String createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getBirthDate() {
+        return birthDate;
+    }
+
+    public void setBirthDate(String birthDate) {
+        this.birthDate = birthDate;
     }
 }

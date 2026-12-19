@@ -33,6 +33,16 @@ public class SessionHelper {
 
     private static final String TAG = "YumieSessionHelper";
     private static final Object SESSION_LOCK = new Object();
+    private static final java.util.concurrent.atomic.AtomicLong AVATAR_SYNC_VERSION =
+            new java.util.concurrent.atomic.AtomicLong(0L);
+
+    public static long getAvatarSyncVersion() {
+        return AVATAR_SYNC_VERSION.get();
+    }
+
+    public static long bumpAvatarSyncVersion() {
+        return AVATAR_SYNC_VERSION.incrementAndGet();
+    }
 
     public static final String PREF_SESSION = "yumie_session_prefs";
     public static final String PREF_TOKENS = "yumie_secure_tokens";
@@ -171,8 +181,15 @@ public class SessionHelper {
             sessionEditor.putLong(KEY_SESSION_GENERATION, nextGen);
             sessionEditor.putString(KEY_USER_ID, cleanUserId);
             putOrRemoveString(sessionEditor, KEY_EMAIL, user.getEmail());
-            putOrRemoveString(sessionEditor, KEY_DISPLAY_NAME, user.getDisplayName());
-            putOrRemoveString(sessionEditor, KEY_AVATAR_URL, user.getAvatarUrl());
+            if (requireMatchingGeneration) {
+                // Làm mới token không bao giờ được ghi đè tên/ảnh đại diện đã tùy chỉnh hoặc đã xóa từ profiles
+                if (!sessionPrefs.contains(KEY_DISPLAY_NAME)) {
+                    putOrRemoveString(sessionEditor, KEY_DISPLAY_NAME, user.getDisplayName());
+                }
+            } else {
+                putOrRemoveString(sessionEditor, KEY_DISPLAY_NAME, user.getDisplayName());
+                putOrRemoveString(sessionEditor, KEY_AVATAR_URL, user.getAvatarUrl());
+            }
             putOrRemoveString(sessionEditor, KEY_CREATED_AT, user.getCreatedAt());
             sessionEditor.putLong(KEY_EXPIRES_AT_SEC, expiresAtSeconds);
             boolean sessionSaved = sessionEditor.commit();

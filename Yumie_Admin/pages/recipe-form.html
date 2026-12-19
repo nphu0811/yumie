@@ -98,24 +98,22 @@
                   </span>
                 </a>
               </li>
-              <li>
-                <a class="nav-link" href="./approvals.html">
-                  <span class="nav-link-main">
-                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M9 11l3 3L22 4"></path>
-                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                    </svg>
-                    <span>Duyệt công thức</span>
-                  </span>
-                  
-                </a>
-              </li>
             </ul>
           </div>
 
           <div class="nav-section">
             <span class="nav-section-label">Cộng đồng</span>
             <ul class="nav-list">
+              <li>
+                <a class="nav-link" href="./community.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    <span>Kiểm duyệt cộng đồng</span>
+                  </span>
+                </a>
+              </li>
               <li>
                 <a class="nav-link" href="./users.html">
                   <span class="nav-link-main">
@@ -252,6 +250,20 @@
                   <span id="rf-desc-count" class="field-hint">0 ký tự</span>
                 </div>
 
+                <div class="field">
+                  <label class="field-label" for="rf-category">Danh mục món ăn (category)<span class="required-mark" aria-hidden="true">*</span></label>
+                  <select id="rf-category" name="category" class="select" required>
+                    <option value="mon_chinh" selected>Món chính (mon_chinh)</option>
+                    <option value="thuc_an_nhanh">Thức ăn nhanh (thuc_an_nhanh)</option>
+                    <option value="an_vat">Ăn vặt (an_vat)</option>
+                    <option value="bun_pho_mi_chao">Bún/Phở/Mì/Cháo (bun_pho_mi_chao)</option>
+                    <option value="com">Cơm (com)</option>
+                    <option value="mon_chay">Món chay (mon_chay)</option>
+                    <option value="mon_dinh_duong">Món dinh dưỡng (mon_dinh_duong)</option>
+                    <option value="trang_mieng">Tráng miệng (trang_mieng)</option>
+                  </select>
+                </div>
+
                 <div class="form-grid-3">
                   <div class="field">
                     <label class="field-label" for="rf-prep-minutes">Thời gian chuẩn bị (prep_minutes)</label>
@@ -274,6 +286,20 @@
                   <span id="rf-total-preview" class="field-hint" style="font-weight: 600; color: var(--color-text);">
                     Tổng thời gian dự kiến (cột tự tính total_minutes): 45 phút
                   </span>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="rf-category">Danh mục món ăn (category)<span class="required-mark" aria-hidden="true">*</span></label>
+                  <select id="rf-category" name="category" class="select" required>
+                    <option value="mon_chinh" selected>Món chính (mon_chinh)</option>
+                    <option value="thuc_an_nhanh">Thức ăn nhanh (thuc_an_nhanh)</option>
+                    <option value="an_vat">Ăn vặt (an_vat)</option>
+                    <option value="bun_pho_mi_chao">Bún/Phở/Mì/Cháo (bun_pho_mi_chao)</option>
+                    <option value="com">Cơm (com)</option>
+                    <option value="mon_chay">Món chay (mon_chay)</option>
+                    <option value="mon_dinh_duong">Món dinh dưỡng (mon_dinh_duong)</option>
+                    <option value="trang_mieng">Tráng miệng (trang_mieng)</option>
+                  </select>
                 </div>
 
                 <div class="form-grid-3">
@@ -462,9 +488,9 @@
                 <div class="field">
                   <label class="field-label" for="rf-source-type">Loại nguồn (source_type)<span class="required-mark" aria-hidden="true">*</span></label>
                   <select id="rf-source-type" name="source_type" class="select">
-                    <option value="user" selected>Nội bộ / Người dùng (user)</option>
-                    <option value="wiki">Wikibooks / Wikipedia (wiki)</option>
+                    <option value="wiki" selected>Wikibooks / Wikipedia (wiki)</option>
                   </select>
+                  <span class="field-hint">Admin chỉ biên tập kho công thức Wiki; bài cộng đồng quản lý tại Kiểm duyệt cộng đồng.</span>
                 </div>
 
                 <div class="field">

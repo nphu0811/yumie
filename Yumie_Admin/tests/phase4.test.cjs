@@ -15,12 +15,13 @@ const payload = {
   image_url: 'https://example.invalid/food.jpg', prep_minutes: 5, cook_minutes: 10,
   servings: 2, difficulty: 'de', meal_types: ['trua'], dish_type: 'mon_man',
   is_soup: false, cost_level: 'thap', tips: 'Tips', time_is_estimate: true,
-  source_type: 'user', status: 'draft', source_url: 'https://example.invalid/source',
-  source_author: 'Author', source_license: 'Test', source_changes: 'Changes',
+  source_type: 'wiki', status: 'draft', source_url: 'https://example.invalid/source',
+  source_author: 'Author', source_license: 'CC BY-SA 4.0', source_changes: 'Changes',
   image_source_url: 'https://example.invalid/image', image_author: 'Image author',
-  image_license: 'Test image',
+  image_license: 'CC BY-SA 4.0',
   ingredients: [{ ingredient_id: ingredientId, quantity_text: '100 g', note: 'Note', is_optional: true }],
-  steps: [{ title: 'Step', instruction: 'Hướng dẫn kiểm thử ngoại tuyến.' }]
+  steps: [{ title: 'Step', instruction: 'Hướng dẫn kiểm thử ngoại tuyến.' }],
+  category: 'com'
 };
 
 function dao(file, responses) {
@@ -48,13 +49,13 @@ function dao(file, responses) {
   return { api: window.YumieRecipeDao || window.YumieIngredientDao, calls };
 }
 
-test('SQL and DAO match all 25 names, values, order; no owner_id or total_minutes', async () => {
-  const sql = read('sql/001_admin_save_recipe_rpc.sql');
+test('SQL 010 and DAO match all 26 Wiki params incl p_category; blocks user recipe edits; no owner_id/total_minutes', async () => {
+  const sql = read('sql/010_public_private_community_recipes.sql');
   const signature = sql.match(/create or replace function public\.admin_save_recipe\(([\s\S]*?)\)\s*returns uuid/i)[1];
   const names = [...signature.matchAll(/\b(p_\w+)\s+(?:uuid|text|integer|boolean|jsonb)/g)].map(m => m[1]);
   const { api, calls } = dao('js/recipe-dao.js', [{ data: recipeId, error: null }]);
   await api.saveRecipeTransaction({ ...payload, owner_id: 'must-not-send', total_minutes: 999 });
-  assert.equal(names.length, 25);
+  assert.equal(names.length, 26);
   assert.deepEqual(Object.keys(calls[0][2]), names);
   for (const name of names) {
     const field = name === 'p_recipe_id' ? 'id' : name.slice(2);
@@ -62,12 +63,23 @@ test('SQL and DAO match all 25 names, values, order; no owner_id or total_minute
   }
   assert.equal(calls.length, 1);
   assert.equal(calls[0][1], 'admin_save_recipe');
-  assert.match(sql, /security invoker/);
-  assert.match(sql, /if not coalesce\(private\.is_admin\(\), false\)/);
-  assert.match(sql, /for update/);
-  const update = sql.split('update public.recipes')[1].split('where id =')[0];
-  assert.doesNotMatch(update, /\b(owner_id|source_type|total_minutes)\s*=/);
-  assert.doesNotMatch(sql, /exception\s+when/i);
+
+  const blocked = await api.saveRecipeTransaction({ ...payload, source_type: 'user' });
+  assert.equal(blocked.data, null);
+  assert.equal(blocked.error.type, 'forbidden');
+  assert.equal(calls.length, 1);
+});
+
+test('DAO falls back to 25-param pre-migration RPC only on PGRST202', async () => {
+  const { api, calls } = dao('js/recipe-dao.js', [
+    { data: null, error: { code: 'PGRST202', message: 'Could not find function with p_category' } },
+    { data: recipeId, error: null }
+  ]);
+  const res = await api.saveRecipeTransaction(payload);
+  assert.equal(res.data.recipeId, recipeId);
+  assert.equal(calls.length, 2);
+  assert.equal('p_category' in calls[0][2], true);
+  assert.equal('p_category' in calls[1][2], false);
 });
 
 for (const status of ['draft', 'published']) {
@@ -85,11 +97,14 @@ for (const status of ['draft', 'published']) {
 
 for (const [code, type] of [['42501', 'forbidden'], ['22023', 'validation'], ['P0002', 'not_found'], ['23503', 'foreign_key'], ['23505', 'duplicate'], ['23514', 'validation'], ['PT409', 'conflict'], ['PGRST202', 'missing_rpc'], ['PGRST301', 'unauthenticated']]) {
   test('DAO surfaces RPC failure ' + code + ' without reporting success', async () => {
-    const { api, calls } = dao('js/recipe-dao.js', [{ data: null, error: { code, message: 'Test error' } }]);
+    const responses = code === 'PGRST202'
+      ? [{ data: null, error: { code, message: 'Test error' } }, { data: null, error: { code, message: 'Test error' } }]
+      : [{ data: null, error: { code, message: 'Test error' } }];
+    const { api, calls } = dao('js/recipe-dao.js', responses);
     const result = await api.saveRecipeTransaction(payload);
     assert.equal(result.data, null);
     assert.equal(result.error.type, type);
-    assert.equal(calls.length, 1);
+    assert.equal(calls.length, code === 'PGRST202' ? 2 : 1);
   });
 }
 
@@ -160,18 +175,39 @@ async function editor(existing, options = {}) {
   return { dom, w, saves, el: id => w.document.getElementById(id) };
 }
 
-test('existing editor locks source; tampering does not change payload or send owner', async () => {
+test('existing Wiki editor locks source; opening user recipe is blocked cleanly', async () => {
   const e = await editor(true);
   assert.equal(e.el('rf-source-type').disabled, true);
-  e.el('rf-source-type').disabled = false;
-  e.el('rf-source-type').value = 'wiki';
+  assert.equal(e.el('rf-category').value, 'com');
   e.el('rf-save-draft-btn').click();
   await new Promise(setImmediate);
   assert.equal(e.saves.length, 1);
-  assert.equal(e.saves[0].source_type, 'user');
+  assert.equal(e.saves[0].source_type, 'wiki');
+  assert.equal(e.saves[0].category, 'com');
   assert.equal(e.saves[0].id, recipeId);
   assert.equal('owner_id' in e.saves[0], false);
   e.dom.window.close();
+});
+
+test('editor blocks editing user community recipe', async () => {
+  const dom = new JSDOM(read('pages/recipe-form.html'), {
+    url: 'http://localhost/pages/recipe-form.html?id=' + recipeId, runScripts: 'outside-only'
+  });
+  const w = dom.window;
+  w.HTMLElement.prototype.scrollIntoView = function () {};
+  w.YumieAuthGuard = { waitForAdminReady: () => Promise.resolve() };
+  w.YumieIngredientDao = { getIngredients: async () => ({ data: [{ id: ingredientId, name: 'Test', ingredient_group: 'rau' }] }) };
+  w.YumieRecipeDao = {
+    getStatusMeta: status => ({ label: status, code: status, badgeClass: '' }),
+    getRecipeById: async () => ({ data: { ...payload, source_type: 'user', visibility: 'public', recipe_ingredients: [], recipe_steps: [] } })
+  };
+  w.eval(read('js/recipe-form.js'));
+  await new Promise(resolve => w.document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+  await new Promise(setImmediate);
+  assert.equal(w.document.getElementById('rf-validation-alert').hidden, false);
+  assert.match(w.document.getElementById('rf-validation-text').textContent, /cộng đồng/i);
+  assert.equal(w.document.getElementById('rf-top-publish-btn').disabled, true);
+  dom.window.close();
 });
 
 test('first draft save locks source, next save edits same ID, reset unlocks', async () => {

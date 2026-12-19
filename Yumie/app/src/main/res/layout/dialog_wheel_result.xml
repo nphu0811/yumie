@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/space_base">
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.Yumie.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="6dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.example.yumie.views.WheelConfettiView
+                android:id="@+id/viewWheelResultConfetti"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clickable="false"
+                android:focusable="false" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:background="@drawable/bg_badge_peach"
+                    android:fontFamily="@font/be_vietnam_pro_bold"
+                    android:paddingStart="14dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="6dp"
+                    android:text="@string/wheel_result_badge"
+                    android:textColor="@color/yumie_primary_text_accent"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivWheelResultPhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="176dp"
+                    android:layout_marginTop="14dp"
+                    android:contentDescription="@string/app_name"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/bg_recipe_placeholder"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Rounded16" />
+
+                <TextView
+                    android:id="@+id/tvWheelResultTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="@font/be_vietnam_pro_bold"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:textColor="@color/yumie_text_primary"
+                    android:textSize="20sp"
+                    tools:text="Phở bò Hà Nội" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_clock"
+                        app:tint="@color/yumie_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvWheelResultTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
+                        android:textColor="@color/yumie_text_secondary"
+                        android:textSize="13sp"
+                        tools:text="Khoảng 35 phút" />
+
+                    <TextView
+                        android:id="@+id/tvWheelResultDifficulty"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_badge_green"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:paddingStart="10dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="3dp"
+                        android:textColor="@color/yumie_fresh_green_text"
+                        android:textSize="12sp"
+                        tools:text="Trung bình" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvWheelResultDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
+                    tools:text="Nước dùng thơm hương quế hồi, thịt bò mềm ngọt." />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnWheelResultViewRecipe"
+                    style="@style/Widget.Yumie.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/wheel_result_view_recipe" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnWheelResultSpinAgain"
+                        style="@style/Widget.Yumie.Button.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:paddingStart="10dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="8dp"
+                        android:text="@string/wheel_result_spin_again"
+                        android:textSize="13.5sp"
+                        app:cornerRadius="@dimen/radius_md" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnWheelResultChangeList"
+                        style="@style/Widget.Yumie.Button.Tonal"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1.2"
+                        android:minHeight="48dp"
+                        android:paddingStart="10dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="8dp"
+                        android:text="@string/wheel_result_refresh_auto"
+                        android:textSize="13sp"
+                        app:cornerRadius="@dimen/radius_md" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+</FrameLayout>

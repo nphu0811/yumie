@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
+        android:name=".YumieApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -55,7 +56,10 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".activities.RecommendationResultsActivity"
+            android:name=".activities.RecipeWheelActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.AvatarCropActivity"
             android:exported="false" />
 
         <activity
@@ -64,6 +68,28 @@
 
         <activity
             android:name=".activities.AddEditRecipeActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".activities.FavoritesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".activities.FilterActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".activities.SearchActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <activity
+            android:name=".activities.MyRecipesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".activities.AccountInfoActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

@@ -1,94 +1,116 @@
 package com.example.yumie.fragments;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
-import android.widget.EditText;
+import android.widget.AbsListView;
+import android.widget.ListView;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.yumie.R;
+import com.example.yumie.activities.FilterActivity;
 import com.example.yumie.activities.MainActivity;
 import com.example.yumie.activities.RecipeDetailActivity;
-import com.example.yumie.adapters.ExploreRecipeAdapter;
+import com.example.yumie.activities.SearchActivity;
+import com.example.yumie.adapters.ExploreSearchAdapter;
 import com.example.yumie.dao.FavoriteDAO;
 import com.example.yumie.dao.RecipeDAO;
 import com.example.yumie.models.Recipe;
 import com.example.yumie.utils.FavoriteSessionCache;
 import com.example.yumie.utils.FavoriteToggleHelper;
+import com.example.yumie.utils.RecipeDisplayHelper;
 import com.example.yumie.utils.RecipeFilterHelper;
 import com.example.yumie.utils.SessionHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
+import java.util.Set;
 
 /**
- * Màn hình Khám phá (Explore Tab) tải công thức thật từ Supabase,
- * hỗ trợ tìm kiếm tiếng Việt có/không dấu, lọc danh mục và bộ lọc kết hợp AND trong bộ nhớ.
+ * Màn hình Khám phá (ExploreFragment) hiển thị toàn bộ kho công thức công khai
+ * (Wiki + công thức Public hợp lệ của người dùng) bằng ListView + phân trang 10 món/lần.
+ * Thanh tìm kiếm chỉ điều hướng sang SearchActivity; News Feed cộng đồng đã tách sang CommunityFragment.
  */
 public class ExploreFragment extends Fragment {
 
-    private static final String REQUEST_TAG = "ExploreFragment";
-    private static final String KEY_SEARCH_QUERY = "explore_search_query";
-    private static final String KEY_CATEGORY_CODE = "explore_category_code";
-    private static final String KEY_FILTER_UNDER_30 = "explore_filter_under_30";
-    private static final String KEY_FILTER_EASY = "explore_filter_easy";
-    private static final String KEY_FILTER_BUDGET = "explore_filter_budget";
-    private static final String KEY_FILTER_HAS_IMAGE = "explore_filter_has_image";
+    private static final String REQUEST_SEARCH_TAG = "ExploreFragment_Recipes";
+    private static final String REQUEST_FAV_TAG = "ExploreFragment_Fav";
+    private static final int PAGE_SIZE = 10;
 
-    private EditText etExploreSearch;
-    private View btnExploreClear;
-    private View btnExploreRefresh;
-    private ChipGroup chipGroupPopularSearch;
-    private ChipGroup chipGroupExploreCategories;
-    private Chip chipExploreCatAll;
-    private Chip chipExploreCatBreakfast;
-    private Chip chipExploreCatLunch;
-    private Chip chipExploreCatDinner;
-    private Chip chipExploreCatQuick;
-    private Chip chipExploreCatVegan;
-    private Chip chipExploreCatSoup;
+    private static final String KEY_FILTER_BUNDLE = "explore_filter_bundle";
 
+    private View layoutExploreSearch;
+    private MaterialButton btnExploreFilters;
     private Chip chipExploreFilterUnder30;
     private Chip chipExploreFilterEasy;
     private Chip chipExploreFilterBudget;
-    private Chip chipExploreFilterHasImage;
 
-    private TextView tvExploreResultsCount;
+    private TextView tvExploreModeHeader;
+    private TextView tvExploreBannerNotice;
+
+    private SwipeRefreshLayout swipeExploreRefresh;
+    private ListView lvExploreRecipes;
     private View layoutExploreLoading;
     private View layoutExploreError;
     private TextView tvExploreErrorMessage;
     private MaterialButton btnExploreRetry;
-    private View layoutExploreDbEmpty;
-    private MaterialButton btnExploreDbEmptyReload;
-    private RecyclerView rvExploreRecipes;
-    private View includeExploreEmpty;
+    private View layoutExploreSearchEmptyContainer;
     private MaterialButton btnExploreEmptyClear;
     private MaterialButton btnExploreEmptySuggest;
+
+    private View listFooterView;
+    private View listFooterLoading;
+    private View listFooterError;
+    private MaterialButton btnListFooterRetry;
+    private TextView tvListFooterEnd;
 
     private RecipeDAO recipeDAO;
     private FavoriteDAO favoriteDAO;
     private SessionHelper sessionHelper;
-    private ExploreRecipeAdapter exploreAdapter;
 
-    private final ArrayList<Recipe> allPublishedRecipes = new ArrayList<>();
-    private final ArrayList<Recipe> filteredRecipes = new ArrayList<>();
-    private boolean hasLoadedOnce = false;
-    private boolean suppressFilterListener = false;
-    private String pendingExternalQuery = null;
-    private String pendingExternalCategoryCode = null;
+    private ExploreSearchAdapter recipesAdapter;
+    private final ArrayList<Recipe> recipeItems = new ArrayList<>();
+    private RecipeFilterHelper.FilterState currentFilter = new RecipeFilterHelper.FilterState();
+    private RecipeFilterHelper.FilterState pendingExternalFilter = null;
+
+    private int currentOffset = 0;
+    private boolean hasMore = true;
+    private boolean loadingInitial = false;
+    private boolean loadingMore = false;
+    private boolean loadMoreError = false;
+    private long activeGeneration = 0L;
+    private boolean suppressChipListeners = false;
+
+    private final ActivityResultLauncher<Intent> filterActivityLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    RecipeFilterHelper.FilterState updated = RecipeFilterHelper.FilterState.fromIntent(result.getData());
+                    updated.query = "";
+                    applyFilterAndReload(updated);
+                }
+            }
+    );
+
+    private final ActivityResultLauncher<Intent> recipeDetailLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && isAdded() && getView() != null) {
+                    loadFirstPage();
+                }
+            }
+    );
 
     @Nullable
     @Override
@@ -107,20 +129,28 @@ public class ExploreFragment extends Fragment {
         recipeDAO = new RecipeDAO(requireContext());
         favoriteDAO = new FavoriteDAO(requireContext());
         sessionHelper = new SessionHelper(requireContext());
+
         bindViews(view);
-        setupRecyclerView();
+        setupAdapterAndFooter();
         restoreState(savedInstanceState);
-        applyPendingExternalArgsIfNeeded();
         setupListeners();
-        loadPublishedRecipes();
         ensureFavoriteIdsLoaded();
+
+        if (pendingExternalFilter != null) {
+            RecipeFilterHelper.FilterState toApply = pendingExternalFilter;
+            pendingExternalFilter = null;
+            applyFilterAndReload(toApply);
+        } else {
+            syncHeaderAndFilterControls();
+            loadFirstPage();
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        if (isAdded() && getView() != null) {
-            syncAdapterFavoritesFromCache();
+        if (isAdded() && getView() != null && !isHidden()) {
+            ensureFavoriteIdsLoaded();
         }
     }
 
@@ -128,383 +158,325 @@ public class ExploreFragment extends Fragment {
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
         if (!hidden && isAdded() && getView() != null) {
-            syncAdapterFavoritesFromCache();
+            ensureFavoriteIdsLoaded();
+            if (recipeItems.isEmpty() && !loadingInitial) {
+                loadFirstPage();
+            }
         }
     }
 
+    public void applyExternalFilterState(RecipeFilterHelper.FilterState state) {
+        RecipeFilterHelper.FilterState safe = state != null ? state.copy() : new RecipeFilterHelper.FilterState();
+        safe.query = "";
+        if (getView() == null || !isAdded()) {
+            pendingExternalFilter = safe;
+            return;
+        }
+        applyFilterAndReload(safe);
+    }
+
     private void bindViews(@NonNull View view) {
-        etExploreSearch = view.findViewById(R.id.etExploreSearch);
-        btnExploreClear = view.findViewById(R.id.btnExploreClear);
-        btnExploreRefresh = view.findViewById(R.id.btnExploreRefresh);
-
-        chipGroupPopularSearch = view.findViewById(R.id.chipGroupPopularSearch);
-        chipGroupExploreCategories = view.findViewById(R.id.chipGroupExploreCategories);
-        chipExploreCatAll = view.findViewById(R.id.chipExploreCatAll);
-        chipExploreCatBreakfast = view.findViewById(R.id.chipExploreCatBreakfast);
-        chipExploreCatLunch = view.findViewById(R.id.chipExploreCatLunch);
-        chipExploreCatDinner = view.findViewById(R.id.chipExploreCatDinner);
-        chipExploreCatQuick = view.findViewById(R.id.chipExploreCatQuick);
-        chipExploreCatVegan = view.findViewById(R.id.chipExploreCatVegan);
-        chipExploreCatSoup = view.findViewById(R.id.chipExploreCatSoup);
-
+        layoutExploreSearch = view.findViewById(R.id.layoutExploreSearch);
+        btnExploreFilters = view.findViewById(R.id.btnExploreFilters);
         chipExploreFilterUnder30 = view.findViewById(R.id.chipExploreFilterUnder30);
         chipExploreFilterEasy = view.findViewById(R.id.chipExploreFilterEasy);
         chipExploreFilterBudget = view.findViewById(R.id.chipExploreFilterBudget);
-        chipExploreFilterHasImage = view.findViewById(R.id.chipExploreFilterHasImage);
 
-        tvExploreResultsCount = view.findViewById(R.id.tvExploreResultsCount);
+        tvExploreModeHeader = view.findViewById(R.id.tvExploreModeHeader);
+        tvExploreBannerNotice = view.findViewById(R.id.tvExploreBannerNotice);
+
+        swipeExploreRefresh = view.findViewById(R.id.swipeExploreRefresh);
+        lvExploreRecipes = view.findViewById(R.id.lvExploreRecipes);
         layoutExploreLoading = view.findViewById(R.id.layoutExploreLoading);
         layoutExploreError = view.findViewById(R.id.layoutExploreError);
         tvExploreErrorMessage = view.findViewById(R.id.tvExploreErrorMessage);
         btnExploreRetry = view.findViewById(R.id.btnExploreRetry);
-        layoutExploreDbEmpty = view.findViewById(R.id.layoutExploreDbEmpty);
-        btnExploreDbEmptyReload = view.findViewById(R.id.btnExploreDbEmptyReload);
-        rvExploreRecipes = view.findViewById(R.id.rvExploreRecipes);
-        includeExploreEmpty = view.findViewById(R.id.includeExploreEmpty);
+        layoutExploreSearchEmptyContainer = view.findViewById(R.id.layoutExploreSearchEmptyContainer);
         btnExploreEmptyClear = view.findViewById(R.id.btnExploreEmptyClear);
         btnExploreEmptySuggest = view.findViewById(R.id.btnExploreEmptySuggest);
     }
 
-    private void setupRecyclerView() {
-        exploreAdapter = new ExploreRecipeAdapter(
-                new ArrayList<>(),
-                this::openRecipeDetail,
-                this::handleFavoriteToggle
-        );
-        rvExploreRecipes.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        rvExploreRecipes.setAdapter(exploreAdapter);
-        syncAdapterFavoritesFromCache();
+    private void setupAdapterAndFooter() {
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        listFooterView = inflater.inflate(R.layout.layout_explore_list_footer, lvExploreRecipes, false);
+        listFooterLoading = listFooterView.findViewById(R.id.layoutFooterLoading);
+        listFooterError = listFooterView.findViewById(R.id.layoutFooterError);
+        btnListFooterRetry = listFooterView.findViewById(R.id.btnFooterRetry);
+        tvListFooterEnd = listFooterView.findViewById(R.id.tvFooterEnd);
+        lvExploreRecipes.addFooterView(listFooterView, null, false);
+
+        recipesAdapter = new ExploreSearchAdapter(requireContext(), new ExploreSearchAdapter.OnSearchRecipeListener() {
+            @Override
+            public void onRecipeClick(Recipe recipe) {
+                openRecipeDetail(recipe);
+            }
+
+            @Override
+            public void onFavoriteClick(Recipe recipe) {
+                handleFavoriteToggle(recipe);
+            }
+        });
+        lvExploreRecipes.setAdapter(recipesAdapter);
     }
 
     private void restoreState(@Nullable Bundle savedInstanceState) {
         if (savedInstanceState == null) {
             return;
         }
-        suppressFilterListener = true;
-        String query = savedInstanceState.getString(KEY_SEARCH_QUERY, "");
-        etExploreSearch.setText(query);
-        btnExploreClear.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
-
-        String categoryCode = savedInstanceState.getString(
-                KEY_CATEGORY_CODE, RecipeFilterHelper.CATEGORY_ALL
-        );
-        selectCategoryChipByCode(categoryCode);
-
-        chipExploreFilterUnder30.setChecked(savedInstanceState.getBoolean(KEY_FILTER_UNDER_30, false));
-        chipExploreFilterEasy.setChecked(savedInstanceState.getBoolean(KEY_FILTER_EASY, false));
-        chipExploreFilterBudget.setChecked(savedInstanceState.getBoolean(KEY_FILTER_BUDGET, false));
-        chipExploreFilterHasImage.setChecked(savedInstanceState.getBoolean(KEY_FILTER_HAS_IMAGE, false));
-        suppressFilterListener = false;
+        Bundle fb = savedInstanceState.getBundle(KEY_FILTER_BUNDLE);
+        if (fb != null) {
+            currentFilter = RecipeFilterHelper.FilterState.fromBundle(fb);
+            currentFilter.query = "";
+        }
     }
 
     private void setupListeners() {
-        etExploreSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String current = s != null ? s.toString() : "";
-                btnExploreClear.setVisibility(current.trim().isEmpty() ? View.GONE : View.VISIBLE);
-                if (!suppressFilterListener && hasLoadedOnce) {
-                    applyFiltersAndRender();
-                }
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-            }
-        });
-
-        etExploreSearch.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                if (hasLoadedOnce) {
-                    applyFiltersAndRender();
-                }
-                return true;
-            }
-            return false;
-        });
-
-        btnExploreClear.setOnClickListener(v -> {
-            etExploreSearch.setText("");
-            etExploreSearch.requestFocus();
-        });
-
-        btnExploreRefresh.setOnClickListener(v -> loadPublishedRecipes());
-        btnExploreRetry.setOnClickListener(v -> loadPublishedRecipes());
-        btnExploreDbEmptyReload.setOnClickListener(v -> loadPublishedRecipes());
-
-        for (int i = 0; i < chipGroupPopularSearch.getChildCount(); i++) {
-            View child = chipGroupPopularSearch.getChildAt(i);
-            if (child instanceof Chip) {
-                Chip chip = (Chip) child;
-                chip.setOnClickListener(v -> {
-                    CharSequence text = chip.getText();
-                    if (text != null) {
-                        etExploreSearch.setText(text.toString());
-                        etExploreSearch.setSelection(etExploreSearch.getText().length());
-                    }
-                });
-            }
-        }
-
-        chipGroupExploreCategories.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (!suppressFilterListener && hasLoadedOnce) {
-                applyFiltersAndRender();
-            }
-        });
-
-        View.OnClickListener filterClickListener = v -> {
-            if (!suppressFilterListener && hasLoadedOnce) {
-                applyFiltersAndRender();
-            }
-        };
-        chipExploreFilterUnder30.setOnClickListener(filterClickListener);
-        chipExploreFilterEasy.setOnClickListener(filterClickListener);
-        chipExploreFilterBudget.setOnClickListener(filterClickListener);
-        chipExploreFilterHasImage.setOnClickListener(filterClickListener);
-
-        if (btnExploreEmptyClear != null) {
-            btnExploreEmptyClear.setOnClickListener(v -> resetAllFilters());
-        }
-
-        if (btnExploreEmptySuggest != null) {
-            btnExploreEmptySuggest.setOnClickListener(v -> {
-                if (getParentFragmentManager().findFragmentByTag(WhatToCookBottomSheet.TAG) == null) {
-                    WhatToCookBottomSheet.newInstance()
-                            .show(getParentFragmentManager(), WhatToCookBottomSheet.TAG);
+        if (layoutExploreSearch != null) {
+            layoutExploreSearch.setOnClickListener(v -> {
+                if (isAdded()) {
+                    startActivity(new Intent(requireContext(), SearchActivity.class));
                 }
             });
         }
-    }
 
-    /**
-     * Cho phép các màn hình khác (ví dụ Home) mở Explore với từ khóa hoặc danh mục định sẵn.
-     */
-    public void applyExternalSearchOrCategory(@Nullable String query, @Nullable String categoryCode) {
-        if (getView() == null) {
-            pendingExternalQuery = query;
-            pendingExternalCategoryCode = categoryCode;
-            return;
-        }
-        suppressFilterListener = true;
-        if (query != null) {
-            etExploreSearch.setText(query);
-            btnExploreClear.setVisibility(query.trim().isEmpty() ? View.GONE : View.VISIBLE);
-        }
-        if (categoryCode != null) {
-            selectCategoryChipByCode(categoryCode);
-        }
-        suppressFilterListener = false;
-        pendingExternalQuery = null;
-        pendingExternalCategoryCode = null;
-        if (hasLoadedOnce) {
-            applyFiltersAndRender();
-        }
-    }
+        swipeExploreRefresh.setColorSchemeResources(R.color.yumie_primary);
+        swipeExploreRefresh.setOnChildScrollUpCallback((parent, child) ->
+                lvExploreRecipes.getVisibility() == View.VISIBLE && lvExploreRecipes.canScrollVertically(-1)
+        );
+        swipeExploreRefresh.setOnRefreshListener(this::loadFirstPage);
 
-    private void applyPendingExternalArgsIfNeeded() {
-        if (pendingExternalQuery != null || pendingExternalCategoryCode != null) {
-            applyExternalSearchOrCategory(pendingExternalQuery, pendingExternalCategoryCode);
+        btnExploreFilters.setOnClickListener(v -> {
+            RecipeFilterHelper.FilterState toEdit = currentFilter.copy();
+            toEdit.query = "";
+            Intent intent = toEdit.writeToIntent(new Intent(requireContext(), FilterActivity.class));
+            filterActivityLauncher.launch(intent);
+        });
+
+        chipExploreFilterUnder30.setOnCheckedChangeListener((btn, isChecked) -> {
+            if (suppressChipListeners) return;
+            RecipeFilterHelper.FilterState next = currentFilter.copy();
+            next.timeFilter = isChecked ? RecipeFilterHelper.TIME_UNDER_30
+                    : (RecipeFilterHelper.TIME_UNDER_30.equals(next.timeFilter) ? RecipeFilterHelper.TIME_ALL : next.timeFilter);
+            applyFilterAndReload(next);
+        });
+
+        chipExploreFilterEasy.setOnCheckedChangeListener((btn, isChecked) -> {
+            if (suppressChipListeners) return;
+            RecipeFilterHelper.FilterState next = currentFilter.copy();
+            next.difficulty = isChecked ? "de"
+                    : ("de".equals(next.difficulty) ? "" : next.difficulty);
+            applyFilterAndReload(next);
+        });
+
+        chipExploreFilterBudget.setOnCheckedChangeListener((btn, isChecked) -> {
+            if (suppressChipListeners) return;
+            RecipeFilterHelper.FilterState next = currentFilter.copy();
+            next.costLevel = isChecked ? "thap"
+                    : ("thap".equals(next.costLevel) ? "" : next.costLevel);
+            applyFilterAndReload(next);
+        });
+
+        btnExploreRetry.setOnClickListener(v -> loadFirstPage());
+        btnListFooterRetry.setOnClickListener(v -> loadNextPage());
+
+        if (btnExploreEmptyClear != null) {
+            btnExploreEmptyClear.setOnClickListener(v -> applyFilterAndReload(new RecipeFilterHelper.FilterState()));
         }
-    }
-
-    private void resetAllFilters() {
-        suppressFilterListener = true;
-        etExploreSearch.setText("");
-        btnExploreClear.setVisibility(View.GONE);
-        chipExploreCatAll.setChecked(true);
-        chipExploreFilterUnder30.setChecked(false);
-        chipExploreFilterEasy.setChecked(false);
-        chipExploreFilterBudget.setChecked(false);
-        chipExploreFilterHasImage.setChecked(false);
-        suppressFilterListener = false;
-
-        if (hasLoadedOnce) {
-            applyFiltersAndRender();
+        if (btnExploreEmptySuggest != null) {
+            btnExploreEmptySuggest.setOnClickListener(v -> {
+                if (!isAdded()) {
+                    return;
+                }
+                startActivity(new Intent(requireContext(), com.example.yumie.activities.RecipeWheelActivity.class));
+            });
         }
-    }
 
-    private void loadPublishedRecipes() {
-        showLoadingState();
-        recipeDAO.getPublishedRecipes(REQUEST_TAG, new RecipeDAO.RecipeListCallback() {
+        lvExploreRecipes.setOnScrollListener(new AbsListView.OnScrollListener() {
             @Override
-            public void onSuccess(ArrayList<Recipe> recipes) {
-                if (!isAdded() || getView() == null || getContext() == null) {
-                    return;
-                }
-                hasLoadedOnce = true;
-                allPublishedRecipes.clear();
-                if (recipes != null) {
-                    allPublishedRecipes.addAll(recipes);
-                }
-                if (allPublishedRecipes.isEmpty()) {
-                    showDbEmptyState();
-                    return;
-                }
-                applyFiltersAndRender();
+            public void onScrollStateChanged(AbsListView view, int scrollState) {
             }
 
             @Override
-            public void onError(String errorMessage) {
-                if (!isAdded() || getView() == null || getContext() == null) {
+            public void onScroll(AbsListView view, int firstVisible, int visibleCount, int totalCount) {
+                if (loadingInitial || loadingMore || !hasMore || loadMoreError || totalCount <= 0) {
                     return;
                 }
-                showErrorState(errorMessage);
+                if (firstVisible + visibleCount >= totalCount - 2) {
+                    loadNextPage();
+                }
             }
         });
     }
 
-    private void applyFiltersAndRender() {
-        if (allPublishedRecipes.isEmpty()) {
-            showDbEmptyState();
+    private void applyFilterAndReload(RecipeFilterHelper.FilterState state) {
+        currentFilter = state != null ? state.copy() : new RecipeFilterHelper.FilterState();
+        currentFilter.query = "";
+        syncHeaderAndFilterControls();
+        loadFirstPage();
+    }
+
+    private void syncHeaderAndFilterControls() {
+        suppressChipListeners = true;
+        int activeCount = currentFilter.countActiveFilters();
+        if (activeCount > 0) {
+            btnExploreFilters.setText(getString(R.string.explore_filter_btn) + " (" + activeCount + ")");
+        } else {
+            btnExploreFilters.setText(R.string.explore_filter_btn);
+        }
+        chipExploreFilterUnder30.setChecked(RecipeFilterHelper.TIME_UNDER_30.equals(currentFilter.timeFilter));
+        chipExploreFilterEasy.setChecked("de".equals(currentFilter.difficulty));
+        chipExploreFilterBudget.setChecked("thap".equals(currentFilter.costLevel));
+        suppressChipListeners = false;
+
+        if (!currentFilter.hasActiveFilters()) {
+            tvExploreModeHeader.setText(R.string.explore_all_recipes_header);
+        } else if (!RecipeFilterHelper.CATEGORY_ALL.equals(currentFilter.category) && activeCount == 1) {
+            tvExploreModeHeader.setText(getString(
+                    R.string.search_category_results_format,
+                    RecipeDisplayHelper.getCategoryLabel(currentFilter.category)
+            ));
+        } else {
+            tvExploreModeHeader.setText(R.string.explore_filtered_header);
+        }
+    }
+
+    private void loadFirstPage() {
+        recipeDAO.cancelRequests(REQUEST_SEARCH_TAG);
+        final long gen = ++activeGeneration;
+        final RecipeFilterHelper.FilterState snapshot = currentFilter.copy();
+
+        currentOffset = 0;
+        hasMore = true;
+        loadingInitial = true;
+        loadingMore = false;
+        loadMoreError = false;
+        tvExploreBannerNotice.setVisibility(View.GONE);
+        if (recipeItems.isEmpty()) {
+            showInitialLoading();
+        }
+
+        recipeDAO.searchPublicRecipes(snapshot, 0, PAGE_SIZE, REQUEST_SEARCH_TAG,
+                new RecipeDAO.SearchPageCallback() {
+                    @Override
+                    public void onSuccess(RecipeDAO.SearchPageResult result) {
+                        if (!isAdded() || getView() == null || gen != activeGeneration) {
+                            return;
+                        }
+                        loadingInitial = false;
+                        swipeExploreRefresh.setRefreshing(false);
+                        recipeItems.clear();
+                        int added = RecipeDAO.appendUniqueById(recipeItems, result.recipes);
+                        currentOffset = result.recipes.size();
+                        hasMore = result.hasMore && added > 0;
+                        recipesAdapter.replaceData(recipeItems);
+
+                        if (result.fallbackNotice != null && !result.fallbackNotice.isEmpty()) {
+                            tvExploreBannerNotice.setText(result.fallbackNotice);
+                            tvExploreBannerNotice.setVisibility(View.VISIBLE);
+                        } else {
+                            tvExploreBannerNotice.setVisibility(View.GONE);
+                        }
+                        renderContentState();
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+                        if (!isAdded() || getView() == null || gen != activeGeneration) {
+                            return;
+                        }
+                        loadingInitial = false;
+                        swipeExploreRefresh.setRefreshing(false);
+                        if (recipeItems.isEmpty()) {
+                            showPage1Error(errorMessage);
+                        }
+                    }
+                });
+    }
+
+    private void loadNextPage() {
+        if (loadingInitial || loadingMore || !hasMore) {
             return;
         }
+        final long gen = activeGeneration;
+        final RecipeFilterHelper.FilterState snapshot = currentFilter.copy();
+        loadingMore = true;
+        loadMoreError = false;
+        updateFooterState(true, false, false);
 
-        String query = etExploreSearch.getText() != null
-                ? etExploreSearch.getText().toString()
-                : "";
-        String categoryCode = getSelectedCategoryCode();
+        recipeDAO.searchPublicRecipes(snapshot, currentOffset, PAGE_SIZE, REQUEST_SEARCH_TAG,
+                new RecipeDAO.SearchPageCallback() {
+                    @Override
+                    public void onSuccess(RecipeDAO.SearchPageResult result) {
+                        if (!isAdded() || getView() == null || gen != activeGeneration) {
+                            return;
+                        }
+                        loadingMore = false;
+                        int added = RecipeDAO.appendUniqueById(recipeItems, result.recipes);
+                        currentOffset += result.recipes.size();
+                        hasMore = result.hasMore && added > 0;
+                        recipesAdapter.replaceData(recipeItems);
+                        updateFooterState(false, false, !hasMore && !recipeItems.isEmpty());
+                    }
 
-        ArrayList<Recipe> results = RecipeFilterHelper.filterExploreRecipes(
-                allPublishedRecipes,
-                query,
-                categoryCode,
-                chipExploreFilterUnder30.isChecked(),
-                chipExploreFilterEasy.isChecked(),
-                chipExploreFilterBudget.isChecked(),
-                chipExploreFilterHasImage.isChecked()
-        );
+                    @Override
+                    public void onError(String errorMessage) {
+                        if (!isAdded() || getView() == null || gen != activeGeneration) {
+                            return;
+                        }
+                        loadingMore = false;
+                        loadMoreError = true;
+                        updateFooterState(false, true, false);
+                    }
+                });
+    }
 
-        filteredRecipes.clear();
-        filteredRecipes.addAll(results);
-        exploreAdapter.updateData(filteredRecipes);
-
-        tvExploreResultsCount.setText(filteredRecipes.size() + " / " + allPublishedRecipes.size() + " món");
+    private void renderContentState() {
         layoutExploreLoading.setVisibility(View.GONE);
         layoutExploreError.setVisibility(View.GONE);
-        layoutExploreDbEmpty.setVisibility(View.GONE);
 
-        if (filteredRecipes.isEmpty()) {
-            rvExploreRecipes.setVisibility(View.GONE);
-            includeExploreEmpty.setVisibility(View.VISIBLE);
+        if (recipeItems.isEmpty()) {
+            lvExploreRecipes.setVisibility(View.GONE);
+            layoutExploreSearchEmptyContainer.setVisibility(View.VISIBLE);
         } else {
-            includeExploreEmpty.setVisibility(View.GONE);
-            rvExploreRecipes.setVisibility(View.VISIBLE);
+            layoutExploreSearchEmptyContainer.setVisibility(View.GONE);
+            lvExploreRecipes.setVisibility(View.VISIBLE);
+            updateFooterState(loadingMore, loadMoreError, !hasMore);
         }
     }
 
-    private String getSelectedCategoryCode() {
-        int checkedId = chipGroupExploreCategories.getCheckedChipId();
-        if (checkedId == R.id.chipExploreCatBreakfast) {
-            return RecipeFilterHelper.CATEGORY_BREAKFAST;
-        }
-        if (checkedId == R.id.chipExploreCatLunch) {
-            return RecipeFilterHelper.CATEGORY_LUNCH;
-        }
-        if (checkedId == R.id.chipExploreCatDinner) {
-            return RecipeFilterHelper.CATEGORY_DINNER;
-        }
-        if (checkedId == R.id.chipExploreCatQuick) {
-            return RecipeFilterHelper.CATEGORY_QUICK;
-        }
-        if (checkedId == R.id.chipExploreCatVegan) {
-            return RecipeFilterHelper.CATEGORY_VEGAN;
-        }
-        if (checkedId == R.id.chipExploreCatSoup) {
-            return RecipeFilterHelper.CATEGORY_SOUP;
-        }
-        return RecipeFilterHelper.CATEGORY_ALL;
-    }
-
-    private void selectCategoryChipByCode(String categoryCode) {
-        if (RecipeFilterHelper.CATEGORY_BREAKFAST.equals(categoryCode)) {
-            chipExploreCatBreakfast.setChecked(true);
-        } else if (RecipeFilterHelper.CATEGORY_LUNCH.equals(categoryCode)) {
-            chipExploreCatLunch.setChecked(true);
-        } else if (RecipeFilterHelper.CATEGORY_DINNER.equals(categoryCode)) {
-            chipExploreCatDinner.setChecked(true);
-        } else if (RecipeFilterHelper.CATEGORY_QUICK.equals(categoryCode)) {
-            chipExploreCatQuick.setChecked(true);
-        } else if (RecipeFilterHelper.CATEGORY_VEGAN.equals(categoryCode)) {
-            chipExploreCatVegan.setChecked(true);
-        } else if (RecipeFilterHelper.CATEGORY_SOUP.equals(categoryCode)) {
-            chipExploreCatSoup.setChecked(true);
-        } else {
-            chipExploreCatAll.setChecked(true);
-        }
-    }
-
-    private void showLoadingState() {
+    private void showInitialLoading() {
         layoutExploreLoading.setVisibility(View.VISIBLE);
         layoutExploreError.setVisibility(View.GONE);
-        layoutExploreDbEmpty.setVisibility(View.GONE);
-        includeExploreEmpty.setVisibility(View.GONE);
-        rvExploreRecipes.setVisibility(View.GONE);
-        tvExploreResultsCount.setText(R.string.explore_results_count);
+        layoutExploreSearchEmptyContainer.setVisibility(View.GONE);
+        lvExploreRecipes.setVisibility(View.GONE);
     }
 
-    private void showDbEmptyState() {
-        layoutExploreLoading.setVisibility(View.GONE);
-        layoutExploreError.setVisibility(View.GONE);
-        layoutExploreDbEmpty.setVisibility(View.VISIBLE);
-        includeExploreEmpty.setVisibility(View.GONE);
-        rvExploreRecipes.setVisibility(View.GONE);
-        tvExploreResultsCount.setText("0 món");
-    }
-
-    private void showErrorState(String message) {
+    private void showPage1Error(String message) {
         layoutExploreLoading.setVisibility(View.GONE);
         layoutExploreError.setVisibility(View.VISIBLE);
-        layoutExploreDbEmpty.setVisibility(View.GONE);
-        includeExploreEmpty.setVisibility(View.GONE);
-        rvExploreRecipes.setVisibility(View.GONE);
+        layoutExploreSearchEmptyContainer.setVisibility(View.GONE);
+        lvExploreRecipes.setVisibility(View.GONE);
         tvExploreErrorMessage.setText(message);
-        tvExploreResultsCount.setText("Lỗi tải dữ liệu");
     }
 
-    private void openRecipeDetail(Recipe recipe) {
-        if (recipe == null || recipe.getId() == null || !isAdded()) {
-            return;
-        }
-        Intent intent = new Intent(requireContext(), RecipeDetailActivity.class);
-        Bundle bundle = new Bundle();
-        bundle.putString(RecipeDetailActivity.EXTRA_RECIPE_ID, recipe.getId());
-        intent.putExtras(bundle);
-        startActivity(intent);
-    }
-
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (etExploreSearch != null && etExploreSearch.getText() != null) {
-            outState.putString(KEY_SEARCH_QUERY, etExploreSearch.getText().toString());
-        }
-        if (chipGroupExploreCategories != null) {
-            outState.putString(KEY_CATEGORY_CODE, getSelectedCategoryCode());
-        }
-        if (chipExploreFilterUnder30 != null) {
-            outState.putBoolean(KEY_FILTER_UNDER_30, chipExploreFilterUnder30.isChecked());
-            outState.putBoolean(KEY_FILTER_EASY, chipExploreFilterEasy.isChecked());
-            outState.putBoolean(KEY_FILTER_BUDGET, chipExploreFilterBudget.isChecked());
-            outState.putBoolean(KEY_FILTER_HAS_IMAGE, chipExploreFilterHasImage.isChecked());
-        }
+    private void updateFooterState(boolean loading, boolean error, boolean reachedEnd) {
+        listFooterLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        listFooterError.setVisibility(error ? View.VISIBLE : View.GONE);
+        tvListFooterEnd.setVisibility(!loading && !error && reachedEnd ? View.VISIBLE : View.GONE);
     }
 
     private void ensureFavoriteIdsLoaded() {
         if (!isAdded() || sessionHelper == null || favoriteDAO == null) {
             return;
         }
-        long generation = sessionHelper.getSessionGeneration();
-        if (FavoriteSessionCache.isLoadedForGeneration(generation)) {
+        long gen = sessionHelper.getSessionGeneration();
+        if (FavoriteSessionCache.isLoadedForGeneration(gen)) {
             syncAdapterFavoritesFromCache();
             return;
         }
-        favoriteDAO.loadMyFavoriteIds(sessionHelper, REQUEST_TAG, new FavoriteDAO.FavoriteIdsCallback() {
+        favoriteDAO.loadMyFavoriteIds(sessionHelper, REQUEST_FAV_TAG, new FavoriteDAO.FavoriteIdsCallback() {
             @Override
-            public void onSuccess(java.util.Set<String> favoriteIds) {
+            public void onSuccess(Set<String> favoriteIds) {
                 if (!isAdded() || getView() == null) {
                     return;
                 }
@@ -513,28 +485,23 @@ public class ExploreFragment extends Fragment {
 
             @Override
             public void onSessionExpired(String errorMessage) {
-                if (!isAdded() || getView() == null) {
-                    return;
-                }
-                if (getActivity() instanceof MainActivity) {
+                if (isAdded() && getActivity() instanceof MainActivity) {
                     ((MainActivity) getActivity()).navigateToLogin(errorMessage, true);
                 }
             }
 
             @Override
             public void onError(String errorMessage) {
-                // Giữ danh sách khám phá hoạt động ngay cả khi tải danh sách tim tạm lỗi.
             }
         });
     }
 
     private void syncAdapterFavoritesFromCache() {
-        if (exploreAdapter == null || sessionHelper == null) {
+        if (sessionHelper == null || recipesAdapter == null) {
             return;
         }
-        exploreAdapter.setFavoriteRecipeIds(
-                FavoriteSessionCache.getSnapshot(sessionHelper.getSessionGeneration())
-        );
+        Set<String> snapshot = FavoriteSessionCache.getSnapshot(sessionHelper.getSessionGeneration());
+        recipesAdapter.setFavoriteIds(snapshot);
     }
 
     private void handleFavoriteToggle(Recipe recipe) {
@@ -546,7 +513,7 @@ public class ExploreFragment extends Fragment {
                 sessionHelper,
                 favoriteDAO,
                 recipe,
-                REQUEST_TAG,
+                REQUEST_FAV_TAG,
                 new FavoriteToggleHelper.OnSyncUiCallback() {
                     @Override
                     public void onCacheUpdated() {
@@ -565,13 +532,38 @@ public class ExploreFragment extends Fragment {
         );
     }
 
+    private void openRecipeDetail(Recipe recipe) {
+        if (recipe == null || recipe.getId() == null || !isAdded()) {
+            return;
+        }
+        Intent intent = new Intent(requireContext(), RecipeDetailActivity.class);
+        Bundle bundle = new Bundle();
+        bundle.putString(RecipeDetailActivity.EXTRA_RECIPE_ID, recipe.getId());
+        intent.putExtras(bundle);
+        recipeDetailLauncher.launch(intent);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        Bundle fb = new Bundle();
+        fb.putString(RecipeFilterHelper.EXTRA_QUERY, currentFilter.query);
+        fb.putString(RecipeFilterHelper.EXTRA_CATEGORY, currentFilter.category);
+        fb.putString(RecipeFilterHelper.EXTRA_TIME, currentFilter.timeFilter);
+        fb.putString(RecipeFilterHelper.EXTRA_DIFFICULTY, currentFilter.difficulty);
+        fb.putString(RecipeFilterHelper.EXTRA_COST, currentFilter.costLevel);
+        fb.putString(RecipeFilterHelper.EXTRA_INGREDIENT_GROUP, currentFilter.ingredientGroup);
+        fb.putBoolean(RecipeFilterHelper.EXTRA_IS_SOUP_ONLY, currentFilter.isSoupOnly);
+        outState.putBundle(KEY_FILTER_BUNDLE, fb);
+    }
+
     @Override
     public void onDestroyView() {
         if (recipeDAO != null) {
-            recipeDAO.cancelRequests(REQUEST_TAG);
+            recipeDAO.cancelRequests(REQUEST_SEARCH_TAG);
         }
         if (favoriteDAO != null) {
-            favoriteDAO.cancelRequests(REQUEST_TAG);
+            favoriteDAO.cancelRequests(REQUEST_FAV_TAG);
         }
         super.onDestroyView();
     }

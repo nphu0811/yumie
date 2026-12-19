@@ -19,6 +19,7 @@ import com.example.yumie.R;
 import com.example.yumie.dao.AuthDAO;
 import com.example.yumie.dao.ProfileDAO;
 import com.example.yumie.models.User;
+import com.example.yumie.network.PicassoHelper;
 import com.example.yumie.utils.SessionHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -174,6 +175,7 @@ public class RegisterActivity extends AppCompatActivity {
                     showRegisterError("Đã tạo tài khoản nhưng không thể lưu phiên an toàn trên thiết bị. Vui lòng đăng nhập lại.");
                     return;
                 }
+                PicassoHelper.clearPrivateImageCache(RegisterActivity.this);
                 Toast.makeText(
                         RegisterActivity.this,
                         R.string.register_success_toast,

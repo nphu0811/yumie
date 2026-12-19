@@ -1,0 +1,38 @@
+{
+  "executed_at": "2026-12-09T10:50:08.300Z",
+  "results": {
+    "admin_web_non_admin_blocked": {
+      "status": "PASS",
+      "detail": {
+        "url": "http://127.0.0.1:54418/login.html?reason=forbidden"
+      }
+    },
+    "admin_web_dashboard_100_wiki": {
+      "status": "PASS",
+      "detail": {
+        "has100": true
+      }
+    },
+    "admin_web_wiki_66_webp_and_attribution_live": {
+      "status": "PASS",
+      "detail": {
+        "phoThumbs": [
+          {
+            "src": "https://piwsivlnxrmxltcdihch.supabase.co/storage/v1/object/public/recipe-images/system/2f000081-e875-498a-bf76-f13ef474dbf1.webp",
+            "complete": true,
+            "naturalWidth": 640
+          }
+        ],
+        "drawerHasImageAttr": true,
+        "bunBungPlaceholderCount": 1
+      }
+    },
+    "admin_web_community_and_regression": {
+      "status": "PASS",
+      "detail": {
+        "mobOverflow": false,
+        "pageErrors": []
+      }
+    }
+  }
+}

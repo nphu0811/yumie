@@ -84,7 +84,7 @@
                       <path d="M12 20h9"></path>
                       <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
                     </svg>
-                    <span>Soạn công thức</span>
+                    <span>Soạn công thức Wiki</span>
                   </span>
                 </a>
               </li>
@@ -99,24 +99,22 @@
                   </span>
                 </a>
               </li>
-              <li>
-                <a class="nav-link" href="./approvals.html">
-                  <span class="nav-link-main">
-                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M9 11l3 3L22 4"></path>
-                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                    </svg>
-                    <span>Duyệt công thức</span>
-                  </span>
-                  
-                </a>
-              </li>
             </ul>
           </div>
 
           <div class="nav-section">
             <span class="nav-section-label">Cộng đồng</span>
             <ul class="nav-list">
+              <li>
+                <a class="nav-link" href="./community.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    <span>Kiểm duyệt cộng đồng</span>
+                  </span>
+                </a>
+              </li>
               <li>
                 <a class="nav-link" href="./users.html">
                   <span class="nav-link-main">
@@ -201,18 +199,16 @@
           </div>
         </div>
 
-        <!-- Quick Status Filter Chips -->
-        <section class="status-strip-card" aria-label="Lọc nhanh theo trạng thái công thức">
+        <!-- Quick Status Filter Chips (Wiki Catalog) -->
+        <section class="status-strip-card" aria-label="Lọc nhanh theo trạng thái công thức Wiki">
           <div class="status-strip-header">
-            <h2 class="section-title">Lọc nhanh theo trạng thái (public.recipes)</h2>
+            <h2 class="section-title">Kho công thức Wiki (source_type = wiki)</h2>
             <span id="recipes-total-summary" class="section-caption tabular-nums">Đang tải...</span>
           </div>
           <div id="status-quick-tabs" class="status-strip-legend" role="group" aria-label="Bộ lọc nhanh trạng thái">
             <button type="button" class="pill-toggle is-active" data-status-tab="all">Tất cả (<span data-count-for="all">0</span>)</button>
             <button type="button" class="pill-toggle" data-status-tab="published">Đã xuất bản · published (<span data-count-for="published">0</span>)</button>
-            <button type="button" class="pill-toggle" data-status-tab="pending">Chờ duyệt · pending (<span data-count-for="pending">0</span>)</button>
             <button type="button" class="pill-toggle" data-status-tab="draft">Nháp · draft (<span data-count-for="draft">0</span>)</button>
-            <button type="button" class="pill-toggle" data-status-tab="rejected">Từ chối · rejected (<span data-count-for="rejected">0</span>)</button>
           </div>
         </section>
 
@@ -240,9 +236,22 @@
                 <select id="filter-status" class="select">
                   <option value="all">Trạng thái: Tất cả</option>
                   <option value="published">Đã xuất bản (published)</option>
-                  <option value="pending">Chờ duyệt (pending)</option>
                   <option value="draft">Nháp (draft)</option>
-                  <option value="rejected">Từ chối (rejected)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="sr-only" for="filter-category">Lọc theo danh mục</label>
+                <select id="filter-category" class="select">
+                  <option value="all">Danh mục: Tất cả</option>
+                  <option value="mon_chinh">Món chính</option>
+                  <option value="thuc_an_nhanh">Thức ăn nhanh</option>
+                  <option value="an_vat">Ăn vặt</option>
+                  <option value="bun_pho_mi_chao">Bún/Phở/Mì/Cháo</option>
+                  <option value="com">Cơm</option>
+                  <option value="mon_chay">Món chay</option>
+                  <option value="mon_dinh_duong">Món dinh dưỡng</option>
+                  <option value="trang_mieng">Tráng miệng</option>
                 </select>
               </div>
 

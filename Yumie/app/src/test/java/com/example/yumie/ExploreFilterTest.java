@@ -133,4 +133,39 @@ public class ExploreFilterTest {
         assertEquals(1, filtered.size());
         assertEquals(2, source.size());
     }
+
+    @Test
+    public void filterByState_supportsNewCategoriesAndStrictTimeAndSemantics() {
+        ArrayList<Recipe> source = new ArrayList<>();
+        Recipe fastFood25 = buildRecipe("ff", "Bánh mì kẹp", 25, "de", "mon_man", false, "thap", null, "sang");
+        fastFood25.setCategory(RecipeFilterHelper.CATEGORY_FAST_FOOD);
+        source.add(fastFood25);
+
+        Recipe exact30Rice = buildRecipe("c30", "Cơm tấm", 30, "de", "mon_man", false, "vua", null, "trua");
+        exact30Rice.setCategory(RecipeFilterHelper.CATEGORY_RICE);
+        source.add(exact30Rice);
+
+        Recipe nullTimeNoodle = buildRecipe("nNull", "Phở hầm đặc biệt", null, "de", "mon_nuoc", true, "vua", null, "sang");
+        nullTimeNoodle.setCategory(RecipeFilterHelper.CATEGORY_NOODLES_PORRIDGE);
+        source.add(nullTimeNoodle);
+
+        RecipeFilterHelper.FilterState under30 = new RecipeFilterHelper.FilterState();
+        under30.timeFilter = RecipeFilterHelper.TIME_UNDER_30;
+        ArrayList<Recipe> quick = RecipeFilterHelper.filterByState(source, under30);
+        assertEquals(1, quick.size());
+        assertEquals("ff", quick.get(0).getId());
+
+        RecipeFilterHelper.FilterState mid = new RecipeFilterHelper.FilterState();
+        mid.category = RecipeFilterHelper.CATEGORY_RICE;
+        mid.timeFilter = RecipeFilterHelper.TIME_30_60;
+        ArrayList<Recipe> riceMid = RecipeFilterHelper.filterByState(source, mid);
+        assertEquals(1, riceMid.size());
+        assertEquals("c30", riceMid.get(0).getId());
+
+        RecipeFilterHelper.FilterState soupOnly = new RecipeFilterHelper.FilterState();
+        soupOnly.isSoupOnly = true;
+        ArrayList<Recipe> soups = RecipeFilterHelper.filterByState(source, soupOnly);
+        assertEquals(1, soups.size());
+        assertEquals("nNull", soups.get(0).getId());
+    }
 }

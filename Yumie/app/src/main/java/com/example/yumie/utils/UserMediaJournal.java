@@ -244,6 +244,18 @@ public class UserMediaJournal {
         }
     }
 
+    public boolean clearAllForUser(String userId) {
+        if (userId == null || userId.trim().isEmpty()) {
+            return true;
+        }
+        synchronized (JOURNAL_LOCK) {
+            return prefs.edit()
+                    .remove(pendingSaveKey(userId))
+                    .remove(uploadsKey(userId))
+                    .commit();
+        }
+    }
+
     private ArrayList<UploadEntry> readUploadsLocked(String userId) {
         ArrayList<UploadEntry> list = new ArrayList<>();
         String raw = prefs.getString(uploadsKey(userId), "[]");

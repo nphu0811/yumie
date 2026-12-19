@@ -14,10 +14,11 @@
   'use strict';
 
   const VALID_DISH_TYPES = ['mon_man', 'mon_nuoc', 'mon_chay', 'khac'];
+  const VALID_CATEGORIES = ['mon_chinh', 'thuc_an_nhanh', 'an_vat', 'bun_pho_mi_chao', 'com', 'mon_chay', 'mon_dinh_duong', 'trang_mieng'];
   const VALID_DIFFICULTIES = ['de', 'trung_binh', 'kho'];
   const VALID_COST_LEVELS = ['thap', 'vua', 'cao'];
   const VALID_MEAL_TYPES = ['sang', 'trua', 'toi'];
-  const VALID_SOURCE_TYPES = ['user', 'wiki'];
+  const VALID_SOURCE_TYPES = ['wiki'];
 
   const state = {
     editingRecipeId: null,
@@ -103,6 +104,7 @@
     const servingsInput = document.getElementById('rf-servings');
     const totalPreview = document.getElementById('rf-total-preview');
 
+    const categorySelect = document.getElementById('rf-category');
     const dishTypeSelect = document.getElementById('rf-dish-type');
     const difficultySelect = document.getElementById('rf-difficulty');
     const costLevelSelect = document.getElementById('rf-cost-level');
@@ -456,6 +458,7 @@
       cookInput.value = recipe.cook_minutes !== null && recipe.cook_minutes !== undefined ? String(recipe.cook_minutes) : '';
       servingsInput.value = recipe.servings !== null && recipe.servings !== undefined ? String(recipe.servings) : '';
 
+      if (categorySelect) categorySelect.value = isInList(VALID_CATEGORIES, recipe.category) ? recipe.category : 'mon_chinh';
       dishTypeSelect.value = isInList(VALID_DISH_TYPES, recipe.dish_type) ? recipe.dish_type : 'mon_man';
       difficultySelect.value = isInList(VALID_DIFFICULTIES, recipe.difficulty) ? recipe.difficulty : '';
       costLevelSelect.value = isInList(VALID_COST_LEVELS, recipe.cost_level) ? recipe.cost_level : '';
@@ -470,7 +473,7 @@
       tipsInput.value = recipe.tips || '';
 
       imageUrlInput.value = recipe.image_url || '';
-      sourceTypeSelect.value = isInList(VALID_SOURCE_TYPES, recipe.source_type) ? recipe.source_type : 'user';
+      sourceTypeSelect.value = 'wiki';
       sourceTypeSelect.disabled = true;
       sourceUrlInput.value = recipe.source_url || '';
       sourceAuthorInput.value = recipe.source_author || '';
@@ -547,6 +550,11 @@
         errors.push('Phải chọn ít nhất một bữa ăn phù hợp (sang, trua hoặc toi).');
       }
 
+      const categoryVal = categorySelect ? (categorySelect.value || 'mon_chinh') : 'mon_chinh';
+      if (!isInList(VALID_CATEGORIES, categoryVal)) {
+        errors.push('Danh mục món ăn không hợp lệ.');
+      }
+
       const dishTypeVal = dishTypeSelect.value;
       if (!isInList(VALID_DISH_TYPES, dishTypeVal)) {
         errors.push('Loại món không hợp lệ.');
@@ -568,8 +576,8 @@
       }
 
       const sourceTypeVal = state.editingRecipeId ? state.originalSourceType : sourceTypeSelect.value;
-      if (!isInList(VALID_SOURCE_TYPES, sourceTypeVal)) {
-        errors.push('Nguồn công thức không hợp lệ. Vui lòng tải lại trang.');
+      if (sourceTypeVal !== 'wiki') {
+        errors.push('Admin chỉ được phép tạo hoặc chỉnh sửa công thức Wiki. Công thức cộng đồng chỉ được xem hoặc gỡ vi phạm tại Kiểm duyệt cộng đồng.');
       }
       const sourceUrlVal = sourceUrlInput.value.trim();
       const sourceLicenseVal = sourceLicenseInput.value.trim();
@@ -673,6 +681,7 @@
           servings: servingsParsed.value,
           difficulty: difficultyVal,
           meal_types: mealTypes,
+          category: categoryVal,
           dish_type: dishTypeVal,
           is_soup: isSoupCheckbox.checked,
           cost_level: costLevelVal,
@@ -836,6 +845,13 @@
           if (handledAuth) return;
 
           validationText.textContent = recipeResult.error.message;
+          validationAlert.hidden = false;
+          return;
+        }
+        if (recipeResult.data && recipeResult.data.source_type !== 'wiki') {
+          loadingBox.hidden = true;
+          setSubmittingState(true);
+          validationText.textContent = 'Admin không được phép chỉnh sửa công thức của người dùng. Nếu là bài Công khai vi phạm, hãy xử lý ở mục Kiểm duyệt cộng đồng.';
           validationAlert.hidden = false;
           return;
         }

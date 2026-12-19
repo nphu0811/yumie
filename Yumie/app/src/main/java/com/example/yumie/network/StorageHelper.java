@@ -52,8 +52,11 @@ import java.util.concurrent.Executors;
  */
 public class StorageHelper {
 
-    public static final String BUCKET_NAME = "recipe-images";
+    public static final String BUCKET_NAME = SupabaseConfig.USER_RECIPE_IMAGES_BUCKET;
+    public static final String LEGACY_BUCKET_NAME = SupabaseConfig.PUBLIC_RECIPE_IMAGES_BUCKET;
+    public static final String USER_AVATARS_BUCKET = SupabaseConfig.USER_AVATARS_BUCKET;
     public static final long MAX_IMAGE_SIZE_BYTES = ImageValidationHelper.MAX_IMAGE_SIZE_BYTES;
+    public static final long MAX_AVATAR_SIZE_BYTES = 2L * 1024L * 1024L;
     private static final int UPLOAD_TIMEOUT_MS = 30000;
 
     private static final ExecutorService IO_EXECUTOR = Executors.newFixedThreadPool(2);
@@ -134,23 +137,69 @@ public class StorageHelper {
     }
 
     public static String buildPublicUrl(String storagePath) {
+        return buildPrivateUserImageUrl(storagePath);
+    }
+
+    public static String buildPrivateUserImageUrl(String storagePath) {
         return SupabaseConfig.SUPABASE_URL
-                + "/storage/v1/object/public/"
+                + "/storage/v1/object/authenticated/"
                 + BUCKET_NAME
                 + "/"
                 + storagePath;
+    }
+
+    public static String buildPrivateUserAvatarUrl(String storagePath) {
+        return SupabaseConfig.SUPABASE_URL
+                + "/storage/v1/object/authenticated/"
+                + USER_AVATARS_BUCKET
+                + "/"
+                + storagePath;
+    }
+
+    public static String resolveBucketForImageUrl(String url) {
+        if (url == null) {
+            return BUCKET_NAME;
+        }
+        if (url.contains("/storage/v1/object/public/" + LEGACY_BUCKET_NAME + "/")
+                || url.contains("/storage/v1/object/authenticated/" + LEGACY_BUCKET_NAME + "/")) {
+            return LEGACY_BUCKET_NAME;
+        }
+        if (url.contains("/storage/v1/object/authenticated/" + USER_AVATARS_BUCKET + "/")
+                || url.contains("/storage/v1/object/public/" + USER_AVATARS_BUCKET + "/")
+                || url.contains("/storage/v1/object/sign/" + USER_AVATARS_BUCKET + "/")
+                || url.contains("/storage/v1/object/" + USER_AVATARS_BUCKET + "/")) {
+            return USER_AVATARS_BUCKET;
+        }
+        return BUCKET_NAME;
     }
 
     public static String extractStoragePathFromPublicUrl(String publicUrl) {
         if (publicUrl == null || publicUrl.trim().isEmpty()) {
             return null;
         }
-        String marker = "/storage/v1/object/public/" + BUCKET_NAME + "/";
-        int idx = publicUrl.indexOf(marker);
-        if (idx < 0) {
+        String[] markers = new String[]{
+                "/storage/v1/object/authenticated/" + BUCKET_NAME + "/",
+                "/storage/v1/object/public/" + BUCKET_NAME + "/",
+                "/storage/v1/object/sign/" + BUCKET_NAME + "/",
+                "/storage/v1/object/" + BUCKET_NAME + "/",
+                "/storage/v1/object/authenticated/" + USER_AVATARS_BUCKET + "/",
+                "/storage/v1/object/public/" + USER_AVATARS_BUCKET + "/",
+                "/storage/v1/object/sign/" + USER_AVATARS_BUCKET + "/",
+                "/storage/v1/object/" + USER_AVATARS_BUCKET + "/",
+                "/storage/v1/object/public/" + LEGACY_BUCKET_NAME + "/",
+                "/storage/v1/object/authenticated/" + LEGACY_BUCKET_NAME + "/"
+        };
+        String path = null;
+        for (String marker : markers) {
+            int idx = publicUrl.indexOf(marker);
+            if (idx >= 0) {
+                path = publicUrl.substring(idx + marker.length());
+                break;
+            }
+        }
+        if (path == null) {
             return null;
         }
-        String path = publicUrl.substring(idx + marker.length());
         int queryIdx = path.indexOf('?');
         if (queryIdx >= 0) {
             path = path.substring(0, queryIdx);
@@ -160,6 +209,58 @@ public class StorageHelper {
             path = path.substring(0, fragIdx);
         }
         return path.trim().isEmpty() ? null : path.trim();
+    }
+
+    /**
+     * Chỉ trích xuất path avatar thuộc bucket 'user-avatars' của đúng userId hiện tại;
+     * bỏ qua Google avatar ngoài hoặc avatar của người dùng khác.
+     */
+    public static String extractOwnedUserAvatarPath(String userId, String avatarUrl) {
+        if (userId == null || avatarUrl == null || avatarUrl.trim().isEmpty()) {
+            return null;
+        }
+        if (!USER_AVATARS_BUCKET.equals(resolveBucketForImageUrl(avatarUrl))) {
+            return null;
+        }
+        String path = extractStoragePathFromPublicUrl(avatarUrl);
+        return UserMediaJournal.isValidUserOwnedPath(userId, path) ? path : null;
+    }
+
+    public static boolean isAllowedAvatarSize(long byteCount) {
+        return byteCount > 0L && byteCount <= MAX_AVATAR_SIZE_BYTES;
+    }
+
+    /**
+     * Thu gọn & nén ảnh đại diện vuông về tối đa 512px và <= 2MB (mục tiêu <= 180KB JPEG).
+     */
+    public static byte[] compressSquareAvatarBitmap(Bitmap sourceSquare, int targetSizePx) {
+        if (sourceSquare == null || sourceSquare.isRecycled() || targetSizePx <= 0) {
+            return null;
+        }
+        int safeTarget = Math.min(Math.max(128, targetSizePx), 1024);
+        Bitmap scaled = sourceSquare;
+        boolean needRecycleScaled = false;
+        if (sourceSquare.getWidth() != safeTarget || sourceSquare.getHeight() != safeTarget) {
+            scaled = Bitmap.createScaledBitmap(sourceSquare, safeTarget, safeTarget, true);
+            needRecycleScaled = scaled != sourceSquare;
+        }
+        try {
+            int[] qualities = new int[]{88, 78, 68, 55};
+            byte[] latest = null;
+            for (int q : qualities) {
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                scaled.compress(Bitmap.CompressFormat.JPEG, q, baos);
+                latest = baos.toByteArray();
+                if (latest.length <= 180 * 1024) {
+                    return latest;
+                }
+            }
+            return isAllowedAvatarSize(latest != null ? latest.length : 0L) ? latest : null;
+        } finally {
+            if (needRecycleScaled && !scaled.isRecycled()) {
+                scaled.recycle();
+            }
+        }
     }
 
     /**
@@ -445,7 +546,180 @@ public class StorageHelper {
         return new PreparedImage(imageBytes, detectedMime, ext, null);
     }
 
+    /**
+     * Tải byte ảnh đại diện đã cắt vuông & nén lên bucket riêng tư 'user-avatars'
+     * với đường dẫn users/<uid>/<uuid>.(jpg|png|webp).
+     */
+    public void uploadUserAvatarBytes(
+            SessionHelper sessionHelper,
+            byte[] avatarBytes,
+            String contentType,
+            String extension,
+            Object requestTag,
+            UploadCallback callback
+    ) {
+        if (callback == null) {
+            return;
+        }
+        if (sessionHelper == null || !sessionHelper.hasSavedSession()) {
+            callback.onSessionExpired("Bạn chưa đăng nhập hoặc phiên đã kết thúc.");
+            return;
+        }
+        String normalizedMime = normalizeMimeType(contentType);
+        String resolvedExt = mapMimeToExtension(normalizedMime);
+        if (resolvedExt == null && extension != null) {
+            resolvedExt = extension.trim().toLowerCase(Locale.ROOT);
+        }
+        if (normalizedMime == null || resolvedExt == null
+                || !isAllowedAvatarSize(avatarBytes != null ? avatarBytes.length : 0L)
+                || !ImageValidationHelper.matchesMagicBytes(normalizedMime, avatarBytes)) {
+            callback.onError("Dữ liệu ảnh đại diện không hợp lệ hoặc vượt quá 2 MB.");
+            return;
+        }
+
+        markTagActive(requestTag);
+        final long startGeneration = sessionHelper.getSessionGeneration();
+        final String startUserId = safeTrim(sessionHelper.getUserId());
+        final String finalExt = resolvedExt;
+
+        authDAO.ensureValidSession(sessionHelper, new AuthDAO.AuthCallback() {
+            @Override
+            public void onSuccess(AuthDAO.AuthSessionResult result) {
+                if (isTagCanceled(requestTag)
+                        || sessionHelper.getSessionGeneration() != startGeneration
+                        || !sessionHelper.hasSavedSession()) {
+                    return;
+                }
+                String currentUid = safeTrim(sessionHelper.getUserId());
+                if (currentUid.isEmpty() || !currentUid.equals(startUserId)) {
+                    callback.onSessionExpired("Phiên tài khoản đã thay đổi.");
+                    return;
+                }
+                String storagePath = buildUserStoragePath(currentUid, UUID.randomUUID().toString(), finalExt);
+                if (!UserMediaJournal.isValidUserOwnedPath(currentUid, storagePath)) {
+                    callback.onSessionExpired("Không xác định được thư mục ảnh đại diện hợp lệ.");
+                    return;
+                }
+                String avatarUrl = buildPrivateUserAvatarUrl(storagePath);
+                performUploadToBucket(
+                        USER_AVATARS_BUCKET,
+                        false,
+                        sessionHelper,
+                        startGeneration,
+                        currentUid,
+                        result.accessToken,
+                        storagePath,
+                        avatarUrl,
+                        normalizedMime,
+                        avatarBytes,
+                        false,
+                        requestTag,
+                        callback
+                );
+            }
+
+            @Override
+            public void onError(int statusCode, boolean isTemporaryOrNetwork, String errorMessage) {
+                if (isTagCanceled(requestTag) || sessionHelper.getSessionGeneration() != startGeneration) {
+                    return;
+                }
+                if (FavoriteDAO.isUnrecoverableSessionError(statusCode, isTemporaryOrNetwork)) {
+                    sessionHelper.clearSessionIfGenerationMatches(startGeneration);
+                    callback.onSessionExpired(errorMessage);
+                } else {
+                    callback.onError(errorMessage);
+                }
+            }
+        });
+    }
+
+    /**
+     * Dọn object avatar cũ trong bucket 'user-avatars' thuộc đúng tài khoản hiện tại
+     * (khi đổi hoặc xóa avatar, hoặc dọn bản upload dở khi RPC profiles thất bại).
+     */
+    public void cleanupReplacedUserAvatar(
+            SessionHelper sessionHelper,
+            String storagePath,
+            Object requestTag,
+            DiscardCallback callback
+    ) {
+        if (callback == null) {
+            return;
+        }
+        if (sessionHelper == null || !sessionHelper.hasSavedSession()) {
+            callback.onError("Phiên đăng nhập đã kết thúc; bỏ qua dọn avatar cũ.");
+            return;
+        }
+        final long startGeneration = sessionHelper.getSessionGeneration();
+        final String expectedUserId = safeTrim(sessionHelper.getUserId());
+        if (!UserMediaJournal.isValidUserOwnedPath(expectedUserId, storagePath)) {
+            callback.onError("Đường dẫn ảnh đại diện không thuộc tài khoản hiện tại.");
+            return;
+        }
+
+        authDAO.ensureValidSession(sessionHelper, new AuthDAO.AuthCallback() {
+            @Override
+            public void onSuccess(AuthDAO.AuthSessionResult result) {
+                if (isTagCanceled(requestTag)
+                        || sessionHelper.getSessionGeneration() != startGeneration
+                        || !sessionHelper.hasSavedSession()
+                        || !expectedUserId.equalsIgnoreCase(safeTrim(sessionHelper.getUserId()))) {
+                    return;
+                }
+                executeStorageDeleteObject(
+                        sessionHelper,
+                        startGeneration,
+                        expectedUserId,
+                        result.accessToken,
+                        USER_AVATARS_BUCKET,
+                        storagePath,
+                        requestTag,
+                        callback
+                );
+            }
+
+            @Override
+            public void onError(int statusCode, boolean isTemporaryOrNetwork, String errorMessage) {
+                if (!isTagCanceled(requestTag) && sessionHelper.getSessionGeneration() == startGeneration) {
+                    callback.onError(errorMessage);
+                }
+            }
+        });
+    }
+
     private void performUpload(
+            SessionHelper sessionHelper,
+            long expectedGeneration,
+            String userId,
+            String accessToken,
+            String storagePath,
+            String publicUrl,
+            String contentType,
+            byte[] imageBytes,
+            boolean alreadyRetriedAfterRefresh,
+            Object requestTag,
+            UploadCallback callback
+    ) {
+        performUploadToBucket(
+                BUCKET_NAME,
+                true,
+                sessionHelper,
+                expectedGeneration,
+                userId,
+                accessToken,
+                storagePath,
+                publicUrl,
+                contentType,
+                imageBytes,
+                alreadyRetriedAfterRefresh,
+                requestTag,
+                callback
+        );
+    }
+
+    private void performUploadToBucket(
+            String bucketName,
+            boolean recordMediaJournal,
             SessionHelper sessionHelper,
             long expectedGeneration,
             String userId,
@@ -466,7 +740,7 @@ public class StorageHelper {
 
         String uploadUrl = SupabaseConfig.SUPABASE_URL
                 + "/storage/v1/object/"
-                + BUCKET_NAME
+                + bucketName
                 + "/"
                 + storagePath;
 
@@ -474,6 +748,8 @@ public class StorageHelper {
                 Request.Method.POST,
                 uploadUrl,
                 error -> handleUploadError(
+                        bucketName,
+                        recordMediaJournal,
                         sessionHelper,
                         expectedGeneration,
                         userId,
@@ -497,15 +773,17 @@ public class StorageHelper {
                 if (sessionHelper.getSessionGeneration() != expectedGeneration) {
                     return;
                 }
-                mediaJournal.rememberUpload(
-                        userId,
-                        new UserMediaJournal.UploadEntry(
-                                storagePath,
-                                resolvedPublicUrl,
-                                UserMediaJournal.STATE_UPLOADED,
-                                System.currentTimeMillis()
-                        )
-                );
+                if (recordMediaJournal) {
+                    mediaJournal.rememberUpload(
+                            userId,
+                            new UserMediaJournal.UploadEntry(
+                                    storagePath,
+                                    resolvedPublicUrl,
+                                    UserMediaJournal.STATE_UPLOADED,
+                                    System.currentTimeMillis()
+                            )
+                    );
+                }
                 if (isTagCanceled(requestTag)) {
                     return;
                 }
@@ -540,6 +818,8 @@ public class StorageHelper {
     }
 
     private void handleUploadError(
+            String bucketName,
+            boolean recordMediaJournal,
             SessionHelper sessionHelper,
             long expectedGeneration,
             String userId,
@@ -573,7 +853,9 @@ public class StorageHelper {
                             || !sessionHelper.hasSavedSession()) {
                         return;
                     }
-                    performUpload(
+                    performUploadToBucket(
+                            bucketName,
+                            recordMediaJournal,
                             sessionHelper,
                             expectedGeneration,
                             userId,
@@ -594,21 +876,25 @@ public class StorageHelper {
                         return;
                     }
                     if (FavoriteDAO.isUnrecoverableSessionError(refreshStatus, isTemp)) {
-                        mediaJournal.forgetUpload(userId, storagePath);
+                        if (recordMediaJournal) {
+                            mediaJournal.forgetUpload(userId, storagePath);
+                        }
                         sessionHelper.clearSessionIfGenerationMatches(expectedGeneration);
                         if (!isTagCanceled(requestTag)) {
                             callback.onSessionExpired(refreshError);
                         }
                     } else {
-                        mediaJournal.rememberUpload(
-                                userId,
-                                new UserMediaJournal.UploadEntry(
-                                        storagePath,
-                                        publicUrl,
-                                        UserMediaJournal.STATE_UPLOAD_UNCERTAIN,
-                                        System.currentTimeMillis()
-                                )
-                        );
+                        if (recordMediaJournal) {
+                            mediaJournal.rememberUpload(
+                                    userId,
+                                    new UserMediaJournal.UploadEntry(
+                                            storagePath,
+                                            publicUrl,
+                                            UserMediaJournal.STATE_UPLOAD_UNCERTAIN,
+                                            System.currentTimeMillis()
+                                    )
+                            );
+                        }
                         if (!isTagCanceled(requestTag)) {
                             callback.onUncertainError(storagePath, publicUrl, refreshError);
                         }
@@ -619,7 +905,9 @@ public class StorageHelper {
         }
 
         if (statusCode == 401) {
-            mediaJournal.forgetUpload(userId, storagePath);
+            if (recordMediaJournal) {
+                mediaJournal.forgetUpload(userId, storagePath);
+            }
             sessionHelper.clearSessionIfGenerationMatches(expectedGeneration);
             if (!isTagCanceled(requestTag)) {
                 callback.onSessionExpired("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
@@ -629,14 +917,21 @@ public class StorageHelper {
 
         // Lỗi client 4xx (trừ 408 Request Timeout): server chắc chắn chưa chấp nhận tệp mới.
         if (statusCode >= 400 && statusCode < 500 && statusCode != 408) {
-            mediaJournal.forgetUpload(userId, storagePath);
+            if (recordMediaJournal) {
+                mediaJournal.forgetUpload(userId, storagePath);
+            }
             if (isTagCanceled(requestTag)) {
                 return;
             }
-            if (statusCode == 403 || body.toLowerCase(Locale.ROOT).contains("row-level security")) {
-                callback.onError(
-                        "Máy chủ Storage từ chối quyền tải ảnh người dùng. Hãy chạy migration 006_user_recipe_images_storage.sql trên Supabase."
-                );
+            boolean isAvatarBucket = USER_AVATARS_BUCKET.equals(bucketName);
+            if (statusCode == 404 && body.toLowerCase(Locale.ROOT).contains("bucket")) {
+                callback.onError(isAvatarBucket
+                        ? "Máy chủ chưa tạo kho ảnh đại diện (user-avatars). Hãy triển khai migration 013 trước."
+                        : "Máy chủ chưa tạo kho ảnh riêng tư (user-recipe-images). Hãy triển khai migration 012 trước khi tải ảnh mới.");
+            } else if (statusCode == 403 || body.toLowerCase(Locale.ROOT).contains("row-level security")) {
+                callback.onError(isAvatarBucket
+                        ? "Máy chủ Storage từ chối quyền tải ảnh đại diện. Hãy kiểm tra migration 013."
+                        : "Máy chủ Storage từ chối quyền tải ảnh người dùng. Hãy chạy migration 012_private_user_recipe_images_storage.sql trên Supabase.");
             } else {
                 callback.onError("Không thể tải ảnh lên Supabase (HTTP " + statusCode + ")"
                         + (body.isEmpty() ? "." : ": " + body));
@@ -645,20 +940,22 @@ public class StorageHelper {
         }
 
         // Timeout / NoConnection / 5xx / 408: có thể Storage đã nhận tệp nhưng client mất phản hồi.
-        mediaJournal.rememberUpload(
-                userId,
-                new UserMediaJournal.UploadEntry(
-                        storagePath,
-                        publicUrl,
-                        UserMediaJournal.STATE_UPLOAD_UNCERTAIN,
-                        System.currentTimeMillis()
-                )
-        );
+        if (recordMediaJournal) {
+            mediaJournal.rememberUpload(
+                    userId,
+                    new UserMediaJournal.UploadEntry(
+                            storagePath,
+                            publicUrl,
+                            UserMediaJournal.STATE_UPLOAD_UNCERTAIN,
+                            System.currentTimeMillis()
+                    )
+            );
+        }
         if (isTagCanceled(requestTag)) {
             return;
         }
         String msg = (error instanceof TimeoutError || error instanceof NoConnectionError)
-                ? "Mất phản hồi khi tải ảnh lên Storage. Ảnh tạm được giữ trong nhật ký để tránh rò rỉ hoặc xóa nhầm."
+                ? "Mất phản hồi khi tải ảnh lên Storage. Vui lòng thử lại sau."
                 : "Lỗi máy chủ khi tải ảnh (HTTP " + statusCode + "). Trạng thái upload chưa xác định.";
         callback.onUncertainError(storagePath, publicUrl, msg);
     }
@@ -858,7 +1155,8 @@ public class StorageHelper {
                         return;
                     }
                     executeStorageDeleteObject(
-                            sessionHelper, expectedGeneration, userId, accessToken, tracked.path, requestTag, callback
+                            sessionHelper, expectedGeneration, userId, accessToken,
+                            resolveBucketForImageUrl(tracked.publicUrl), tracked.path, requestTag, callback
                     );
                 },
                 error -> {
@@ -894,13 +1192,15 @@ public class StorageHelper {
             long expectedGeneration,
             String userId,
             String accessToken,
+            String bucketName,
             String storagePath,
             Object requestTag,
             DiscardCallback callback
     ) {
+        String effectiveBucket = (bucketName != null && !bucketName.isEmpty()) ? bucketName : BUCKET_NAME;
         // DELETE trên single object URL không cần body (tương thích hoàn toàn với Volley HurlStack),
         // sau đó đối chiếu lại qua POST /object/list để xác nhận không bị RLS âm thầm bỏ qua.
-        String url = SupabaseConfig.SUPABASE_URL + "/storage/v1/object/" + BUCKET_NAME + "/" + storagePath;
+        String url = SupabaseConfig.SUPABASE_URL + "/storage/v1/object/" + effectiveBucket + "/" + storagePath;
 
         StringRequest delReq = new StringRequest(
                 Request.Method.DELETE,
@@ -916,6 +1216,7 @@ public class StorageHelper {
                             expectedGeneration,
                             userId,
                             accessToken,
+                            effectiveBucket,
                             storagePath,
                             requestTag,
                             callback
@@ -939,6 +1240,7 @@ public class StorageHelper {
                                 expectedGeneration,
                                 userId,
                                 accessToken,
+                                effectiveBucket,
                                 storagePath,
                                 requestTag,
                                 callback
@@ -967,6 +1269,7 @@ public class StorageHelper {
             long expectedGeneration,
             String userId,
             String accessToken,
+            String bucketName,
             String storagePath,
             Object requestTag,
             DiscardCallback callback
@@ -985,8 +1288,9 @@ public class StorageHelper {
         }
         String folderPrefix = storagePath.substring(0, lastSlash);
         String fileNameOnly = storagePath.substring(lastSlash + 1);
+        String effectiveBucket = (bucketName != null && !bucketName.isEmpty()) ? bucketName : BUCKET_NAME;
 
-        String listUrl = SupabaseConfig.SUPABASE_URL + "/storage/v1/object/list/" + BUCKET_NAME;
+        String listUrl = SupabaseConfig.SUPABASE_URL + "/storage/v1/object/list/" + effectiveBucket;
         JSONObject listPayload = new JSONObject();
         try {
             listPayload.put("prefix", folderPrefix);

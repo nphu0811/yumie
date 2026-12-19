@@ -30,6 +30,9 @@ public final class RecipeFormValidator {
     private static final Set<String> VALID_COST_LEVELS = new HashSet<>(
             Arrays.asList("thap", "vua", "cao")
     );
+    private static final Set<String> VALID_CATEGORIES = new HashSet<>(
+            RecipeFilterHelper.ASSIGNABLE_CATEGORIES
+    );
 
     public static class IngredientInput {
         public final String ingredientId;
@@ -91,11 +94,13 @@ public final class RecipeFormValidator {
         public String difficulty;
         public ArrayList<String> mealTypes = new ArrayList<>();
         public String dishType;
+        public String category = RecipeFilterHelper.CATEGORY_MAIN;
         public boolean isSoup;
         public String costLevel;
         public String tips;
         public boolean timeIsEstimate;
-        public String targetStatus;
+        public String targetStatus = "published";
+        public String visibility = "private";
         public ArrayList<IngredientInput> ingredients = new ArrayList<>();
         public ArrayList<StepInput> steps = new ArrayList<>();
     }
@@ -123,9 +128,27 @@ public final class RecipeFormValidator {
             return new ValidationResult(false, "Tên món ăn cần có ít nhất 2 ký tự.");
         }
 
-        String status = input.targetStatus != null ? input.targetStatus.trim() : "";
-        if (!"draft".equals(status) && !"pending".equals(status)) {
-            return new ValidationResult(false, "Trạng thái lưu chỉ hỗ trợ Nháp hoặc Gửi duyệt.");
+        String status = input.targetStatus != null ? input.targetStatus.trim() : "published";
+        if ("pending".equals(status)) {
+            status = "published";
+        }
+        if (!"draft".equals(status) && !"published".equals(status)) {
+            return new ValidationResult(false, "Trạng thái lưu chỉ hỗ trợ Lưu công thức hoặc Lưu nháp.");
+        }
+
+        String visibility = input.visibility != null ? input.visibility.trim() : "private";
+        if ("draft".equals(status)) {
+            visibility = "private";
+        }
+        if (!"private".equals(visibility) && !"public".equals(visibility)) {
+            return new ValidationResult(false, "Chế độ hiển thị phải là Riêng tư hoặc Công khai.");
+        }
+
+        String category = (input.category != null && !input.category.trim().isEmpty())
+                ? input.category.trim()
+                : RecipeFilterHelper.CATEGORY_MAIN;
+        if (!VALID_CATEGORIES.contains(category)) {
+            return new ValidationResult(false, "Danh mục món ăn không hợp lệ.");
         }
 
         if (input.prepMinutes != null && (input.prepMinutes < 0 || input.prepMinutes > MAX_PREP_MINUTES)) {
@@ -185,12 +208,12 @@ public final class RecipeFormValidator {
             }
         }
 
-        if ("pending".equals(status)) {
+        if ("published".equals(status)) {
             if (activeIngredients.isEmpty()) {
-                return new ValidationResult(false, "Công thức gửi duyệt phải có ít nhất 1 nguyên liệu.");
+                return new ValidationResult(false, "Công thức hoàn chỉnh phải có ít nhất 1 nguyên liệu.");
             }
             if (activeSteps.isEmpty()) {
-                return new ValidationResult(false, "Công thức gửi duyệt phải có ít nhất 1 bước chế biến.");
+                return new ValidationResult(false, "Công thức hoàn chỉnh phải có ít nhất 1 bước chế biến.");
             }
         }
 

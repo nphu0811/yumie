@@ -18,6 +18,8 @@ import com.example.yumie.models.RecipeStep;
 import com.example.yumie.network.SupabaseConfig;
 import com.example.yumie.network.VolleySingleton;
 import com.example.yumie.utils.FavoriteSessionCache;
+import com.example.yumie.utils.RecipeDisplayHelper;
+import com.example.yumie.utils.RecipeFilterHelper;
 import com.example.yumie.utils.RecipeFormValidator;
 import com.example.yumie.utils.SessionHelper;
 
@@ -40,14 +42,7 @@ public class RecipeDAO {
     private static final int REQUEST_TIMEOUT_MS = 15000;
     private static final int PAGE_SIZE = 200;
 
-    public static final String RECIPE_LIST_COLUMNS =
-            "id,owner_id,title,description,image_url,"
-                    + "prep_minutes,cook_minutes,total_minutes,servings,"
-                    + "difficulty,meal_types,dish_type,is_soup,cost_level,"
-                    + "tips,time_is_estimate,source_type,status,"
-                    + "source_url,source_author,source_license,source_changes,"
-                    + "image_source_url,image_author,image_license,"
-                    + "created_at,updated_at";
+    public static final String RECIPE_LIST_COLUMNS = "*";
 
     public interface RecipeListCallback {
         void onSuccess(ArrayList<Recipe> recipes);
@@ -85,12 +80,97 @@ public class RecipeDAO {
         public final String recipeId;
         public final String updatedAt;
         public final String status;
+        public final String visibility;
+        public final String publishedAt;
+        public final String category;
 
         public SaveRecipeResult(String recipeId, String updatedAt, String status) {
+            this(recipeId, updatedAt, status, null, null, null);
+        }
+
+        public SaveRecipeResult(
+                String recipeId,
+                String updatedAt,
+                String status,
+                String visibility,
+                String publishedAt,
+                String category
+        ) {
             this.recipeId = recipeId;
             this.updatedAt = updatedAt;
             this.status = status;
+            this.visibility = visibility;
+            this.publishedAt = publishedAt;
+            this.category = category;
         }
+    }
+
+    public static class FeedPageResult {
+        public final ArrayList<Recipe> recipes;
+        public final String nextCursorPublishedAt;
+        public final String nextCursorId;
+        public final boolean hasMore;
+        public final String fallbackNotice;
+
+        public FeedPageResult(
+                ArrayList<Recipe> recipes,
+                String nextCursorPublishedAt,
+                String nextCursorId,
+                boolean hasMore,
+                String fallbackNotice
+        ) {
+            this.recipes = recipes != null ? recipes : new ArrayList<>();
+            this.nextCursorPublishedAt = nextCursorPublishedAt;
+            this.nextCursorId = nextCursorId;
+            this.hasMore = hasMore;
+            this.fallbackNotice = fallbackNotice;
+        }
+    }
+
+    public interface FeedPageCallback {
+        void onSuccess(FeedPageResult result);
+
+        void onError(String errorMessage);
+    }
+
+    public static class SearchSuggestion {
+        public final String text;
+        public final String type;
+
+        public SearchSuggestion(String text, String type) {
+            this.text = text;
+            this.type = type;
+        }
+    }
+
+    public interface SuggestionsCallback {
+        void onSuccess(ArrayList<SearchSuggestion> suggestions);
+
+        void onError(String errorMessage);
+    }
+
+    public static class SearchPageResult {
+        public final ArrayList<Recipe> recipes;
+        public final boolean hasMore;
+        public final String fallbackNotice;
+
+        public SearchPageResult(ArrayList<Recipe> recipes, boolean hasMore, String fallbackNotice) {
+            this.recipes = recipes != null ? recipes : new ArrayList<>();
+            this.hasMore = hasMore;
+            this.fallbackNotice = fallbackNotice;
+        }
+    }
+
+    public interface SearchPageCallback {
+        void onSuccess(SearchPageResult result);
+
+        void onError(String errorMessage);
+    }
+
+    public interface AuthorCallback {
+        void onSuccess(String displayName, String avatarUrl);
+
+        void onNotAvailable();
     }
 
     public interface UserRecipeDetailCallback {
@@ -154,20 +234,6 @@ public class RecipeDAO {
         fetchPublishedPage(RECIPE_LIST_COLUMNS, 0, accumulated, requestTag, callback);
     }
 
-    /**
-     * Lấy danh sách công thức đã xuất bản kèm thông tin nhẹ nhóm nguyên liệu (is_optional, ingredient_group)
-     * phục vụ thuật toán gợi ý "Hôm nay nấu gì?".
-     */
-    public void getPublishedRecipesForRecommendation(Object requestTag, RecipeListCallback callback) {
-        if (callback == null) {
-            return;
-        }
-        String selectColumns = RECIPE_LIST_COLUMNS
-                + ",recipe_ingredients(is_optional,ingredients(id,ingredient_group))";
-        ArrayList<Recipe> accumulated = new ArrayList<>();
-        fetchPublishedPage(selectColumns, 0, accumulated, requestTag, callback);
-    }
-
     private void fetchPublishedPage(
             String selectColumns,
             int offset,
@@ -200,6 +266,77 @@ public class RecipeDAO {
                 callback.onError(errorMessage);
             }
         });
+    }
+
+    /**
+     * Tải toàn bộ danh sách công thức đã xuất bản Công khai (published + public)
+     * phục vụ Vòng quay Yumie bằng phân trang thực tế qua PostgREST.
+     */
+    public void getAllPublicRecipesForWheel(Object requestTag, RecipeListCallback callback) {
+        if (callback == null) {
+            return;
+        }
+        ArrayList<Recipe> accumulated = new ArrayList<>();
+        fetchWheelPublicPage(true, 0, accumulated, requestTag, callback);
+    }
+
+    private void fetchWheelPublicPage(
+            boolean includeVisibilityFilter,
+            int offset,
+            ArrayList<Recipe> accumulated,
+            Object requestTag,
+            RecipeListCallback callback
+    ) {
+        StringBuilder sb = new StringBuilder(SupabaseConfig.REST_BASE_URL + "/recipes");
+        sb.append("?select=").append(Uri.encode(RECIPE_LIST_COLUMNS, ",()*"));
+        sb.append("&status=eq.published");
+        if (includeVisibilityFilter) {
+            sb.append("&visibility=eq.public");
+        }
+        sb.append("&order=created_at.desc,id.desc");
+        sb.append("&limit=").append(PAGE_SIZE);
+        sb.append("&offset=").append(Math.max(0, offset));
+
+        String url = sb.toString();
+        JsonArrayRequest request = new JsonArrayRequest(
+                Request.Method.GET,
+                url,
+                null,
+                response -> {
+                    try {
+                        ArrayList<Recipe> pageRecipes = parseRecipeArray(response);
+                        accumulated.addAll(pageRecipes);
+                        if (pageRecipes.size() >= PAGE_SIZE) {
+                            fetchWheelPublicPage(
+                                    includeVisibilityFilter,
+                                    offset + pageRecipes.size(),
+                                    accumulated,
+                                    requestTag,
+                                    callback
+                            );
+                        } else {
+                            callback.onSuccess(com.example.yumie.utils.RecipeWheelHelper.dedupeEligiblePublicRecipes(accumulated));
+                        }
+                    } catch (JSONException e) {
+                        callback.onError("Lỗi đọc dữ liệu công thức từ máy chủ.");
+                    }
+                },
+                error -> {
+                    int code = (error != null && error.networkResponse != null)
+                            ? error.networkResponse.statusCode : 0;
+                    if (includeVisibilityFilter && offset == 0 && code == 400) {
+                        fetchWheelPublicPage(false, 0, accumulated, requestTag, callback);
+                        return;
+                    }
+                    callback.onError(parseVolleyError(error));
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildHeaders();
+            }
+        };
+        enqueueWithPolicy(request, requestTag);
     }
 
     /**
@@ -431,6 +568,13 @@ public class RecipeDAO {
         recipe.setTimeIsEstimate(obj.optBoolean("time_is_estimate", false));
         recipe.setSourceType(optNullableString(obj, "source_type"));
         recipe.setStatus(optNullableString(obj, "status"));
+        recipe.setCategory(optNullableString(obj, "category"));
+        recipe.setVisibility(optNullableString(obj, "visibility"));
+        recipe.setPublishedAt(optNullableString(obj, "published_at"));
+        recipe.setModerationNote(optNullableString(obj, "moderation_note"));
+        recipe.setRemovedAt(optNullableString(obj, "removed_at"));
+        recipe.setAuthorDisplayName(optNullableString(obj, "author_display_name"));
+        recipe.setAuthorAvatarUrl(optNullableString(obj, "author_avatar_url"));
 
         recipe.setSourceUrl(optNullableString(obj, "source_url"));
         recipe.setSourceAuthor(optNullableString(obj, "source_author"));
@@ -660,7 +804,7 @@ public class RecipeDAO {
         }
 
         String url = SupabaseConfig.REST_BASE_URL + "/recipes"
-                + "?select=" + Uri.encode(RECIPE_LIST_COLUMNS, ",()")
+                + "?select=" + Uri.encode(RECIPE_LIST_COLUMNS, ",()*")
                 + "&owner_id=eq." + Uri.encode(userId.trim())
                 + "&source_type=eq.user"
                 + "&order=updated_at.desc,created_at.desc"
@@ -1021,7 +1165,19 @@ public class RecipeDAO {
     }
 
     /**
-     * Xóa công thức Nháp hoặc Bị từ chối của chính người dùng (pending/published bị RLS từ chối).
+     * Xóa công thức cá nhân thuộc sở hữu của chính người dùng (hỗ trợ cả Bản nháp/Riêng tư/Công khai/Đã gỡ theo RLS).
+     */
+    public void deleteMyRecipe(
+            SessionHelper sessionHelper,
+            String recipeId,
+            Object requestTag,
+            DeleteRecipeCallback callback
+    ) {
+        deleteMyDraftRecipe(sessionHelper, recipeId, requestTag, callback);
+    }
+
+    /**
+     * Xóa công thức của chính người dùng theo RLS (giữ tên cũ để tương thích ngược).
      */
     public void deleteMyDraftRecipe(
             SessionHelper sessionHelper,
@@ -1098,8 +1254,7 @@ public class RecipeDAO {
 
         String url = SupabaseConfig.REST_BASE_URL + "/recipes"
                 + "?id=eq." + Uri.encode(recipeId)
-                + "&owner_id=eq." + Uri.encode(userId.trim())
-                + "&status=in.(draft,rejected)";
+                + "&owner_id=eq." + Uri.encode(userId.trim());
 
         StringRequest request = new StringRequest(
                 Request.Method.DELETE,
@@ -1264,7 +1419,7 @@ public class RecipeDAO {
                 || (statusCode == 404 && errCode.isEmpty() && !"P0002".equals(errCode))) {
             return new SaveRpcErrorClassification(
                     SaveRpcErrorKind.MISSING_RPC,
-                    "Máy chủ Supabase chưa có hàm user_save_recipe. Hãy chạy migration 005_user_save_recipe_rpc.sql trước khi lưu."
+                    "Máy chủ Supabase chưa cập nhật hàm user_save_recipe (migration 005/010)."
             );
         }
 
@@ -1319,10 +1474,13 @@ public class RecipeDAO {
                 String id = optNullableString(obj, "id");
                 String updatedAt = optNullableString(obj, "updated_at");
                 String status = optNullableString(obj, "status");
+                String visibility = optNullableString(obj, "visibility");
+                String publishedAt = optNullableString(obj, "published_at");
+                String category = optNullableString(obj, "category");
                 if (isBlank(id)) {
                     return null;
                 }
-                return new SaveRecipeResult(id.trim(), updatedAt, status);
+                return new SaveRecipeResult(id.trim(), updatedAt, status, visibility, publishedAt, category);
             }
             String scalar = trimmed.replace("\"", "").trim();
             if (scalar.isEmpty() || "null".equalsIgnoreCase(scalar)) {
@@ -1376,11 +1534,20 @@ public class RecipeDAO {
         }
         body.put("p_meal_types", mealArray);
         body.put("p_dish_type", isBlank(input.dishType) ? "mon_man" : input.dishType.trim());
+        body.put("p_category", isBlank(input.category) ? RecipeFilterHelper.CATEGORY_MAIN : input.category.trim());
         body.put("p_is_soup", input.isSoup);
         body.put("p_cost_level", isBlank(input.costLevel) ? JSONObject.NULL : input.costLevel.trim());
         body.put("p_tips", isBlank(input.tips) ? JSONObject.NULL : input.tips.trim());
         body.put("p_time_is_estimate", input.timeIsEstimate);
-        body.put("p_status", isBlank(input.targetStatus) ? "draft" : input.targetStatus.trim());
+        String resolvedStatus = isBlank(input.targetStatus) ? "published" : input.targetStatus.trim();
+        if ("pending".equals(resolvedStatus)) {
+            resolvedStatus = "published";
+        }
+        String resolvedVisibility = "draft".equals(resolvedStatus)
+                ? "private"
+                : (isBlank(input.visibility) ? "private" : input.visibility.trim());
+        body.put("p_status", resolvedStatus);
+        body.put("p_visibility", resolvedVisibility);
 
         JSONArray ingArray = new JSONArray();
         ArrayList<RecipeFormValidator.IngredientInput> activeIngs =
@@ -1414,5 +1581,718 @@ public class RecipeDAO {
 
     private static boolean isBlank(String text) {
         return text == null || text.trim().isEmpty();
+    }
+
+    /**
+     * Nối thêm trang kết quả phân trang đồng thời chống trùng UUID. Trả về số phần tử mới thực sự thêm.
+     */
+    public static int appendUniqueById(java.util.List<Recipe> target, java.util.List<Recipe> incoming) {
+        if (target == null || incoming == null || incoming.isEmpty()) {
+            return 0;
+        }
+        java.util.HashSet<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < target.size(); i++) {
+            Recipe existing = target.get(i);
+            if (existing != null && !isBlank(existing.getId())) {
+                seen.add(existing.getId().trim());
+            }
+        }
+        int added = 0;
+        for (int i = 0; i < incoming.size(); i++) {
+            Recipe candidate = incoming.get(i);
+            if (candidate == null || isBlank(candidate.getId())) {
+                continue;
+            }
+            String id = candidate.getId().trim();
+            if (seen.add(id)) {
+                target.add(candidate);
+                added++;
+            }
+        }
+        return added;
+    }
+
+    /**
+     * Tải tối đa limit (3) món cho mỗi section trên HomeFragment qua API nhẹ phía server,
+     * ưu tiên món có ảnh hợp lệ và chỉ bổ sung placeholder khi không đủ món có ảnh.
+     */
+    public void getHomeSectionRecipes(
+            String sectionKey,
+            int limit,
+            Object requestTag,
+            RecipeListCallback callback
+    ) {
+        if (callback == null) {
+            return;
+        }
+        final int safeLimit = Math.max(1, Math.min(limit, 10));
+        final int candidateLimit = 30;
+        RecipeFilterHelper.FilterState filter = new RecipeFilterHelper.FilterState();
+        switch (sectionKey != null ? sectionKey : "") {
+            case "under_30":
+                filter.timeFilter = RecipeFilterHelper.TIME_UNDER_30;
+                break;
+            case "meat":
+                filter.ingredientGroup = "thit";
+                break;
+            case "soup":
+                filter.category = RecipeFilterHelper.CATEGORY_SOUP;
+                filter.isSoupOnly = true;
+                break;
+            case RecipeFilterHelper.CATEGORY_VEGAN:
+                filter.category = RecipeFilterHelper.CATEGORY_VEGAN;
+                break;
+            case RecipeFilterHelper.CATEGORY_NOODLES_PORRIDGE:
+                filter.category = RecipeFilterHelper.CATEGORY_NOODLES_PORRIDGE;
+                break;
+            default:
+                break;
+        }
+
+        searchPublicRecipes(filter, 0, candidateLimit, requestTag, new SearchPageCallback() {
+            @Override
+            public void onSuccess(SearchPageResult result) {
+                callback.onSuccess(RecipeDisplayHelper.prioritizeRecipesWithImages(result.recipes, safeLimit));
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                callback.onError(errorMessage);
+            }
+        });
+    }
+
+    /**
+     * Tải News Feed mặc định của ExploreFragment: chỉ công thức Public do cộng đồng đăng tải,
+     * phân trang cursor (published_at, id) mới nhất trước, không bao gồm 100 món Wiki.
+     */
+    public void getPublicCommunityFeed(
+            String cursorPublishedAt,
+            String cursorId,
+            int limit,
+            Object requestTag,
+            FeedPageCallback callback
+    ) {
+        if (callback == null) {
+            return;
+        }
+        int safeLimit = Math.max(1, Math.min(limit, 20));
+        JSONObject payload = new JSONObject();
+        try {
+            payload.put("p_cursor_published_at", isBlank(cursorPublishedAt) ? JSONObject.NULL : cursorPublishedAt.trim());
+            payload.put("p_cursor_id", isBlank(cursorId) ? JSONObject.NULL : cursorId.trim());
+            payload.put("p_limit", safeLimit);
+        } catch (JSONException e) {
+            callback.onError("Không thể đóng gói tham số tải Bảng tin.");
+            return;
+        }
+
+        String url = SupabaseConfig.REST_BASE_URL + "/rpc/get_public_community_feed";
+        final byte[] bodyBytes = payload.toString().getBytes(StandardCharsets.UTF_8);
+
+        StringRequest req = new StringRequest(
+                Request.Method.POST,
+                url,
+                response -> {
+                    try {
+                        JSONArray arr = new JSONArray(response);
+                        ArrayList<Recipe> list = parseRecipeArray(arr);
+                        String nextPub = null;
+                        String nextId = null;
+                        if (!list.isEmpty()) {
+                            Recipe last = list.get(list.size() - 1);
+                            nextPub = last.getPublishedAt();
+                            nextId = last.getId();
+                        }
+                        callback.onSuccess(new FeedPageResult(
+                                list, nextPub, nextId, list.size() >= safeLimit, null
+                        ));
+                    } catch (JSONException e) {
+                        callback.onError("Dữ liệu bảng tin cộng đồng không đúng định dạng.");
+                    }
+                },
+                error -> {
+                    int code = (error != null && error.networkResponse != null) ? error.networkResponse.statusCode : 0;
+                    String raw = (error != null && error.networkResponse != null && error.networkResponse.data != null)
+                            ? new String(error.networkResponse.data, StandardCharsets.UTF_8) : "";
+                    if (code == 404 || raw.contains("PGRST202")) {
+                        // Pre-migration 010: vẫn thử đọc user recipes published trực tiếp nếu có, kèm ghi chú rõ ràng
+                        fallbackFetchLegacyCommunityFeed(safeLimit, cursorPublishedAt == null, requestTag, callback);
+                        return;
+                    }
+                    callback.onError(parseVolleyError(error));
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildHeaders();
+            }
+
+            @Override
+            public byte[] getBody() {
+                return bodyBytes;
+            }
+
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";
+            }
+        };
+
+        req.setRetryPolicy(new DefaultRetryPolicy(REQUEST_TIMEOUT_MS, 1, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        req.setShouldCache(false);
+        volley.addToRequestQueue(req, requestTag);
+    }
+
+    private void fallbackFetchLegacyCommunityFeed(
+            int limit,
+            boolean isFirstPage,
+            Object requestTag,
+            FeedPageCallback callback
+    ) {
+        if (!isFirstPage) {
+            callback.onSuccess(new FeedPageResult(new ArrayList<>(), null, null, false, null));
+            return;
+        }
+        String url = SupabaseConfig.REST_BASE_URL + "/recipes"
+                + "?select=*"
+                + "&source_type=eq.user"
+                + "&status=eq.published"
+                + "&order=created_at.desc,id.desc"
+                + "&limit=" + limit;
+        executeRecipeListRequest(url, requestTag, new RecipeListCallback() {
+            @Override
+            public void onSuccess(ArrayList<Recipe> recipes) {
+                callback.onSuccess(new FeedPageResult(
+                        recipes,
+                        null,
+                        null,
+                        false,
+                        "Máy chủ chưa triển khai migration 010 (Public/Private). Sau khi cập nhật, các món cộng đồng Công khai sẽ hiển thị đầy đủ tác giả và phân trang."
+                ));
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                callback.onError(errorMessage);
+            }
+        });
+    }
+
+    /**
+     * Lấy 5–8 gợi ý từ khóa thật từ tên món & nguyên liệu công khai (hỗ trợ cả tiếng Việt có/không dấu).
+     */
+    public void getSearchSuggestions(
+            String rawQuery,
+            int limit,
+            Object requestTag,
+            SuggestionsCallback callback
+    ) {
+        if (callback == null) {
+            return;
+        }
+        String cleanQuery = rawQuery != null ? rawQuery.trim() : "";
+        if (cleanQuery.isEmpty()) {
+            callback.onSuccess(new ArrayList<>());
+            return;
+        }
+        final int safeLimit = Math.max(1, Math.min(limit, 8));
+        JSONObject payload = new JSONObject();
+        try {
+            payload.put("p_query", cleanQuery);
+            payload.put("p_limit", safeLimit);
+        } catch (JSONException e) {
+            callback.onSuccess(new ArrayList<>());
+            return;
+        }
+
+        String url = SupabaseConfig.REST_BASE_URL + "/rpc/search_recipe_suggestions";
+        final byte[] bodyBytes = payload.toString().getBytes(StandardCharsets.UTF_8);
+
+        StringRequest req = new StringRequest(
+                Request.Method.POST,
+                url,
+                response -> {
+                    try {
+                        JSONArray arr = new JSONArray(response);
+                        ArrayList<SearchSuggestion> list = new ArrayList<>();
+                        for (int i = 0; i < arr.length(); i++) {
+                            JSONObject obj = arr.optJSONObject(i);
+                            if (obj == null) continue;
+                            String s = optNullableString(obj, "suggestion");
+                            String t = optNullableString(obj, "suggestion_type");
+                            if (!isBlank(s)) {
+                                list.add(new SearchSuggestion(s.trim(), t != null ? t : "recipe"));
+                            }
+                        }
+                        callback.onSuccess(list);
+                    } catch (JSONException e) {
+                        callback.onError("Lỗi đọc gợi ý tìm kiếm.");
+                    }
+                },
+                error -> {
+                    int code = (error != null && error.networkResponse != null) ? error.networkResponse.statusCode : 0;
+                    String raw = (error != null && error.networkResponse != null && error.networkResponse.data != null)
+                            ? new String(error.networkResponse.data, StandardCharsets.UTF_8) : "";
+                    if (code == 404 || raw.contains("PGRST202")) {
+                        fallbackLoadSuggestionsFromRest(cleanQuery, safeLimit, requestTag, callback);
+                        return;
+                    }
+                    callback.onError(parseVolleyError(error));
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildHeaders();
+            }
+
+            @Override
+            public byte[] getBody() {
+                return bodyBytes;
+            }
+
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";
+            }
+        };
+
+        req.setRetryPolicy(new DefaultRetryPolicy(REQUEST_TIMEOUT_MS, 0, 1.0f));
+        req.setShouldCache(false);
+        volley.addToRequestQueue(req, requestTag);
+    }
+
+    private void fallbackLoadSuggestionsFromRest(
+            String cleanQuery,
+            int safeLimit,
+            Object requestTag,
+            SuggestionsCallback callback
+    ) {
+        final String normalizedQuery = RecipeFilterHelper.normalizeVietnamese(cleanQuery);
+        if (normalizedQuery.isEmpty()) {
+            callback.onSuccess(new ArrayList<>());
+            return;
+        }
+        String url = SupabaseConfig.REST_BASE_URL + "/recipes"
+                + "?select=title"
+                + "&status=eq.published"
+                + "&order=title.asc"
+                + "&limit=150";
+
+        JsonArrayRequest req = new JsonArrayRequest(
+                Request.Method.GET,
+                url,
+                null,
+                response -> {
+                    ArrayList<SearchSuggestion> results = new ArrayList<>();
+                    java.util.HashSet<String> seen = new java.util.HashSet<>();
+                    for (int i = 0; i < response.length() && results.size() < safeLimit; i++) {
+                        JSONObject o = response.optJSONObject(i);
+                        String title = optNullableString(o, "title");
+                        if (!isBlank(title)
+                                && RecipeFilterHelper.normalizeVietnamese(title).contains(normalizedQuery)
+                                && seen.add(title.toLowerCase(Locale.ROOT))) {
+                            results.add(new SearchSuggestion(title, "recipe"));
+                        }
+                    }
+                    callback.onSuccess(results);
+                },
+                error -> callback.onError(parseVolleyError(error))
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildHeaders();
+            }
+        };
+        req.setRetryPolicy(new DefaultRetryPolicy(REQUEST_TIMEOUT_MS, 0, 1.0f));
+        req.setShouldCache(false);
+        volley.addToRequestQueue(req, requestTag);
+    }
+
+    /**
+     * Tìm kiếm & lọc phân trang (offset/limit=10) trên toàn bộ công thức công khai (Wiki + Community Public).
+     */
+    public void searchPublicRecipes(
+            RecipeFilterHelper.FilterState filter,
+            int offset,
+            int limit,
+            Object requestTag,
+            SearchPageCallback callback
+    ) {
+        if (callback == null) {
+            return;
+        }
+        final RecipeFilterHelper.FilterState effective = filter != null
+                ? filter.copy()
+                : new RecipeFilterHelper.FilterState();
+        final int safeLimit = Math.max(1, Math.min(limit, 30));
+        final int safeOffset = Math.max(0, offset);
+
+        String categoryForRpc = effective.category;
+        String ingredientGroupForRpc = effective.ingredientGroup;
+        Boolean isSoupForRpc = effective.isSoupOnly ? Boolean.TRUE : null;
+
+        if (RecipeFilterHelper.CATEGORY_MEAT.equals(categoryForRpc)) {
+            categoryForRpc = null;
+            if (isBlank(ingredientGroupForRpc)) {
+                ingredientGroupForRpc = "thit";
+            }
+        } else if (RecipeFilterHelper.CATEGORY_QUICK.equals(categoryForRpc)) {
+            categoryForRpc = null;
+            if (isBlank(effective.timeFilter)) {
+                effective.timeFilter = RecipeFilterHelper.TIME_UNDER_30;
+            }
+        }
+
+        JSONObject payload = new JSONObject();
+        try {
+            payload.put("p_query", !effective.hasQuery() ? JSONObject.NULL : effective.query.trim());
+            payload.put("p_category",
+                    isBlank(categoryForRpc) || RecipeFilterHelper.CATEGORY_ALL.equals(categoryForRpc)
+                            ? JSONObject.NULL : categoryForRpc.trim());
+            payload.put("p_time_filter", isBlank(effective.timeFilter) ? JSONObject.NULL : effective.timeFilter.trim());
+            payload.put("p_difficulty", isBlank(effective.difficulty) ? JSONObject.NULL : effective.difficulty.trim());
+            payload.put("p_cost_level", isBlank(effective.costLevel) ? JSONObject.NULL : effective.costLevel.trim());
+            payload.put("p_ingredient_group", isBlank(ingredientGroupForRpc) ? JSONObject.NULL : ingredientGroupForRpc.trim());
+            payload.put("p_is_soup", isSoupForRpc != null ? isSoupForRpc : JSONObject.NULL);
+            payload.put("p_limit", safeLimit);
+            payload.put("p_offset", safeOffset);
+        } catch (JSONException e) {
+            callback.onError("Không thể đóng gói bộ lọc tìm kiếm.");
+            return;
+        }
+
+        String url = SupabaseConfig.REST_BASE_URL + "/rpc/search_public_recipes";
+        final byte[] bodyBytes = payload.toString().getBytes(StandardCharsets.UTF_8);
+
+        StringRequest req = new StringRequest(
+                Request.Method.POST,
+                url,
+                response -> {
+                    try {
+                        JSONArray arr = new JSONArray(response);
+                        ArrayList<Recipe> page = parseRecipeArray(arr);
+                        callback.onSuccess(new SearchPageResult(page, page.size() >= safeLimit, null));
+                    } catch (JSONException e) {
+                        callback.onError("Dữ liệu kết quả tìm kiếm không đúng định dạng.");
+                    }
+                },
+                error -> {
+                    int code = (error != null && error.networkResponse != null) ? error.networkResponse.statusCode : 0;
+                    String raw = (error != null && error.networkResponse != null && error.networkResponse.data != null)
+                            ? new String(error.networkResponse.data, StandardCharsets.UTF_8) : "";
+                    if (code == 404 || raw.contains("PGRST202")) {
+                        fallbackSearchLegacyRest(effective, safeOffset, safeLimit, requestTag, callback);
+                        return;
+                    }
+                    callback.onError(parseVolleyError(error));
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildHeaders();
+            }
+
+            @Override
+            public byte[] getBody() {
+                return bodyBytes;
+            }
+
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";
+            }
+        };
+
+        req.setRetryPolicy(new DefaultRetryPolicy(REQUEST_TIMEOUT_MS, 1, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        req.setShouldCache(false);
+        volley.addToRequestQueue(req, requestTag);
+    }
+
+    private void fallbackSearchLegacyRest(
+            RecipeFilterHelper.FilterState effective,
+            int offset,
+            int limit,
+            Object requestTag,
+            SearchPageCallback callback
+    ) {
+        StringBuilder sb = new StringBuilder(SupabaseConfig.REST_BASE_URL + "/recipes");
+        String selectExpr = !isBlank(effective.ingredientGroup)
+                || RecipeFilterHelper.CATEGORY_MEAT.equals(effective.category)
+                || effective.hasQuery()
+                ? "*,recipe_ingredients(is_optional,ingredients(id,name,ingredient_group))"
+                : "*";
+        sb.append("?select=").append(Uri.encode(selectExpr, ",()*"));
+        sb.append("&status=eq.published");
+
+        if (RecipeFilterHelper.TIME_UNDER_30.equals(effective.timeFilter)) {
+            sb.append("&total_minutes=not.is.null&total_minutes=lt.30");
+        } else if (RecipeFilterHelper.TIME_30_60.equals(effective.timeFilter)) {
+            sb.append("&total_minutes=not.is.null&total_minutes=gte.30&total_minutes=lte.60");
+        } else if (RecipeFilterHelper.TIME_OVER_60.equals(effective.timeFilter)) {
+            sb.append("&total_minutes=not.is.null&total_minutes=gt.60");
+        }
+        if (!isBlank(effective.difficulty)) {
+            sb.append("&difficulty=eq.").append(Uri.encode(effective.difficulty.trim()));
+        }
+        if (!isBlank(effective.costLevel)) {
+            sb.append("&cost_level=eq.").append(Uri.encode(effective.costLevel.trim()));
+        }
+        if (effective.isSoupOnly || RecipeFilterHelper.CATEGORY_SOUP.equals(effective.category)) {
+            sb.append("&or=(is_soup.eq.true,dish_type.eq.mon_nuoc)");
+        } else if (RecipeFilterHelper.CATEGORY_VEGAN.equals(effective.category)) {
+            sb.append("&dish_type=eq.mon_chay");
+        }
+
+        // Trong chế độ fallback trước migration 009/010, khi cần lọc text/ingredient_group cục bộ thì chỉ tải trang nhẹ
+        boolean needsClientFilter = effective.hasQuery()
+                || !isBlank(effective.ingredientGroup)
+                || (!isBlank(effective.category)
+                    && !RecipeFilterHelper.CATEGORY_ALL.equals(effective.category)
+                    && !RecipeFilterHelper.CATEGORY_SOUP.equals(effective.category)
+                    && !RecipeFilterHelper.CATEGORY_VEGAN.equals(effective.category));
+
+        sb.append("&order=created_at.desc,title.asc");
+        if (!needsClientFilter) {
+            sb.append("&limit=").append(limit).append("&offset=").append(offset);
+        } else {
+            sb.append("&limit=100&offset=0");
+        }
+
+        JsonArrayRequest req = new JsonArrayRequest(
+                Request.Method.GET,
+                sb.toString(),
+                null,
+                response -> {
+                    try {
+                        ArrayList<Recipe> rawList = parseRecipeArray(response);
+                        if (!needsClientFilter) {
+                            callback.onSuccess(new SearchPageResult(rawList, rawList.size() >= limit, null));
+                            return;
+                        }
+                        ArrayList<Recipe> filtered = RecipeFilterHelper.filterByState(rawList, effective);
+                        int from = Math.min(offset, filtered.size());
+                        int to = Math.min(offset + limit, filtered.size());
+                        ArrayList<Recipe> slice = new ArrayList<>(filtered.subList(from, to));
+                        callback.onSuccess(new SearchPageResult(
+                                slice,
+                                to < filtered.size(),
+                                "Đang tìm kiếm ở chế độ tương thích trước khi triển khai migration 009/010."
+                        ));
+                    } catch (JSONException e) {
+                        callback.onError("Lỗi đọc dữ liệu tìm kiếm.");
+                    }
+                },
+                error -> callback.onError(parseVolleyError(error))
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildHeaders();
+            }
+        };
+        enqueueWithPolicy(req, requestTag);
+    }
+
+    /**
+     * Lấy tên & avatar công khai của tác giả công thức cộng đồng đang Public (chỉ chạy sau migration 010).
+     */
+    public void getPublicRecipeAuthor(
+            String recipeId,
+            Object requestTag,
+            AuthorCallback callback
+    ) {
+        if (callback == null || isBlank(recipeId)) {
+            return;
+        }
+        JSONObject payload = new JSONObject();
+        try {
+            payload.put("p_recipe_id", recipeId.trim());
+        } catch (JSONException e) {
+            callback.onNotAvailable();
+            return;
+        }
+        String url = SupabaseConfig.REST_BASE_URL + "/rpc/get_public_recipe_author";
+        final byte[] bodyBytes = payload.toString().getBytes(StandardCharsets.UTF_8);
+
+        StringRequest req = new StringRequest(
+                Request.Method.POST,
+                url,
+                response -> {
+                    try {
+                        JSONArray arr = new JSONArray(response);
+                        if (arr.length() == 0) {
+                            callback.onNotAvailable();
+                            return;
+                        }
+                        JSONObject row = arr.optJSONObject(0);
+                        String name = optNullableString(row, "author_display_name");
+                        String avatar = optNullableString(row, "author_avatar_url");
+                        callback.onSuccess(name, avatar);
+                    } catch (JSONException e) {
+                        callback.onNotAvailable();
+                    }
+                },
+                error -> callback.onNotAvailable()
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildHeaders();
+            }
+
+            @Override
+            public byte[] getBody() {
+                return bodyBytes;
+            }
+
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";
+            }
+        };
+        req.setRetryPolicy(new DefaultRetryPolicy(REQUEST_TIMEOUT_MS, 0, 1.0f));
+        req.setShouldCache(false);
+        volley.addToRequestQueue(req, requestTag);
+    }
+
+    /**
+     * Đổi chế độ Công khai / Riêng tư cho công thức cá nhân qua RPC user_set_recipe_visibility (có PT409 check).
+     */
+    public void userSetRecipeVisibility(
+            SessionHelper sessionHelper,
+            String recipeId,
+            String targetVisibility,
+            String expectedUpdatedAt,
+            Object requestTag,
+            SaveRecipeCallback callback
+    ) {
+        if (callback == null) {
+            return;
+        }
+        if (sessionHelper == null || !sessionHelper.hasSavedSession()) {
+            callback.onSessionExpired("Bạn chưa đăng nhập hoặc phiên đã kết thúc.");
+            return;
+        }
+        if (isBlank(recipeId) || (!"public".equals(targetVisibility) && !"private".equals(targetVisibility))) {
+            callback.onError("Tham số thay đổi chế độ hiển thị không hợp lệ.");
+            return;
+        }
+
+        final long startGeneration = sessionHelper.getSessionGeneration();
+        authDAO.ensureValidSession(sessionHelper, new AuthDAO.AuthCallback() {
+            @Override
+            public void onSuccess(AuthDAO.AuthSessionResult result) {
+                if (sessionHelper.getSessionGeneration() != startGeneration
+                        || !sessionHelper.hasSavedSession()) {
+                    return;
+                }
+                executeSetVisibilityRpc(
+                        sessionHelper, startGeneration, result.accessToken,
+                        recipeId.trim(), targetVisibility, expectedUpdatedAt, false, requestTag, callback
+                );
+            }
+
+            @Override
+            public void onError(int statusCode, boolean isTemporaryOrNetwork, String errorMessage) {
+                if (sessionHelper.getSessionGeneration() != startGeneration) {
+                    return;
+                }
+                if (FavoriteDAO.isUnrecoverableSessionError(statusCode, isTemporaryOrNetwork)) {
+                    sessionHelper.clearSessionIfGenerationMatches(startGeneration);
+                    FavoriteSessionCache.clear();
+                    callback.onSessionExpired(errorMessage);
+                } else {
+                    callback.onError(errorMessage);
+                }
+            }
+        });
+    }
+
+    private void executeSetVisibilityRpc(
+            SessionHelper sessionHelper,
+            long expectedGeneration,
+            String accessToken,
+            String recipeId,
+            String targetVisibility,
+            String expectedUpdatedAt,
+            boolean alreadyRetried,
+            Object requestTag,
+            SaveRecipeCallback callback
+    ) {
+        if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+            return;
+        }
+        JSONObject payload = new JSONObject();
+        try {
+            payload.put("p_recipe_id", recipeId);
+            payload.put("p_visibility", targetVisibility);
+            payload.put("p_expected_updated_at", isBlank(expectedUpdatedAt) ? JSONObject.NULL : expectedUpdatedAt.trim());
+        } catch (JSONException e) {
+            callback.onError("Không thể đóng gói yêu cầu thay đổi quyền hiển thị.");
+            return;
+        }
+        String url = SupabaseConfig.REST_BASE_URL + "/rpc/user_set_recipe_visibility";
+        final byte[] bodyBytes = payload.toString().getBytes(StandardCharsets.UTF_8);
+
+        StringRequest req = new StringRequest(
+                Request.Method.POST,
+                url,
+                response -> {
+                    if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+                        return;
+                    }
+                    SaveRecipeResult parsed = parseSaveRecipeResponse(response);
+                    if (parsed == null) {
+                        callback.onError("Không đọc được kết quả cập nhật chế độ hiển thị.");
+                        return;
+                    }
+                    callback.onSuccess(parsed);
+                },
+                error -> {
+                    int statusCode = (error != null && error.networkResponse != null)
+                            ? error.networkResponse.statusCode : 0;
+                    String rawBody = (error != null && error.networkResponse != null
+                            && error.networkResponse.data != null)
+                            ? new String(error.networkResponse.data, StandardCharsets.UTF_8) : "";
+                    SaveRpcErrorClassification classified = classifySaveRpcError(statusCode, rawBody);
+                    if (classified.kind == SaveRpcErrorKind.CONFLICT) {
+                        callback.onConflict(classified.message);
+                        return;
+                    }
+                    if (statusCode == 404 || rawBody.contains("PGRST202")) {
+                        callback.onError("Chức năng Công khai/Riêng tư cần triển khai migration 010 trên Supabase.");
+                        return;
+                    }
+                    handleAuthAwareUserError(
+                            sessionHelper,
+                            expectedGeneration,
+                            error,
+                            alreadyRetried,
+                            newToken -> executeSetVisibilityRpc(
+                                    sessionHelper, expectedGeneration, newToken, recipeId,
+                                    targetVisibility, expectedUpdatedAt, true, requestTag, callback
+                            ),
+                            callback::onSessionExpired,
+                            callback::onError
+                    );
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildUserHeaders(accessToken);
+            }
+
+            @Override
+            public byte[] getBody() {
+                return bodyBytes;
+            }
+
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";
+            }
+        };
+        req.setRetryPolicy(new DefaultRetryPolicy(REQUEST_TIMEOUT_MS, 0, 1.0f));
+        req.setShouldCache(false);
+        volley.addToRequestQueue(req, requestTag);
     }
 }

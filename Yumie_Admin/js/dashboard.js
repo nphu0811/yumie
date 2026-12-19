@@ -28,23 +28,27 @@
 
     function render(data) {
       const counts = data.counts;
-      if (window.YumieNavigation) window.YumieNavigation.renderCounts({ recipes: counts.all, approvals: counts.pending, ingredients: data.ingredientCount });
-      const values = { all: counts.all, published: counts.published, pending: counts.pending, ingredients: data.ingredientCount, profiles: data.profileCount };
+      if (window.YumieNavigation) window.YumieNavigation.renderCounts({ recipes: counts.all, community: data.communityPublicCount, ingredients: data.ingredientCount });
+      const values = { all: counts.all, published: counts.published, community: data.communityPublicCount, ingredients: data.ingredientCount, profiles: data.profileCount };
       const labels = Object.keys(values);
       for (let i = 0; i < labels.length; i += 1) {
-        document.getElementById('dashboard-count-' + labels[i]).textContent = values[labels[i]].toLocaleString('vi-VN');
+        const el = document.getElementById('dashboard-count-' + labels[i]);
+        if (el) el.textContent = Number(values[labels[i]] || 0).toLocaleString('vi-VN');
       }
-      const statuses = ['published', 'pending', 'draft', 'rejected'];
+      const statuses = ['published', 'draft'];
       const track = document.getElementById('dashboard-status-track');
       const descriptions = [];
       for (let i = 0; i < statuses.length; i += 1) {
         const status = statuses[i];
         const label = window.YumieRecipeDao.getStatusMeta(status).label;
         const bar = document.querySelector('[data-dashboard-bar="' + status + '"]');
-        bar.style.width = (counts.all ? counts[status] / counts.all * 100 : 0) + '%';
-        bar.title = label + ': ' + counts[status];
-        bar.setAttribute('aria-label', bar.title);
-        document.querySelector('[data-dashboard-status="' + status + '"]').textContent = counts[status];
+        if (bar) {
+          bar.style.width = (counts.all ? counts[status] / counts.all * 100 : 0) + '%';
+          bar.title = label + ': ' + counts[status];
+          bar.setAttribute('aria-label', bar.title);
+        }
+        const statusEl = document.querySelector('[data-dashboard-status="' + status + '"]');
+        if (statusEl) statusEl.textContent = counts[status];
         descriptions.push(label + ': ' + counts[status]);
       }
       track.setAttribute('aria-label', descriptions.join(', '));
@@ -82,16 +86,22 @@
         row.append(statusCell, actionCell);
         tbody.appendChild(row);
       }
-      const pending = document.getElementById('dashboard-pending-list');
-      ui.clear(pending);
-      for (let i = 0; i < data.pending.length; i += 1) {
+      const communityList = document.getElementById('dashboard-community-list');
+      ui.clear(communityList);
+      const communityRows = data.communityLatest || [];
+      for (let i = 0; i < communityRows.length; i += 1) {
         const item = ui.element('li', 'queue-item');
-        const link = ui.element('a', 'queue-item-title', data.pending[i].title);
-        link.href = './pages/approvals.html?id=' + encodeURIComponent(data.pending[i].id);
-        item.append(link, ui.element('span', 'section-caption', ui.date(data.pending[i].created_at)));
-        pending.appendChild(item);
+        const link = ui.element('a', 'queue-item-title', communityRows[i].title);
+        link.href = './pages/community.html?id=' + encodeURIComponent(communityRows[i].id);
+        item.append(link, ui.element('span', 'section-caption', ui.date(communityRows[i].published_at || communityRows[i].created_at)));
+        communityList.appendChild(item);
       }
-      if (!data.pending.length) pending.appendChild(ui.element('li', 'section-caption', 'Không có công thức chờ duyệt.'));
+      if (!communityRows.length) {
+        const emptyText = data.communitySchemaReady === false
+          ? 'Cần chạy migration 009–010 để kích hoạt thống kê cộng đồng Public.'
+          : 'Chưa có công thức cộng đồng Công khai mới.';
+        communityList.appendChild(ui.element('li', 'section-caption', emptyText));
+      }
     }
 
     async function load() {

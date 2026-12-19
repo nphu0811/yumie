@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/accountInfoRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/yumie_cream_bg"
+    tools:context=".activities.AccountInfoActivity">
+
+    <!-- Top App Bar -->
+    <LinearLayout
+        android:id="@+id/layoutAccountTopBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_md"
+        android:paddingTop="@dimen/space_base"
+        android:paddingEnd="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_sm"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <FrameLayout
+            android:id="@+id/btnAccountBack"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="@string/action_back"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/yumie_text_primary" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:text="@string/account_info_title"
+            android:textAppearance="@style/TextAppearance.Yumie.Headline" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingStart="@dimen/space_lg"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingEnd="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_2xl"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutAccountTopBar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Avatar Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_md">
+
+                <FrameLayout
+                    android:layout_width="86dp"
+                    android:layout_height="86dp"
+                    android:background="@drawable/bg_avatar_ring"
+                    android:padding="3dp">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivAccountAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/profile_user_name"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_user_avatar"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Circle" />
+                </FrameLayout>
+
+                <ProgressBar
+                    android:id="@+id/pbAccountLoading"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="8dp"
+                    android:indeterminateTint="@color/yumie_primary"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Account Details Form Card -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Yumie.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_base">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/account_label_name"
+                        android:textAppearance="@style/TextAppearance.Yumie.LabelLarge" />
+
+                    <EditText
+                        android:id="@+id/etAccountDisplayName"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_search_bar"
+                        android:fontFamily="@font/be_vietnam_pro_regular"
+                        android:importantForAutofill="no"
+                        android:inputType="textPersonName"
+                        android:maxLength="80"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:singleLine="true"
+                        android:textColor="@color/yumie_text_primary"
+                        android:textColorHint="@color/yumie_text_secondary"
+                        android:textSize="14.5sp"
+                        tools:text="Đầu bếp Yumie" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:text="@string/account_label_email"
+                        android:textAppearance="@style/TextAppearance.Yumie.LabelLarge" />
+
+                    <EditText
+                        android:id="@+id/etAccountEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_summary_card"
+                        android:enabled="false"
+                        android:focusable="false"
+                        android:fontFamily="@font/be_vietnam_pro_regular"
+                        android:importantForAutofill="no"
+                        android:inputType="none"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:singleLine="true"
+                        android:textColor="@color/yumie_text_secondary"
+                        android:textSize="14sp"
+                        tools:text="user@example.com" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:text="@string/account_label_phone"
+                        android:textAppearance="@style/TextAppearance.Yumie.LabelLarge" />
+
+                    <EditText
+                        android:id="@+id/etAccountPhone"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_search_bar"
+                        android:fontFamily="@font/be_vietnam_pro_regular"
+                        android:hint="@string/account_hint_phone"
+                        android:importantForAutofill="no"
+                        android:inputType="phone"
+                        android:maxLength="20"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:singleLine="true"
+                        android:textColor="@color/yumie_text_primary"
+                        android:textColorHint="@color/yumie_text_secondary"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:text="@string/account_label_birth_date"
+                        android:textAppearance="@style/TextAppearance.Yumie.LabelLarge" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_search_bar"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="6dp">
+
+                        <EditText
+                            android:id="@+id/etAccountBirthDate"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:fontFamily="@font/be_vietnam_pro_regular"
+                            android:hint="@string/account_hint_birth_date"
+                            android:importantForAutofill="no"
+                            android:inputType="date"
+                            android:maxLength="10"
+                            android:singleLine="true"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textColorHint="@color/yumie_text_secondary"
+                            android:textSize="14.5sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnAccountPickBirthDate"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="Chọn"
+                            android:textAllCaps="false"
+                            android:textColor="@color/yumie_primary_text_accent"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvAccountStatusError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:textAppearance="@style/TextAppearance.Yumie.Caption"
+                        android:textColor="@color/yumie_danger_red"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 3 Vertical Buttons Strictly in Order:
+                 1. Xóa tài khoản
+                 2. Cập nhật thông tin
+                 3. Đăng xuất -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAccountDelete"
+                style="@style/Widget.Yumie.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/account_btn_delete"
+                android:textColor="@color/yumie_danger_red"
+                app:strokeColor="@color/yumie_danger_red" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAccountUpdate"
+                style="@style/Widget.Yumie.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="@dimen/space_md"
+                android:enabled="false"
+                android:text="@string/account_btn_update" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAccountLogout"
+                style="@style/Widget.Yumie.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/account_btn_logout"
+                android:textColor="@color/yumie_primary_dark"
+                app:strokeColor="@color/yumie_primary" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

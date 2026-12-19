@@ -20,10 +20,14 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.HttpHeaderParser;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.yumie.models.User;
+import com.example.yumie.network.PicassoHelper;
 import com.example.yumie.network.SupabaseConfig;
 import com.example.yumie.network.VolleySingleton;
 import com.example.yumie.utils.AuthOAuthHelper;
+import com.example.yumie.utils.FavoriteSessionCache;
+import com.example.yumie.utils.SearchHistoryHelper;
 import com.example.yumie.utils.SessionHelper;
+import com.example.yumie.utils.UserMediaJournal;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -121,6 +125,526 @@ public class AuthDAO {
 
     public interface LogoutCallback {
         void onComplete(boolean serverRevoked, boolean isNetworkError, String message);
+    }
+
+    public interface DeleteAccountCallback {
+        void onSuccess(String message);
+
+        void onSessionExpired(String errorMessage);
+
+        void onError(String errorMessage);
+
+        default void onError(DeleteAccountErrorInfo errorInfo) {
+            onError(errorInfo != null && errorInfo.message != null
+                    ? errorInfo.message
+                    : "Không thể xóa tài khoản trên máy chủ.");
+        }
+    }
+
+    public static final class AuthAccountProviders {
+        public final boolean hasPasswordProvider;
+        public final boolean hasGoogleProvider;
+        public final String email;
+
+        public AuthAccountProviders(boolean hasPasswordProvider, boolean hasGoogleProvider, String email) {
+            this.hasPasswordProvider = hasPasswordProvider;
+            this.hasGoogleProvider = hasGoogleProvider;
+            this.email = email;
+        }
+    }
+
+    public interface AuthProvidersCallback {
+        void onSuccess(AuthAccountProviders providers);
+
+        void onSessionExpired(String errorMessage);
+
+        void onError(String errorMessage);
+
+        default void onError(DeleteAccountErrorInfo errorInfo) {
+            onError(errorInfo != null && errorInfo.message != null
+                    ? errorInfo.message
+                    : "Không thể xóa tài khoản trên máy chủ.");
+        }
+    }
+
+    public static final class ReauthPayload {
+        public final String method;
+        public final String password;
+        public final String idToken;
+        public final String rawNonce;
+        public final boolean retryOnly;
+
+        private ReauthPayload(String method, String password, String idToken, String rawNonce, boolean retryOnly) {
+            this.method = method;
+            this.password = password;
+            this.idToken = idToken;
+            this.rawNonce = rawNonce;
+            this.retryOnly = retryOnly;
+        }
+
+        public static ReauthPayload forPassword(String password) {
+            return new ReauthPayload("password", password != null ? password : "", null, null, false);
+        }
+
+        public static ReauthPayload forGoogle(String idToken, String rawNonce) {
+            return new ReauthPayload("google", null, idToken, rawNonce, false);
+        }
+
+        public static ReauthPayload forRetryOnly() {
+            return new ReauthPayload(null, null, null, null, true);
+        }
+
+        public JSONObject toRequestJson() throws JSONException {
+            JSONObject root = new JSONObject();
+            if (retryOnly) {
+                return root;
+            }
+            JSONObject reauth = new JSONObject();
+            reauth.put("method", method);
+            if ("password".equals(method)) {
+                reauth.put("password", password != null ? password : "");
+            } else if ("google".equals(method)) {
+                reauth.put("id_token", idToken != null ? idToken : "");
+                reauth.put("nonce", rawNonce != null ? rawNonce : "");
+            }
+            root.put("reauth", reauth);
+            return root;
+        }
+    }
+
+    public static final class DeleteAccountErrorInfo {
+        public final String code;
+        public final boolean retryable;
+        public final boolean reauthRequired;
+        public final boolean alreadyCompleted;
+        public final String message;
+
+        public DeleteAccountErrorInfo(
+                String code,
+                boolean retryable,
+                boolean reauthRequired,
+                boolean alreadyCompleted,
+                String message
+        ) {
+            this.code = code;
+            this.retryable = retryable;
+            this.reauthRequired = reauthRequired;
+            this.alreadyCompleted = alreadyCompleted;
+            this.message = message;
+        }
+    }
+
+    public static AuthAccountProviders parseAuthUserProviders(JSONObject userObj, String fallbackEmail) {
+        if (userObj == null) {
+            return new AuthAccountProviders(
+                    fallbackEmail != null && !fallbackEmail.trim().isEmpty(),
+                    false,
+                    fallbackEmail
+            );
+        }
+        String email = optCleanString(userObj, "email");
+        if (email == null) {
+            email = fallbackEmail;
+        }
+        boolean hasPassword = false;
+        boolean hasGoogle = false;
+
+        JSONObject appMeta = userObj.optJSONObject("app_metadata");
+        if (appMeta != null) {
+            JSONArray providers = appMeta.optJSONArray("providers");
+            if (providers != null) {
+                for (int i = 0; i < providers.length(); i++) {
+                    String p = providers.optString(i, "").trim().toLowerCase(java.util.Locale.ROOT);
+                    if ("email".equals(p)) {
+                        hasPassword = true;
+                    } else if ("google".equals(p)) {
+                        hasGoogle = true;
+                    }
+                }
+            }
+            String singleProvider = optCleanString(appMeta, "provider");
+            if ("email".equalsIgnoreCase(singleProvider)) {
+                hasPassword = true;
+            } else if ("google".equalsIgnoreCase(singleProvider)) {
+                hasGoogle = true;
+            }
+        }
+
+        JSONArray identities = userObj.optJSONArray("identities");
+        if (identities != null) {
+            for (int i = 0; i < identities.length(); i++) {
+                JSONObject ident = identities.optJSONObject(i);
+                if (ident == null) {
+                    continue;
+                }
+                String p = optCleanString(ident, "provider");
+                if ("email".equalsIgnoreCase(p)) {
+                    hasPassword = true;
+                } else if ("google".equalsIgnoreCase(p)) {
+                    hasGoogle = true;
+                }
+            }
+        }
+
+        return new AuthAccountProviders(hasPassword, hasGoogle, email);
+    }
+
+    public static DeleteAccountErrorInfo parseDeleteAccountErrorResponse(int statusCode, String rawBody) {
+        String code = "";
+        String serverMsg = "";
+        boolean retryable = false;
+        if (rawBody != null && rawBody.trim().startsWith("{")) {
+            try {
+                JSONObject json = new JSONObject(rawBody.trim());
+                String parsedCode = optCleanString(json, "code");
+                code = parsedCode != null ? parsedCode.trim().toUpperCase(java.util.Locale.ROOT) : "";
+                String parsedErr = optCleanString(json, "error");
+                serverMsg = parsedErr != null ? parsedErr.trim() : "";
+                retryable = json.optBoolean("retryable", false);
+            } catch (JSONException ignored) {
+            }
+        }
+
+        boolean reauthRequired = statusCode == 403 && (
+                "REAUTH_REQUIRED".equals(code)
+                        || "REAUTH_FAILED".equals(code)
+                        || "REAUTH_MISMATCH".equals(code)
+                        || "REAUTH_EXPIRED".equals(code)
+                        || "REAUTH_NONCE_MISMATCH".equals(code)
+        );
+        boolean alreadyCompleted = statusCode == 409 && "ALREADY_COMPLETED".equals(code);
+        String displayMessage = !serverMsg.isEmpty()
+                ? serverMsg
+                : "Không thể xóa tài khoản trên máy chủ (HTTP " + statusCode + "). Bạn có thể thử lại.";
+        return new DeleteAccountErrorInfo(code, retryable, reauthRequired, alreadyCompleted, displayMessage);
+    }
+
+    /**
+     * Đọc các phương thức xác thực đã liên kết của người dùng hiện tại từ /auth/v1/user
+     * để yêu cầu đúng luồng xác thực lại (Email/Password hoặc Google Credential Manager).
+     */
+    public void getCurrentAuthProviders(
+            SessionHelper sessionHelper,
+            Object requestTag,
+            AuthProvidersCallback callback
+    ) {
+        if (callback == null) {
+            return;
+        }
+        if (sessionHelper == null || !sessionHelper.hasSavedSession()) {
+            callback.onSessionExpired("Bạn chưa đăng nhập hoặc phiên đã kết thúc.");
+            return;
+        }
+        final long startGeneration = sessionHelper.getSessionGeneration();
+        ensureValidSession(sessionHelper, new AuthCallback() {
+            @Override
+            public void onSuccess(AuthSessionResult result) {
+                if (sessionHelper.getSessionGeneration() != startGeneration
+                        || !sessionHelper.hasSavedSession()) {
+                    return;
+                }
+                fetchCurrentAuthProviders(sessionHelper, startGeneration, result.accessToken, false, requestTag, callback);
+            }
+
+            @Override
+            public void onError(int statusCode, boolean isTemporaryOrNetwork, String errorMessage) {
+                if (sessionHelper.getSessionGeneration() != startGeneration) {
+                    return;
+                }
+                if (FavoriteDAO.isUnrecoverableSessionError(statusCode, isTemporaryOrNetwork)) {
+                    sessionHelper.clearSessionIfGenerationMatches(startGeneration);
+                    FavoriteSessionCache.clear();
+                    callback.onSessionExpired(errorMessage);
+                } else {
+                    callback.onError(errorMessage);
+                }
+            }
+        });
+    }
+
+    private void fetchCurrentAuthProviders(
+            SessionHelper sessionHelper,
+            long expectedGeneration,
+            String accessToken,
+            boolean alreadyRetried,
+            Object requestTag,
+            AuthProvidersCallback callback
+    ) {
+        if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+            return;
+        }
+        String url = SupabaseConfig.AUTH_BASE_URL + "/user";
+        JsonObjectRequest req = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+                response -> {
+                    if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+                        return;
+                    }
+                    callback.onSuccess(parseAuthUserProviders(response, sessionHelper.getEmail()));
+                },
+                error -> {
+                    if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+                        return;
+                    }
+                    int statusCode = (error != null && error.networkResponse != null)
+                            ? error.networkResponse.statusCode : 0;
+                    if (statusCode == 401 && !alreadyRetried && sessionHelper.canRefreshSession()) {
+                        refreshSession(sessionHelper, new AuthCallback() {
+                            @Override
+                            public void onSuccess(AuthSessionResult result) {
+                                if (sessionHelper.getSessionGeneration() != expectedGeneration
+                                        || !sessionHelper.hasSavedSession()) {
+                                    return;
+                                }
+                                fetchCurrentAuthProviders(
+                                        sessionHelper, expectedGeneration, result.accessToken, true, requestTag, callback
+                                );
+                            }
+
+                            @Override
+                            public void onError(int refreshStatus, boolean isTemp, String refreshErr) {
+                                if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+                                    return;
+                                }
+                                if (FavoriteDAO.isUnrecoverableSessionError(refreshStatus, isTemp)) {
+                                    sessionHelper.clearSessionIfGenerationMatches(expectedGeneration);
+                                    FavoriteSessionCache.clear();
+                                    callback.onSessionExpired(refreshErr);
+                                } else {
+                                    callback.onError(refreshErr);
+                                }
+                            }
+                        });
+                        return;
+                    }
+                    if (statusCode == 401) {
+                        sessionHelper.clearSessionIfGenerationMatches(expectedGeneration);
+                        FavoriteSessionCache.clear();
+                        callback.onSessionExpired("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+                        return;
+                    }
+                    AuthErrorInfo info = parseVolleyAuthError(error, false);
+                    callback.onError(info.message);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildUserHeaders(accessToken);
+            }
+        };
+        enqueueAuthRequest(req, requestTag);
+    }
+
+    /**
+     * Xóa vĩnh viễn tài khoản Yumie đang đăng nhập qua Supabase Edge Function delete-account.
+     * Yêu cầu chứng cứ xác thực lại (mật khẩu hoặc Google ID Token + nonce); tuyệt đối không gửi user_id từ client.
+     */
+    public void deleteMyAccount(SessionHelper sessionHelper, DeleteAccountCallback callback) {
+        deleteMyAccount(sessionHelper, null, callback);
+    }
+
+    public void deleteMyAccount(
+            SessionHelper sessionHelper,
+            ReauthPayload reauthPayload,
+            DeleteAccountCallback callback
+    ) {
+        if (callback == null) {
+            return;
+        }
+        if (sessionHelper == null || !sessionHelper.hasSavedSession()) {
+            callback.onSessionExpired("Bạn chưa đăng nhập hoặc phiên đã kết thúc.");
+            return;
+        }
+        if (reauthPayload == null) {
+            callback.onError(new DeleteAccountErrorInfo(
+                    "REAUTH_REQUIRED",
+                    false,
+                    true,
+                    false,
+                    "Yêu cầu xác thực lại danh tính trước khi xóa tài khoản."
+            ));
+            return;
+        }
+
+        final JSONObject requestJson;
+        try {
+            requestJson = reauthPayload.toRequestJson();
+        } catch (JSONException e) {
+            callback.onError("Không thể đóng gói thông tin xác thực lại.");
+            return;
+        }
+
+        final long startGeneration = sessionHelper.getSessionGeneration();
+        final String targetUserId = sessionHelper.getUserId();
+
+        ensureValidSession(sessionHelper, new AuthCallback() {
+            @Override
+            public void onSuccess(AuthSessionResult result) {
+                if (sessionHelper.getSessionGeneration() != startGeneration
+                        || !sessionHelper.hasSavedSession()) {
+                    return;
+                }
+                executeDeleteAccountRequest(
+                        sessionHelper,
+                        startGeneration,
+                        targetUserId,
+                        result.accessToken,
+                        requestJson,
+                        false,
+                        callback
+                );
+            }
+
+            @Override
+            public void onError(int statusCode, boolean isTemporaryOrNetwork, String errorMessage) {
+                if (sessionHelper.getSessionGeneration() != startGeneration) {
+                    return;
+                }
+                if (FavoriteDAO.isUnrecoverableSessionError(statusCode, isTemporaryOrNetwork)) {
+                    sessionHelper.clearSessionIfGenerationMatches(startGeneration);
+                    FavoriteSessionCache.clear();
+                    callback.onSessionExpired(errorMessage);
+                } else {
+                    callback.onError(errorMessage);
+                }
+            }
+        });
+    }
+
+    private void executeDeleteAccountRequest(
+            SessionHelper sessionHelper,
+            long expectedGeneration,
+            String expectedUserId,
+            String accessToken,
+            JSONObject requestJson,
+            boolean alreadyRetried,
+            DeleteAccountCallback callback
+    ) {
+        if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+            return;
+        }
+        String url = SupabaseConfig.FUNCTIONS_BASE_URL + "/delete-account";
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.POST,
+                url,
+                requestJson,
+                response -> {
+                    if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+                        return;
+                    }
+                    boolean deleted = response != null && response.optBoolean("deleted", false);
+                    if (!deleted) {
+                        String errMsg = response != null
+                                ? response.optString("error", "Không thể xác nhận kết quả xóa tài khoản từ máy chủ.")
+                                : "Không thể xác nhận kết quả xóa tài khoản từ máy chủ.";
+                        callback.onError(errMsg);
+                        return;
+                    }
+                    cleanupAllLocalStateAfterAccountDeletion(sessionHelper, expectedUserId);
+                    callback.onSuccess("Đã xóa tài khoản Yumie và toàn bộ dữ liệu liên quan.");
+                },
+                error -> {
+                    if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+                        return;
+                    }
+                    int statusCode = (error != null && error.networkResponse != null)
+                            ? error.networkResponse.statusCode
+                            : 0;
+                    if (statusCode == 401 && !alreadyRetried && sessionHelper.canRefreshSession()) {
+                        refreshSession(sessionHelper, new AuthCallback() {
+                            @Override
+                            public void onSuccess(AuthSessionResult result) {
+                                if (sessionHelper.getSessionGeneration() != expectedGeneration
+                                        || !sessionHelper.hasSavedSession()) {
+                                    return;
+                                }
+                                executeDeleteAccountRequest(
+                                        sessionHelper,
+                                        expectedGeneration,
+                                        expectedUserId,
+                                        result.accessToken,
+                                        requestJson,
+                                        true,
+                                        callback
+                                );
+                            }
+
+                            @Override
+                            public void onError(int refreshStatus, boolean isTemporaryOrNetwork, String refreshErr) {
+                                if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+                                    return;
+                                }
+                                if (FavoriteDAO.isUnrecoverableSessionError(refreshStatus, isTemporaryOrNetwork)) {
+                                    sessionHelper.clearSessionIfGenerationMatches(expectedGeneration);
+                                    FavoriteSessionCache.clear();
+                                    callback.onSessionExpired(refreshErr);
+                                } else {
+                                    callback.onError(refreshErr);
+                                }
+                            }
+                        });
+                        return;
+                    }
+                    if (statusCode == 401) {
+                        sessionHelper.clearSessionIfGenerationMatches(expectedGeneration);
+                        FavoriteSessionCache.clear();
+                        callback.onSessionExpired("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+                        return;
+                    }
+                    if (statusCode == 404) {
+                        callback.onError("Dịch vụ xóa tài khoản (Edge Function delete-account) chưa được triển khai trên Supabase.");
+                        return;
+                    }
+                    if (error instanceof NoConnectionError || error instanceof TimeoutError || statusCode == 0) {
+                        callback.onError(new DeleteAccountErrorInfo(
+                                "NETWORK_RETRY",
+                                true,
+                                false,
+                                false,
+                                "Mất kết nối hoặc quá thời gian khi xóa tài khoản. Bạn có thể bấm Thử lại để hoàn tất an toàn."
+                        ));
+                        return;
+                    }
+                    String body = (error != null && error.networkResponse != null && error.networkResponse.data != null)
+                            ? new String(error.networkResponse.data, StandardCharsets.UTF_8)
+                            : "";
+                    DeleteAccountErrorInfo errInfo = parseDeleteAccountErrorResponse(statusCode, body);
+                    if (errInfo.alreadyCompleted) {
+                        cleanupAllLocalStateAfterAccountDeletion(sessionHelper, expectedUserId);
+                        callback.onSuccess("Tài khoản Yumie đã được xóa hoàn tất.");
+                        return;
+                    }
+                    callback.onError(errInfo);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildUserHeaders(accessToken);
+            }
+        };
+
+        request.setRetryPolicy(new DefaultRetryPolicy(25000, 0, 1.0f));
+        request.setShouldCache(false);
+        volley.addToRequestQueue(request, REFRESH_REQUEST_TAG);
+    }
+
+    private void cleanupAllLocalStateAfterAccountDeletion(SessionHelper sessionHelper, String userId) {
+        if (sessionHelper != null) {
+            sessionHelper.clearSession();
+        }
+        new AuthOAuthHelper.PendingOAuthStore(appContext).clear();
+        if (userId != null && !userId.trim().isEmpty()) {
+            new UserMediaJournal(appContext).clearAllForUser(userId.trim());
+            new SearchHistoryHelper(appContext).clearHistory(userId.trim());
+            new com.example.yumie.utils.RecipeWheelConfigStore(appContext).clearAllForUser(userId.trim());
+        }
+        clearCredentialManagerStateQuietly();
+        invalidatePendingRefreshes("Tài khoản đã bị xóa.");
+        PicassoHelper.clearPrivateImageCache(appContext);
+        volley.getRequestQueue().getCache().clear();
+        FavoriteSessionCache.clear();
     }
 
     private static final Object REFRESH_LOCK = new Object();
@@ -550,6 +1074,7 @@ public class AuthDAO {
         new AuthOAuthHelper.PendingOAuthStore(appContext).clear();
         clearCredentialManagerStateQuietly();
         invalidatePendingRefreshes("Phiên đăng nhập đã kết thúc do người dùng đăng xuất.");
+        PicassoHelper.clearPrivateImageCache(appContext);
         volley.getRequestQueue().getCache().clear();
 
         if (accessToken == null || accessToken.trim().isEmpty()) {

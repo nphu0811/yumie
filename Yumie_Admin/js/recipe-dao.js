@@ -35,15 +35,27 @@
   ];
 
   const SOURCE_TYPES = [
-    { value: 'user', label: 'Nội bộ / Người dùng (user)' },
-    { value: 'wiki', label: 'Wikibooks / Wikipedia (wiki)' }
+    { value: 'wiki', label: 'Wikibooks / Wikipedia (wiki)' },
+    { value: 'user', label: 'Người dùng / Cộng đồng (user)' }
+  ];
+
+  const CATEGORIES = [
+    { value: 'mon_chinh', label: 'Món chính' },
+    { value: 'thuc_an_nhanh', label: 'Thức ăn nhanh' },
+    { value: 'an_vat', label: 'Ăn vặt' },
+    { value: 'bun_pho_mi_chao', label: 'Bún/Phở/Mì/Cháo' },
+    { value: 'com', label: 'Cơm' },
+    { value: 'mon_chay', label: 'Món chay' },
+    { value: 'mon_dinh_duong', label: 'Món dinh dưỡng' },
+    { value: 'trang_mieng', label: 'Tráng miệng' }
   ];
 
   const STATUS_MAP = {
     published: { label: 'Đã xuất bản', code: 'published', badgeClass: 'badge--published' },
-    pending: { label: 'Chờ duyệt', code: 'pending', badgeClass: 'badge--pending' },
+    pending: { label: 'Chờ duyệt (cũ)', code: 'pending', badgeClass: 'badge--pending' },
     draft: { label: 'Nháp', code: 'draft', badgeClass: 'badge--draft' },
-    rejected: { label: 'Từ chối', code: 'rejected', badgeClass: 'badge--rejected' }
+    rejected: { label: 'Từ chối', code: 'rejected', badgeClass: 'badge--rejected' },
+    removed: { label: 'Đã gỡ', code: 'removed', badgeClass: 'badge--rejected' }
   };
 
   function findLabel(list, code, fallback) {
@@ -76,6 +88,10 @@
 
   function getCostLevelLabel(code) {
     return findLabel(COST_LEVELS, code, 'Chưa chọn');
+  }
+
+  function getCategoryLabel(code) {
+    return findLabel(CATEGORIES, code, 'Món chính');
   }
 
   function getStatusMeta(code) {
@@ -202,23 +218,29 @@
     const status = String(opts.status || 'all').trim();
     const dishType = String(opts.dishType || 'all').trim();
     const difficulty = String(opts.difficulty || 'all').trim();
+    const category = String(opts.category || 'all').trim();
+    const sourceType = opts.sourceType !== undefined ? String(opts.sourceType).trim() : 'all';
     const page = Math.max(1, Number(opts.page || 1));
     const pageSize = Math.max(1, Number(opts.pageSize || 6));
 
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
-    try {
+    async function executeQuery(includeCategoryColumn) {
       const client = window.YumieSupabase.getClient();
+      const selectCols = includeCategoryColumn
+        ? 'id, owner_id, title, description, image_url, prep_minutes, cook_minutes, total_minutes, servings, difficulty, meal_types, dish_type, category, is_soup, cost_level, source_type, status, source_url, source_author, source_license, created_at, updated_at'
+        : 'id, owner_id, title, description, image_url, prep_minutes, cook_minutes, total_minutes, servings, difficulty, meal_types, dish_type, is_soup, cost_level, source_type, status, source_url, source_author, source_license, created_at, updated_at';
+
       let query = client
         .from('recipes')
-        .select(
-          'id, owner_id, title, description, image_url, prep_minutes, cook_minutes, total_minutes, servings, difficulty, meal_types, dish_type, is_soup, cost_level, source_type, status, source_url, source_author, source_license, created_at, updated_at',
-          { count: 'exact' }
-        )
+        .select(selectCols, { count: 'exact' })
         .order('updated_at', { ascending: false })
         .range(from, to);
 
+      if (sourceType && sourceType !== 'all') {
+        query = query.eq('source_type', sourceType);
+      }
       if (status && status !== 'all') {
         query = query.eq('status', status);
       }
@@ -228,11 +250,20 @@
       if (difficulty && difficulty !== 'all') {
         query = query.eq('difficulty', difficulty);
       }
+      if (includeCategoryColumn && category && category !== 'all') {
+        query = query.eq('category', category);
+      }
       if (search) {
         query = query.ilike('title', '%' + escapeLikePattern(search) + '%');
       }
+      return query;
+    }
 
-      const response = await query;
+    try {
+      let response = await executeQuery(true);
+      if (response.error && String(response.error.code || '').toUpperCase() === '42703') {
+        response = await executeQuery(false);
+      }
       if (response.error) {
         return { data: null, error: classifyRecipeError(response.error) };
       }
@@ -251,19 +282,21 @@
     }
   }
 
-  async function getRecipeStatusCounts() {
+  async function getRecipeStatusCounts(sourceType) {
     const statuses = ['published', 'pending', 'draft', 'rejected'];
     const counts = { all: 0, published: 0, pending: 0, draft: 0, rejected: 0 };
+    const filterSource = sourceType && sourceType !== 'all' ? String(sourceType).trim() : null;
 
     try {
       const client = window.YumieSupabase.getClient();
-      const promises = [
-        client.from('recipes').select('id', { count: 'exact', head: true })
-      ];
+      function makeCountQuery() {
+        let q = client.from('recipes').select('id', { count: 'exact', head: true });
+        if (filterSource) q = q.eq('source_type', filterSource);
+        return q;
+      }
+      const promises = [makeCountQuery()];
       for (let i = 0; i < statuses.length; i += 1) {
-        promises.push(
-          client.from('recipes').select('id', { count: 'exact', head: true }).eq('status', statuses[i])
-        );
+        promises.push(makeCountQuery().eq('status', statuses[i]));
       }
 
       const results = await Promise.all(promises);
@@ -385,9 +418,18 @@
    * Không bao giờ truyền cột total_minutes và không ghi rời rạc nhiều request.
    */
   async function saveRecipeTransaction(payload) {
+    if (!payload || payload.source_type !== 'wiki') {
+      return {
+        data: null,
+        error: {
+          type: 'forbidden',
+          message: 'Admin chỉ được tạo và chỉnh sửa công thức Wiki. Công thức của người dùng chỉ được xem hoặc gỡ vi phạm tại mục Cộng đồng.'
+        }
+      };
+    }
     try {
       const client = window.YumieSupabase.getClient();
-      const rpcParams = {
+      const baseRpcParams = {
         p_recipe_id: payload.id || null,
         p_title: payload.title,
         p_description: payload.description || null,
@@ -402,7 +444,7 @@
         p_cost_level: payload.cost_level || null,
         p_tips: payload.tips || null,
         p_time_is_estimate: Boolean(payload.time_is_estimate),
-        p_source_type: payload.source_type,
+        p_source_type: 'wiki',
         p_status: payload.status,
         p_source_url: payload.source_url || null,
         p_source_author: payload.source_author || null,
@@ -414,8 +456,15 @@
         p_ingredients: payload.ingredients || [],
         p_steps: payload.steps || []
       };
+      const withCategory = Object.assign({}, baseRpcParams, {
+        p_category: payload.category || 'mon_chinh'
+      });
 
-      const response = await client.rpc('admin_save_recipe', rpcParams);
+      let response = await client.rpc('admin_save_recipe', withCategory);
+      if (response.error && String(response.error.code || '').toUpperCase() === 'PGRST202') {
+        // Fallback tạm khi migration 009/010 (thêm p_category) chưa được chạy trên Supabase Cloud
+        response = await client.rpc('admin_save_recipe', baseRpcParams);
+      }
       if (response.error) {
         return { data: null, error: classifyRecipeError(response.error) };
       }
@@ -433,10 +482,12 @@
     MEAL_TYPES: MEAL_TYPES,
     COST_LEVELS: COST_LEVELS,
     SOURCE_TYPES: SOURCE_TYPES,
+    CATEGORIES: CATEGORIES,
     getDishTypeLabel: getDishTypeLabel,
     getDifficultyLabel: getDifficultyLabel,
     getMealTypesLabel: getMealTypesLabel,
     getCostLevelLabel: getCostLevelLabel,
+    getCategoryLabel: getCategoryLabel,
     getStatusMeta: getStatusMeta,
     getRecipes: getRecipes,
     getRecipeStatusCounts: getRecipeStatusCounts,

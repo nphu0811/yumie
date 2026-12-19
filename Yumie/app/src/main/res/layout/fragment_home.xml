@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/homeRoot"
+    android:id="@+id/swipeHomeRefresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/yumie_cream_bg"
@@ -10,16 +10,12 @@
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollHome"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:clipToPadding="false"
         android:fillViewport="true"
         android:overScrollMode="never"
-        android:paddingBottom="@dimen/space_xl"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:paddingBottom="@dimen/space_xl">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -27,7 +23,7 @@
             android:orientation="vertical"
             android:paddingTop="@dimen/space_base">
 
-            <!-- 1. HEADER: Greeting + User Avatar -->
+            <!-- 1. HEADER & USER AVATAR -->
             <LinearLayout
                 android:id="@+id/layoutHomeHeader"
                 android:layout_width="match_parent"
@@ -71,14 +67,14 @@
                         android:id="@+id/ivHomeAvatar"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:contentDescription="@string/profile_user_name"
+                        android:contentDescription="@string/nav_profile"
                         android:scaleType="centerCrop"
                         android:src="@drawable/img_user_avatar"
                         app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Circle" />
                 </FrameLayout>
             </LinearLayout>
 
-            <!-- 2. SEARCH BAR -->
+            <!-- 2. SEARCH BAR (Mở SearchActivity; không nhập liệu trực tiếp và không có nút filter) -->
             <LinearLayout
                 android:id="@+id/layoutHomeSearchBar"
                 android:layout_width="match_parent"
@@ -87,10 +83,13 @@
                 android:layout_marginTop="@dimen/space_base"
                 android:layout_marginEnd="@dimen/space_lg"
                 android:background="@drawable/bg_search_bar"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="@dimen/space_base"
-                android:paddingEnd="6dp">
+                android:paddingEnd="@dimen/space_base">
 
                 <ImageView
                     android:layout_width="20dp"
@@ -99,42 +98,288 @@
                     android:src="@drawable/ic_search"
                     app:tint="@color/yumie_text_secondary" />
 
-                <EditText
-                    android:id="@+id/etHomeSearch"
+                <TextView
+                    android:id="@+id/tvHomeSearchPrompt"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:background="@null"
+                    android:ellipsize="end"
                     android:fontFamily="@font/be_vietnam_pro_regular"
-                    android:hint="@string/home_search_hint"
-                    android:imeOptions="actionSearch"
-                    android:importantForAutofill="no"
-                    android:inputType="text"
+                    android:gravity="center_vertical"
                     android:paddingStart="@dimen/space_md"
                     android:paddingEnd="@dimen/space_sm"
                     android:singleLine="true"
-                    android:textColor="@color/yumie_text_primary"
-                    android:textColorHint="@color/yumie_text_secondary"
+                    android:text="@string/home_search_hint"
+                    android:textColor="@color/yumie_text_secondary"
                     android:textSize="14sp" />
-
-                <FrameLayout
-                    android:id="@+id/btnHomeFilter"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_icon_circle_peach"
-                    android:contentDescription="@string/action_filter">
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_tune"
-                        app:tint="@color/yumie_primary_dark" />
-                </FrameLayout>
             </LinearLayout>
 
-            <!-- 3. HERO BANNER: "Hôm nay nấu gì?" -->
+            <!-- 3. DANH MỤC MÓN ĂN (ABOVE HERO BANNER - 7 NHÓM CỤ THỂ) -->
+            <TextView
+                android:id="@+id/tvCategoriesHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/home_section_categories"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
+
+            <HorizontalScrollView
+                android:id="@+id/scrollCategories"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <!-- 1. Thức ăn nhanh -->
+                    <LinearLayout
+                        android:id="@+id/catFastFood"
+                        android:layout_width="82dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <FrameLayout
+                            android:layout_width="58dp"
+                            android:layout_height="58dp"
+                            android:background="@drawable/bg_category_inactive">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/cat_fast_food"
+                                android:src="@drawable/ic_cat_fast_food"
+                                app:tint="@color/yumie_primary_dark" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:gravity="center"
+                            android:text="@string/cat_fast_food"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- 2. Ăn vặt -->
+                    <LinearLayout
+                        android:id="@+id/catSnack"
+                        android:layout_width="76dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <FrameLayout
+                            android:layout_width="58dp"
+                            android:layout_height="58dp"
+                            android:background="@drawable/bg_category_inactive">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/cat_snack"
+                                android:src="@drawable/ic_cat_snack"
+                                app:tint="@color/yumie_primary_dark" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:gravity="center"
+                            android:text="@string/cat_snack"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- 3. Bún/Phở/Mì/Cháo -->
+                    <LinearLayout
+                        android:id="@+id/catNoodles"
+                        android:layout_width="90dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <FrameLayout
+                            android:layout_width="58dp"
+                            android:layout_height="58dp"
+                            android:background="@drawable/bg_category_inactive">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/cat_noodles"
+                                android:src="@drawable/ic_cat_noodles"
+                                app:tint="@color/yumie_primary_dark" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:gravity="center"
+                            android:text="@string/cat_noodles"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- 4. Cơm -->
+                    <LinearLayout
+                        android:id="@+id/catRice"
+                        android:layout_width="72dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <FrameLayout
+                            android:layout_width="58dp"
+                            android:layout_height="58dp"
+                            android:background="@drawable/bg_category_inactive">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/cat_rice"
+                                android:src="@drawable/ic_cat_rice"
+                                app:tint="@color/yumie_primary_dark" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:gravity="center"
+                            android:text="@string/cat_rice"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- 5. Món chay -->
+                    <LinearLayout
+                        android:id="@+id/catVegan"
+                        android:layout_width="76dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <FrameLayout
+                            android:layout_width="58dp"
+                            android:layout_height="58dp"
+                            android:background="@drawable/bg_category_inactive">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/cat_vegan"
+                                android:src="@drawable/ic_cat_vegan"
+                                app:tint="@color/yumie_fresh_green_text" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:gravity="center"
+                            android:text="@string/cat_vegan"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- 6. Món dinh dưỡng -->
+                    <LinearLayout
+                        android:id="@+id/catNutritious"
+                        android:layout_width="86dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <FrameLayout
+                            android:layout_width="58dp"
+                            android:layout_height="58dp"
+                            android:background="@drawable/bg_category_inactive">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/cat_nutritious"
+                                android:src="@drawable/ic_cat_nutritious"
+                                app:tint="@color/yumie_fresh_green_text" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:gravity="center"
+                            android:text="@string/cat_nutritious"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- 7. Tráng miệng -->
+                    <LinearLayout
+                        android:id="@+id/catDessert"
+                        android:layout_width="80dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <FrameLayout
+                            android:layout_width="58dp"
+                            android:layout_height="58dp"
+                            android:background="@drawable/bg_category_inactive">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/cat_dessert"
+                                android:src="@drawable/ic_cat_dessert"
+                                app:tint="@color/yumie_primary_dark" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:gravity="center"
+                            android:text="@string/cat_dessert"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- 4. HERO BANNER: "Không biết nấu gì? Để Yumie chọn giúp!" -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardHeroBanner"
                 android:layout_width="match_parent"
@@ -201,7 +446,7 @@
                             android:textSize="13.5sp"
                             app:backgroundTint="@color/white"
                             app:cornerRadius="@dimen/radius_pill"
-                            app:icon="@drawable/ic_sparkle"
+                            app:icon="@drawable/ic_wheel"
                             app:iconGravity="textStart"
                             app:iconPadding="6dp"
                             app:iconSize="16dp"
@@ -210,12 +455,12 @@
 
                     <com.google.android.material.imageview.ShapeableImageView
                         android:id="@+id/ivHeroDish"
-                        android:layout_width="110dp"
-                        android:layout_height="110dp"
+                        android:layout_width="104dp"
+                        android:layout_height="104dp"
                         android:contentDescription="@string/app_name"
                         android:padding="3dp"
                         android:scaleType="centerCrop"
-                        android:src="@drawable/bg_recipe_placeholder"
+                        android:src="@drawable/img_thit_kho_trung"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
@@ -226,311 +471,302 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 4. FOOD CATEGORIES -->
-            <TextView
-                android:id="@+id/tvCategoriesHeader"
-                android:layout_width="wrap_content"
+            <!-- 5. MÓN ĂN YÊU THÍCH (MAX 3 ITEMS -> XEM TẤT CẢ MỞ FavoritesActivity) -->
+            <LinearLayout
+                android:id="@+id/layoutHomeFavHeader"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_lg"
                 android:layout_marginTop="@dimen/space_xl"
-                android:text="@string/home_section_categories"
-                android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
-
-            <HorizontalScrollView
-                android:id="@+id/scrollCategories"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                android:paddingStart="@dimen/space_lg"
-                android:paddingEnd="@dimen/space_lg"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <!-- Category 1: Ăn sáng (Selected Sample State) -->
-                    <LinearLayout
-                        android:id="@+id/catBreakfast"
-                        android:layout_width="76dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/space_md"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical">
-
-                        <FrameLayout
-                            android:layout_width="58dp"
-                            android:layout_height="58dp"
-                            android:background="@drawable/bg_category_active">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@string/cat_breakfast"
-                                android:src="@drawable/ic_cat_breakfast"
-                                app:tint="@color/yumie_text_on_primary" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:fontFamily="@font/be_vietnam_pro_bold"
-                            android:gravity="center"
-                            android:text="@string/cat_breakfast"
-                            android:textColor="@color/yumie_primary_text_accent"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <!-- Category 2: Ăn trưa -->
-                    <LinearLayout
-                        android:id="@+id/catLunch"
-                        android:layout_width="76dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/space_md"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical">
-
-                        <FrameLayout
-                            android:layout_width="58dp"
-                            android:layout_height="58dp"
-                            android:background="@drawable/bg_category_inactive">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@string/cat_lunch"
-                                android:src="@drawable/ic_cat_lunch"
-                                app:tint="@color/yumie_text_primary" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center"
-                            android:text="@string/cat_lunch"
-                            android:textAppearance="@style/TextAppearance.Yumie.LabelMedium"
-                            android:textColor="@color/yumie_text_primary" />
-                    </LinearLayout>
-
-                    <!-- Category 3: Ăn tối -->
-                    <LinearLayout
-                        android:id="@+id/catDinner"
-                        android:layout_width="76dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/space_md"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical">
-
-                        <FrameLayout
-                            android:layout_width="58dp"
-                            android:layout_height="58dp"
-                            android:background="@drawable/bg_category_inactive">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@string/cat_dinner"
-                                android:src="@drawable/ic_cat_dinner"
-                                app:tint="@color/yumie_text_primary" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center"
-                            android:text="@string/cat_dinner"
-                            android:textAppearance="@style/TextAppearance.Yumie.LabelMedium"
-                            android:textColor="@color/yumie_text_primary" />
-                    </LinearLayout>
-
-                    <!-- Category 4: Món ăn nhanh -->
-                    <LinearLayout
-                        android:id="@+id/catQuick"
-                        android:layout_width="84dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/space_md"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical">
-
-                        <FrameLayout
-                            android:layout_width="58dp"
-                            android:layout_height="58dp"
-                            android:background="@drawable/bg_category_inactive">
-
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@string/cat_quick"
-                                android:src="@drawable/ic_cat_quick"
-                                app:tint="@color/yumie_primary" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center"
-                            android:maxLines="2"
-                            android:text="@string/cat_quick"
-                            android:textAppearance="@style/TextAppearance.Yumie.LabelMedium"
-                            android:textColor="@color/yumie_text_primary" />
-                    </LinearLayout>
-
-                    <!-- Category 5: Món chay -->
-                    <LinearLayout
-                        android:id="@+id/catVegan"
-                        android:layout_width="76dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/space_md"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical">
-
-                        <FrameLayout
-                            android:layout_width="58dp"
-                            android:layout_height="58dp"
-                            android:background="@drawable/bg_category_inactive">
-
-                            <ImageView
-                                android:layout_width="25dp"
-                                android:layout_height="25dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@string/cat_vegan"
-                                android:src="@drawable/ic_cat_vegan"
-                                app:tint="@color/yumie_fresh_green" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center"
-                            android:text="@string/cat_vegan"
-                            android:textAppearance="@style/TextAppearance.Yumie.LabelMedium"
-                            android:textColor="@color/yumie_text_primary" />
-                    </LinearLayout>
-
-                    <!-- Category 6: Món canh -->
-                    <LinearLayout
-                        android:id="@+id/catSoup"
-                        android:layout_width="76dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical">
-
-                        <FrameLayout
-                            android:layout_width="58dp"
-                            android:layout_height="58dp"
-                            android:background="@drawable/bg_category_inactive">
-
-                            <ImageView
-                                android:layout_width="25dp"
-                                android:layout_height="25dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@string/cat_soup"
-                                android:src="@drawable/ic_cat_soup"
-                                app:tint="@color/yumie_text_primary" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center"
-                            android:text="@string/cat_soup"
-                            android:textAppearance="@style/TextAppearance.Yumie.LabelMedium"
-                            android:textColor="@color/yumie_text_primary" />
-                    </LinearLayout>
-                </LinearLayout>
-            </HorizontalScrollView>
-
-            <!-- 5. PUBLISHED RECIPES FROM SUPABASE -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginEnd="@dimen/space_lg"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/space_lg"
-                android:paddingEnd="@dimen/space_lg">
+                android:orientation="horizontal">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/home_section_recommended"
+                    android:text="@string/home_section_favorites"
                     android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
 
                 <TextView
-                    android:id="@+id/tvSeeAllRecommended"
+                    android:id="@+id/tvSeeAllHomeFavorites"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/be_vietnam_pro_semibold"
-                    android:gravity="center_vertical"
-                    android:minHeight="36dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
                     android:text="@string/action_see_all"
-                    android:textColor="@color/yumie_primary_text_accent"
-                    android:textSize="13.5sp" />
+                    android:textAppearance="@style/TextAppearance.Yumie.LabelLarge"
+                    android:textColor="@color/yumie_primary_text_accent" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/tvHomeCatalogStatus"
+                android:id="@+id/tvHomeFavoritesEmpty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:paddingStart="@dimen/space_lg"
-                android:paddingEnd="@dimen/space_lg"
-                android:text="@string/home_recommended_note_loading"
-                android:textAppearance="@style/TextAppearance.Yumie.Caption" />
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_sm"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:background="@drawable/bg_badge_peach"
+                android:padding="12dp"
+                android:text="@string/home_favorites_empty"
+                android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
+                android:textColor="@color/yumie_primary_text_accent"
+                android:visibility="gone" />
 
-            <!-- Loading state -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvHomeFavorites"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="true"
+                android:overScrollMode="never"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="8dp"
+                tools:listitem="@layout/item_home_favorite_card" />
+
+            <!-- 6. MÓN NGON DƯỚI 30 PHÚT (MAX 3 ITEMS -> XEM TẤT CẢ EXPLORE under_30) -->
+            <LinearLayout
+                android:id="@+id/layoutHomeUnder30Header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/home_section_quick"
+                    android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
+
+                <TextView
+                    android:id="@+id/tvSeeAllHomeUnder30"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/action_see_all"
+                    android:textAppearance="@style/TextAppearance.Yumie.LabelLarge"
+                    android:textColor="@color/yumie_primary_text_accent" />
+            </LinearLayout>
+
+            <ListView
+                android:id="@+id/lvHomeUnder30"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="0dp"
+                android:listSelector="@android:color/transparent"
+                android:overScrollMode="never"
+                android:scrollbars="none" />
+
+            <!-- 7. MÓN THỊT (MAX 3 ITEMS -> XEM TẤT CẢ EXPLORE ingredient_group=thit) -->
+            <LinearLayout
+                android:id="@+id/layoutHomeMeatHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/home_section_meat"
+                    android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
+
+                <TextView
+                    android:id="@+id/tvSeeAllHomeMeat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/action_see_all"
+                    android:textAppearance="@style/TextAppearance.Yumie.LabelLarge"
+                    android:textColor="@color/yumie_primary_text_accent" />
+            </LinearLayout>
+
+            <ListView
+                android:id="@+id/lvHomeMeat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="0dp"
+                android:listSelector="@android:color/transparent"
+                android:overScrollMode="never"
+                android:scrollbars="none" />
+
+            <!-- 8. MÓN CANH (MAX 3 ITEMS -> XEM TẤT CẢ EXPLORE is_soup=true) -->
+            <LinearLayout
+                android:id="@+id/layoutHomeSoupHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/home_section_soup"
+                    android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
+
+                <TextView
+                    android:id="@+id/tvSeeAllHomeSoup"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/action_see_all"
+                    android:textAppearance="@style/TextAppearance.Yumie.LabelLarge"
+                    android:textColor="@color/yumie_primary_text_accent" />
+            </LinearLayout>
+
+            <ListView
+                android:id="@+id/lvHomeSoup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="0dp"
+                android:listSelector="@android:color/transparent"
+                android:overScrollMode="never"
+                android:scrollbars="none" />
+
+            <!-- 9A. MÓN CHAY THANH ĐẠM (MAX 3 ITEMS) -->
+            <LinearLayout
+                android:id="@+id/layoutHomeVeganHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/home_section_vegan"
+                    android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
+
+                <TextView
+                    android:id="@+id/tvSeeAllHomeVegan"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/action_see_all"
+                    android:textAppearance="@style/TextAppearance.Yumie.LabelLarge"
+                    android:textColor="@color/yumie_primary_text_accent" />
+            </LinearLayout>
+
+            <ListView
+                android:id="@+id/lvHomeVegan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="0dp"
+                android:listSelector="@android:color/transparent"
+                android:overScrollMode="never"
+                android:scrollbars="none" />
+
+            <!-- 9B. BÚN/PHỞ/MÌ/CHÁO (MAX 3 ITEMS) -->
+            <LinearLayout
+                android:id="@+id/layoutHomeNoodlesHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/home_section_noodles"
+                    android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
+
+                <TextView
+                    android:id="@+id/tvSeeAllHomeNoodles"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/action_see_all"
+                    android:textAppearance="@style/TextAppearance.Yumie.LabelLarge"
+                    android:textColor="@color/yumie_primary_text_accent" />
+            </LinearLayout>
+
+            <ListView
+                android:id="@+id/lvHomeNoodles"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="0dp"
+                android:listSelector="@android:color/transparent"
+                android:overScrollMode="never"
+                android:scrollbars="none" />
+
+            <!-- Loading / Error Banner -->
             <LinearLayout
                 android:id="@+id/layoutHomeLoading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginTop="@dimen/space_lg"
                 android:gravity="center"
-                android:orientation="vertical"
-                android:padding="@dimen/space_xl"
+                android:orientation="horizontal"
+                android:padding="@dimen/space_md"
                 android:visibility="gone">
 
                 <ProgressBar
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:indeterminateTint="@color/yumie_primary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
+                    android:layout_marginStart="@dimen/space_sm"
                     android:text="@string/home_loading_recipes"
                     android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
             </LinearLayout>
 
-            <!-- Error / Offline state -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/layoutHomeError"
                 style="@style/Widget.Yumie.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_lg"
-                android:layout_marginTop="@dimen/space_md"
-                android:layout_marginEnd="@dimen/space_lg"
+                android:layout_margin="@dimen/space_lg"
                 android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
+                    android:gravity="center"
                     android:orientation="vertical"
                     android:padding="@dimen/space_lg">
 
@@ -540,120 +776,19 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
-                        android:textColor="@color/yumie_text_primary"
-                        tools:text="Không có kết nối mạng. Vui lòng kiểm tra Internet." />
+                        android:textColor="@color/yumie_danger_red" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnHomeRetry"
-                        style="@style/Widget.Yumie.Button.Tonal"
+                        style="@style/Widget.Yumie.Button.Primary"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
                         android:layout_marginTop="@dimen/space_md"
                         android:text="@string/home_reload_cta" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <!-- Empty state -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/layoutHomeEmpty"
-                style="@style/Widget.Yumie.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_lg"
-                android:layout_marginTop="@dimen/space_md"
-                android:layout_marginEnd="@dimen/space_lg"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:padding="@dimen/space_lg">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="@string/home_empty_recipes"
-                        android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnHomeEmptyRetry"
-                        style="@style/Widget.Yumie.Button.Tonal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_md"
-                        android:text="@string/home_reload_cta" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvRecommendedRecipes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                android:paddingStart="@dimen/space_lg"
-                android:paddingEnd="@dimen/space_lg"
-                android:paddingBottom="6dp"
-                tools:listitem="@layout/item_recipe_recommended" />
-
-            <!-- 6. QUICK RECIPES: "Món ngon dưới 30 phút" -->
-            <LinearLayout
-                android:id="@+id/layoutQuickHeader"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xl"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/space_lg"
-                android:paddingEnd="@dimen/space_lg">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/home_section_quick"
-                    android:textAppearance="@style/TextAppearance.Yumie.TitleLarge" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_badge_green"
-                    android:fontFamily="@font/be_vietnam_pro_semibold"
-                    android:paddingStart="9dp"
-                    android:paddingTop="3dp"
-                    android:paddingEnd="9dp"
-                    android:paddingBottom="3dp"
-                    android:text="@string/home_quick_badge"
-                    android:textColor="@color/yumie_fresh_green_text"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvQuickEmptyNotice"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:paddingStart="@dimen/space_lg"
-                android:paddingEnd="@dimen/space_lg"
-                android:text="@string/home_quick_empty"
-                android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
-                android:visibility="gone" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvQuickRecipes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"
-                android:overScrollMode="never"
-                android:paddingStart="@dimen/space_lg"
-                android:paddingEnd="@dimen/space_lg"
-                tools:listitem="@layout/item_recipe_quick" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

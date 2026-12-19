@@ -9,9 +9,9 @@
         android:icon="@drawable/ic_nav_explore"
         android:title="@string/nav_explore" />
     <item
-        android:id="@+id/nav_favorites"
-        android:icon="@drawable/ic_nav_favorites"
-        android:title="@string/nav_favorites" />
+        android:id="@+id/nav_community"
+        android:icon="@drawable/ic_nav_community"
+        android:title="@string/nav_community" />
     <item
         android:id="@+id/nav_profile"
         android:icon="@drawable/ic_nav_profile"

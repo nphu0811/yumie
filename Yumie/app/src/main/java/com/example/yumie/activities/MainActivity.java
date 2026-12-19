@@ -3,6 +3,7 @@ package com.example.yumie.activities;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,29 +12,31 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.yumie.R;
+import com.example.yumie.fragments.CommunityFragment;
 import com.example.yumie.fragments.ExploreFragment;
-import com.example.yumie.fragments.FavoritesFragment;
 import com.example.yumie.fragments.HomeFragment;
 import com.example.yumie.fragments.ProfileFragment;
+import com.example.yumie.utils.RecipeFilterHelper;
 import com.example.yumie.utils.SessionHelper;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 /**
- * Activity chính của ứng dụng Yumie, chứa FragmentContainerView và BottomNavigationView
- * để chuyển đổi giữa 4 tab: Trang chủ, Khám phá, Yêu thích và Cá nhân.
+ * Activity chính của ứng dụng Yumie, chứa FragmentContainerView và BottomNavigationView:
+ * Trang chủ, Khám phá, Cộng đồng và Cá nhân.
  * Bảo vệ điều hướng: không giữ màn hình chính khi phiên cục bộ đã bị xóa.
  */
 public class MainActivity extends AppCompatActivity {
 
+    public static final String EXTRA_OPEN_TAB = "extra_open_tab";
     private static final String KEY_SELECTED_NAV_ID = "selected_nav_id";
 
     private static final String TAG_HOME = "tab_home";
     private static final String TAG_EXPLORE = "tab_explore";
-    private static final String TAG_FAVORITES = "tab_favorites";
+    private static final String TAG_COMMUNITY = "tab_community";
     private static final String TAG_PROFILE = "tab_profile";
 
     private static final String[] TAB_TAGS = {
-            TAG_HOME, TAG_EXPLORE, TAG_FAVORITES, TAG_PROFILE
+            TAG_HOME, TAG_EXPLORE, TAG_COMMUNITY, TAG_PROFILE
     };
 
     private int selectedNavId = R.id.nav_home;
@@ -51,11 +54,16 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_main);
-
         bottomNavigation = findViewById(R.id.bottomNavigation);
 
         if (savedInstanceState != null) {
-            selectedNavId = savedInstanceState.getInt(KEY_SELECTED_NAV_ID, R.id.nav_home);
+            int restored = savedInstanceState.getInt(KEY_SELECTED_NAV_ID, R.id.nav_home);
+            selectedNavId = isSupportedTabNavId(restored) ? restored : R.id.nav_home;
+        } else if (getIntent() != null && getIntent().hasExtra(EXTRA_OPEN_TAB)) {
+            int requested = getIntent().getIntExtra(EXTRA_OPEN_TAB, R.id.nav_home);
+            if (isSupportedTabNavId(requested)) {
+                selectedNavId = requested;
+            }
         }
 
         showTabForNavId(selectedNavId);
@@ -63,18 +71,56 @@ public class MainActivity extends AppCompatActivity {
 
         bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
+            if (!isSupportedTabNavId(itemId)) {
+                return false;
+            }
             if (itemId != selectedNavId) {
                 selectedNavId = itemId;
                 showTabForNavId(itemId);
             }
             return true;
         });
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.hasExtra(EXTRA_OPEN_TAB)) {
+            int requested = intent.getIntExtra(EXTRA_OPEN_TAB, R.id.nav_home);
+            if (isSupportedTabNavId(requested)) {
+                selectedNavId = requested;
+                showTabForNavId(selectedNavId);
+                if (bottomNavigation != null && bottomNavigation.getSelectedItemId() != selectedNavId) {
+                    bottomNavigation.setSelectedItemId(selectedNavId);
+                }
+            }
+        }
     }
 
     /**
      * Chuyển sang tab Khám phá (Explore) và áp dụng từ khóa hoặc danh mục từ màn hình Home.
      */
     public void openExploreTab(String query, String categoryCode) {
+        RecipeFilterHelper.FilterState state = new RecipeFilterHelper.FilterState();
+        state.query = query != null ? query : "";
+        state.category = (categoryCode != null && !categoryCode.trim().isEmpty())
+                ? categoryCode.trim() : RecipeFilterHelper.CATEGORY_ALL;
+        openExploreWithFilter(state);
+    }
+
+    /**
+     * Chuyển sang tab Khám phá với FilterState gọn nhẹ (tuyệt đối không truyền List<Recipe> qua Intent).
+     */
+    public void openExploreWithFilter(RecipeFilterHelper.FilterState filterState) {
         if (isFinishing() || isDestroyed()) {
             return;
         }
@@ -88,7 +134,29 @@ public class MainActivity extends AppCompatActivity {
         fm.executePendingTransactions();
         Fragment fragment = fm.findFragmentByTag(TAG_EXPLORE);
         if (fragment instanceof ExploreFragment) {
-            ((ExploreFragment) fragment).applyExternalSearchOrCategory(query, categoryCode);
+            ((ExploreFragment) fragment).applyExternalFilterState(filterState);
+        }
+    }
+
+    public void openCommunityTab() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        selectedNavId = R.id.nav_community;
+        showTabForNavId(R.id.nav_community);
+        if (bottomNavigation != null && bottomNavigation.getSelectedItemId() != R.id.nav_community) {
+            bottomNavigation.setSelectedItemId(R.id.nav_community);
+        }
+    }
+
+    public void openProfileTab() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        selectedNavId = R.id.nav_profile;
+        showTabForNavId(R.id.nav_profile);
+        if (bottomNavigation != null && bottomNavigation.getSelectedItemId() != R.id.nav_profile) {
+            bottomNavigation.setSelectedItemId(R.id.nav_profile);
         }
     }
 
@@ -151,11 +219,18 @@ public class MainActivity extends AppCompatActivity {
         transaction.commit();
     }
 
+    private boolean isSupportedTabNavId(@IdRes int navId) {
+        return navId == R.id.nav_home
+                || navId == R.id.nav_explore
+                || navId == R.id.nav_community
+                || navId == R.id.nav_profile;
+    }
+
     private String getTagForNavId(@IdRes int navId) {
         if (navId == R.id.nav_explore) {
             return TAG_EXPLORE;
-        } else if (navId == R.id.nav_favorites) {
-            return TAG_FAVORITES;
+        } else if (navId == R.id.nav_community) {
+            return TAG_COMMUNITY;
         } else if (navId == R.id.nav_profile) {
             return TAG_PROFILE;
         }
@@ -165,8 +240,8 @@ public class MainActivity extends AppCompatActivity {
     private Fragment createFragmentForNavId(@IdRes int navId) {
         if (navId == R.id.nav_explore) {
             return new ExploreFragment();
-        } else if (navId == R.id.nav_favorites) {
-            return new FavoritesFragment();
+        } else if (navId == R.id.nav_community) {
+            return new CommunityFragment();
         } else if (navId == R.id.nav_profile) {
             return new ProfileFragment();
         }

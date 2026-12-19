@@ -12,8 +12,8 @@ const id = '10000000-0000-4000-8000-000000000001';
 const otherId = '20000000-0000-4000-8000-000000000002';
 const title = '[YUMIE_P5_TEST] <img src=x onerror="window.xss=1">';
 const recipe = {
-  id, title, status: 'pending', source_type: 'user', owner_id: otherId, image_url: 'javascript:alert(1)',
-  updated_at: '2026-12-02T00:00:00.123456+00:00', created_at: '2026-12-02T00:00:00Z', total_minutes: 15,
+  id, title, status: 'published', visibility: 'public', source_type: 'user', category: 'com', owner_id: otherId, image_url: 'javascript:alert(1)',
+  published_at: '2026-12-02T00:00:00Z', updated_at: '2026-12-02T00:00:00.123456+00:00', created_at: '2026-12-02T00:00:00Z', total_minutes: 15,
   prep_minutes: 5, cook_minutes: 10, dish_type: 'mon_man', difficulty: 'de',
   recipe_ingredients: [{ ingredient_id: otherId, quantity_text: '100 g', ingredients: { name: 'TEST' } }],
   recipe_steps: [{ step_number: 1, instruction: 'Bước kiểm thử hợp lệ.' }]
@@ -27,7 +27,7 @@ function mockClient(responses) {
     from: function (table) {
       const call = ['from', table]; calls.push(call);
       const query = {};
-      for (const method of ['select', 'eq', 'not', 'ilike', 'order', 'limit', 'range']) {
+      for (const method of ['select', 'eq', 'not', 'in', 'ilike', 'order', 'limit', 'range', 'maybeSingle']) {
         query[method] = (...args) => { call.push([method, ...args]); return query; };
       }
       query.then = (resolve, reject) => Promise.resolve(responses.shift()).then(resolve, reject);
@@ -38,43 +38,59 @@ function mockClient(responses) {
 
 function daos(client) {
   const window = { YumieSupabase: { getClient: () => client } };
-  for (const file of ['recipe-dao', 'dashboard-dao', 'approval-dao', 'user-dao']) vm.runInNewContext(read('js/' + file + '.js'), { window });
+  for (const file of ['recipe-dao', 'dashboard-dao', 'community-dao', 'user-dao']) vm.runInNewContext(read('js/' + file + '.js'), { window });
   return window;
 }
 
 test('Dashboard empty database produces exact zeros and empty arrays', async () => {
-  // Requests start synchronously, including the existing five status counts.
-  const client = mockClient(Array.from({ length: 9 }, () => ({ data: [], count: 0, error: null })));
+  const client = mockClient(Array.from({ length: 12 }, () => ({ data: [], count: 0, error: null })));
   const data = await daos(client).YumieDashboardDao.getDashboard();
   assert.equal(data.error, null);
   assert.equal(data.data.counts.all, 0);
   assert.equal(data.data.ingredientCount, 0);
   assert.equal(data.data.profileCount, 0);
+  assert.equal(data.data.communityPublicCount, 0);
   assert.equal(data.data.latest.length, 0);
-  assert.equal(data.data.pending.length, 0);
+  assert.equal(data.data.communityLatest.length, 0);
 });
 
 test('failed status count is surfaced instead of a successful zero', async () => {
   const responses = Array.from({ length: 5 }, () => ({ count: 0 }));
   responses[2] = { error: { code: '42501', message: 'TEST denied' } };
-  const response = await daos(mockClient(responses)).YumieRecipeDao.getRecipeStatusCounts();
+  const response = await daos(mockClient(responses)).YumieRecipeDao.getRecipeStatusCounts('wiki');
   assert.equal(response.data, null);
   assert.equal(response.error.type, 'forbidden');
 });
 
-test('review sends only ID/decision/exact timestamp; no ownership/content updates', async () => {
-  const client = mockClient([{ data: id }]);
-  const response = await daos(client).YumieApprovalDao.reviewRecipe(recipe, 'published');
-  assert.equal(response.data.recipeId, id);
-  assert.deepEqual(JSON.parse(JSON.stringify(client.calls[0])), ['rpc', 'admin_review_recipe', {
-    p_recipe_id: id, p_decision: 'published', p_expected_updated_at: recipe.updated_at
+test('community DAO fetches only Public user recipes, exposes display_name only, and removes via PT409 RPC', async () => {
+  const client = mockClient([
+    { data: [recipe], count: 1, error: null },
+    { data: [{ id: otherId, display_name: 'Minh Anh' }], error: null },
+    { data: { id, status: 'removed' }, error: null }
+  ]);
+  const api = daos(client).YumieCommunityDao;
+  const listRes = await api.getPublicCommunityRecipes({ page: 1, search: 'TEST' });
+  assert.equal(listRes.error, null);
+  assert.equal(listRes.data.items.length, 1);
+  assert.equal(listRes.data.items[0].author_display_name, 'Minh Anh');
+  const qStr = JSON.stringify(client.calls[0]);
+  assert.ok(qStr.includes('["eq","source_type","user"]'));
+  assert.ok(qStr.includes('["eq","status","published"]'));
+  assert.ok(qStr.includes('["eq","visibility","public"]'));
+  assert.equal(JSON.stringify(client.calls[1]).includes('email'), false);
+  assert.equal(JSON.stringify(client.calls[1]).includes('phone'), false);
+
+  const rmRes = await api.removePublicRecipe(recipe, 'Spam nội dung');
+  assert.equal(rmRes.error, null);
+  assert.deepEqual(JSON.parse(JSON.stringify(client.calls[2])), ['rpc', 'admin_remove_public_recipe', {
+    p_recipe_id: id, p_expected_updated_at: recipe.updated_at, p_reason: 'Spam nội dung'
   }]);
 });
 
 for (const [code, type] of [['PGRST202', 'missing_rpc'], ['42501', 'forbidden'], ['PGRST301', 'unauthenticated'], ['PT409', 'conflict'], ['40001', 'conflict'], ['22023', 'validation']]) {
-  test('review failure ' + code + ' is reported without direct-update fallback', async () => {
+  test('removePublicRecipe failure ' + code + ' is reported without direct update or retry', async () => {
     const client = mockClient([{ error: { code, message: 'TEST' } }]);
-    const result = await daos(client).YumieApprovalDao.reviewRecipe(recipe, 'rejected');
+    const result = await daos(client).YumieCommunityDao.removePublicRecipe(recipe, 'Vi phạm');
     assert.equal(result.error.type, type);
     assert.equal(client.calls.length, 1);
   });
@@ -122,7 +138,7 @@ async function page(pageName, controller, configure) {
 
 test('Dashboard waits for Admin; empty state is honest and populated title is XSS-safe', async () => {
   let calls = 0;
-  const data = { counts: { all: 0, published: 0, pending: 0, draft: 0, rejected: 0 }, ingredientCount: 0, profileCount: 0, latest: [], pending: [] };
+  const data = { counts: { all: 0, published: 0, draft: 0 }, ingredientCount: 0, profileCount: 0, communityPublicCount: 0, latest: [], communityLatest: [], communitySchemaReady: true };
   const p = await page('index.html', 'dashboard', w => {
     w.YumieDashboardDao = { getDashboard: async () => { calls++; return { data }; } };
   });
@@ -131,7 +147,7 @@ test('Dashboard waits for Admin; empty state is honest and populated title is XS
   await p.authorize();
   assert.equal(p.w.document.getElementById('dashboard-count-all').textContent, '0');
   assert.equal(p.w.document.getElementById('dashboard-empty').hidden, false);
-  data.counts.all = 1; data.counts.pending = 1; data.latest = [recipe]; data.pending = [recipe];
+  data.counts.all = 1; data.counts.published = 1; data.communityPublicCount = 1; data.latest = [recipe]; data.communityLatest = [recipe];
   p.w.document.getElementById('dashboard-refresh').click();
   await new Promise(setImmediate);
   const tbody = p.w.document.getElementById('dashboard-latest-tbody');
@@ -151,57 +167,58 @@ test('Dashboard auth error triggers Auth Guard and is never displayed as zero su
   p.dom.window.close();
 });
 
-test('Approvals loads pending after guard, renders safe detail, approves and counts confirmed decisions', async () => {
-  let listCalls = 0; let reviews = 0;
-  const p = await page('pages/approvals.html', 'approvals', w => {
-    w.YumieApprovalDao = {
-      getPendingRecipes: async () => { listCalls++; return { data: { items: reviews ? [] : [recipe], totalCount: reviews ? 0 : 1 } }; },
-      reviewRecipe: async (body, decision) => { assert.equal(body.owner_id, otherId); assert.equal(decision, 'published'); reviews++; return { data: { recipeId: id } }; }
+test('Community page loads Public recipes after guard, blocks Edit, and removes violating recipe safely', async () => {
+  let listCalls = 0; let removedCount = 0;
+  const p = await page('pages/community.html', 'community', w => {
+    w.YumieCommunityDao = {
+      getPublicCommunityRecipes: async () => { listCalls++; return { data: { items: removedCount ? [] : [{ ...recipe, author_display_name: 'Đầu bếp A' }], totalCount: removedCount ? 0 : 1, migrationRequired: false } }; },
+      getPublicCommunityDetail: async () => ({ data: { ...recipe, author_display_name: 'Đầu bếp A' } }),
+      getRemovedCommunityRecipes: async () => ({ data: removedCount ? [{ id, title, author_display_name: 'Đầu bếp A', moderation_note: 'Spam', removed_at: recipe.updated_at }] : [] }),
+      removePublicRecipe: async (_r, reason) => { assert.equal(reason, 'Spam'); removedCount += 1; return { data: { id, status: 'removed' } }; }
     };
-    w.YumieRecipeDao.getRecipeById = async () => ({ data: recipe });
   });
-  p.w.document.getElementById('ap-refresh-btn').click();
+  p.w.document.getElementById('cm-refresh-btn').click();
   assert.equal(listCalls, 0);
   await p.authorize();
   p.w.document.querySelector('.approval-queue-btn').click();
   await new Promise(setImmediate);
-  assert.equal(p.w.document.querySelector('#ap-inspector-card [onerror]'), null);
-  p.w.document.querySelector('[data-review="published"]').click();
+  assert.equal(p.w.document.querySelector('#cm-inspector-card [onerror]'), null);
+  assert.equal(p.w.document.querySelector('#cm-inspector-card a[href*="recipe-form"]'), null);
+  p.w.document.getElementById('cm-remove-reason').value = 'Spam';
+  p.w.document.querySelector('[data-remove-public]').click();
   await new Promise(setImmediate); await new Promise(setImmediate);
-  assert.equal(reviews, 1);
-  assert.equal(p.w.document.getElementById('ap-stat-approved').textContent, '1');
-  assert.equal(p.w.document.getElementById('ap-queue-empty').hidden, false);
+  assert.equal(removedCount, 1);
+  assert.equal(p.w.document.getElementById('cm-stat-removed-session').textContent, '1');
+  assert.equal(p.w.document.getElementById('cm-queue-empty').hidden, false);
   p.dom.window.close();
 });
 
-test('Approvals PT409 conflict asks Admin to reload and never auto-retries', async () => {
+test('Community PT409 conflict asks Admin to reload and never auto-retries', async () => {
   let rpcCalls = 0;
-  const p = await page('pages/approvals.html', 'approvals', w => {
+  const p = await page('pages/community.html', 'community', w => {
     const client = {
-      rpc: async () => {
+      rpc: async (name) => {
+        if (name === 'admin_list_removed_community_recipes') return { data: [], error: null };
         rpcCalls += 1;
-        return { error: { code: 'PT409', status: 409, message: 'Công thức đã thay đổi hoặc đã được xử lý.' } };
-      },
-      from: () => ({
-        select() { return this; }, eq() { return this; }, order() { return this; },
-        range: async () => ({ data: [recipe], count: 1, error: null })
-      })
+        return { error: { code: 'PT409', status: 409, message: 'Công thức đã thay đổi hoặc đã chuyển Riêng tư.' } };
+      }
     };
     w.YumieSupabase = { getClient: () => client };
-    w.eval(read('js/approval-dao.js'));
-    w.YumieApprovalDao.getPendingRecipes = async () => ({ data: { items: [recipe], totalCount: 1 } });
-    w.YumieRecipeDao.getRecipeById = async () => ({ data: recipe });
+    w.eval(read('js/community-dao.js'));
+    w.YumieCommunityDao.getPublicCommunityRecipes = async () => ({ data: { items: [{ ...recipe, author_display_name: 'Đầu bếp A' }], totalCount: 1, migrationRequired: false } });
+    w.YumieCommunityDao.getPublicCommunityDetail = async () => ({ data: { ...recipe, author_display_name: 'Đầu bếp A' } });
+    w.YumieCommunityDao.getRemovedCommunityRecipes = async () => ({ data: [] });
   });
   await p.authorize();
   p.w.document.querySelector('.approval-queue-btn').click();
   await new Promise(setImmediate);
-  p.w.document.querySelector('[data-review="published"]').click();
+  p.w.document.querySelector('[data-remove-public]').click();
   await new Promise(setImmediate); await new Promise(setImmediate);
   assert.equal(rpcCalls, 1);
-  assert.equal(p.w.document.getElementById('ap-error').hidden, false);
-  assert.match(p.w.document.getElementById('ap-error').textContent, /tải lại/i);
-  assert.match(p.w.document.getElementById('ap-inspector-card').textContent, /Tải lại/i);
-  assert.equal(p.w.document.getElementById('ap-stat-approved').textContent, '0');
+  assert.equal(p.w.document.getElementById('cm-error').hidden, false);
+  assert.match(p.w.document.getElementById('cm-error').textContent, /tải lại/i);
+  assert.match(p.w.document.getElementById('cm-inspector-card').textContent, /Tải lại/i);
+  assert.equal(p.w.document.getElementById('cm-stat-removed-session').textContent, '0');
   p.dom.window.close();
 });
 

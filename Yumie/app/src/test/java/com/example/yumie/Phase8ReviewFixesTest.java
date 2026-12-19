@@ -68,6 +68,15 @@ public class Phase8ReviewFixesTest {
         assertNull(RecipeDAO.parseSaveRecipeResponse("null"));
         assertNull(RecipeDAO.parseSaveRecipeResponse("{invalid-json"));
         assertNull(RecipeDAO.parseSaveRecipeResponse("{\"updated_at\":\"2026-12-03T16:00:00Z\"}"));
+
+        String communityJson = "{\"id\":\"550e8400-e29b-41d4-a716-446655440000\","
+                + "\"updated_at\":\"2026-12-08T01:00:00Z\",\"status\":\"published\","
+                + "\"visibility\":\"public\",\"category\":\"com\",\"published_at\":\"2026-12-08T01:00:00Z\"}";
+        RecipeDAO.SaveRecipeResult parsedCommunity = RecipeDAO.parseSaveRecipeResponse(communityJson);
+        assertNotNull(parsedCommunity);
+        assertEquals("published", parsedCommunity.status);
+        assertEquals("public", parsedCommunity.visibility);
+        assertEquals("com", parsedCommunity.category);
     }
 
     @Test

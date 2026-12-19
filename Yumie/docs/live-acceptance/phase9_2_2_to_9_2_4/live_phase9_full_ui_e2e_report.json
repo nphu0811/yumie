@@ -1,0 +1,37 @@
+{
+  "executed_at": "2026-12-09T11:15:22.073Z",
+  "results": {
+    "ui_home_4_tabs_and_wheel_cta": {
+      "status": "PASS",
+      "detail": {
+        "hasFourTabs": true,
+        "heroBtnText": "Quay chọn món"
+      }
+    },
+    "ui_wheel_auto_spin_result_and_custom_picker": {
+      "status": "PASS",
+      "detail": {
+        "winnerTitle": "Bánh đa cua",
+        "pickerCountText": "Đã chọn: 3/8",
+        "statusAfterCustom": "Đang dùng danh sách tùy chỉnh (3 món)"
+      }
+    },
+    "ui_wiki_photo_attribution_and_placeholder_detail": {
+      "status": "PASS",
+      "detail": {
+        "imageAuthor": "Tác giả ảnh: Dagobert29 at English Wikibooks",
+        "imageLicense": "Giấy phép ảnh: Public domain"
+      }
+    },
+    "ui_avatar_crop_upload_remove_darkmode_and_delete": {
+      "status": "PASS",
+      "detail": {
+        "uploadedAvatarUrl": "https://piwsivlnxrmxltcdihch.supabase.co/storage/v1/object/authenticated/user-avatars/users/74900453-e7db-4da7-8f5d-17b8752cde9f/4cfff4e5-982b-4b9d-aa0b-4808358b65e6.jpg",
+        "avatarAfterRemove": null,
+        "authStatusAfterDelete": 404,
+        "fatalCrashes": false
+      }
+    }
+  },
+  "overall": "LIVE_PHASE9_FULL_UI_E2E_PASS"
+}

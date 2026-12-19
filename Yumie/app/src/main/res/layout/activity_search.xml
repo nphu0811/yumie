@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/searchRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/yumie_cream_bg"
+    android:fitsSystemWindows="true"
+    tools:context=".activities.SearchActivity">
+
+    <!-- 1. Header: Nút Back + EditText tìm kiếm thực sự + icon search + nút Xóa -->
+    <LinearLayout
+        android:id="@+id/layoutSearchHeader"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingEnd="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_sm"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <FrameLayout
+            android:id="@+id/btnSearchBack"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="@string/action_back"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/yumie_text_primary" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutSearchInputBox"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/search_bar_height"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_search_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_base"
+            android:paddingEnd="6dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search"
+                app:tint="@color/yumie_primary_dark" />
+
+            <EditText
+                android:id="@+id/etSearchQuery"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:fontFamily="@font/be_vietnam_pro_regular"
+                android:hint="@string/home_search_hint"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:paddingStart="@dimen/space_md"
+                android:paddingEnd="@dimen/space_sm"
+                android:singleLine="true"
+                android:textColor="@color/yumie_text_primary"
+                android:textColorHint="@color/yumie_text_secondary"
+                android:textSize="14.5sp" />
+
+            <FrameLayout
+                android:id="@+id/btnSearchClear"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/action_clear"
+                android:focusable="true"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_clear"
+                    app:tint="@color/yumie_text_secondary" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Hàng Bộ lọc (CHỈ hiển thị khi ở trạng thái RESULTS; mặc định và đang gõ luôn GONE) -->
+    <LinearLayout
+        android:id="@+id/layoutSearchFilterRow"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_lg"
+        android:paddingEnd="@dimen/space_lg"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutSearchHeader">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSearchFilters"
+            style="@style/Widget.Yumie.Button.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/explore_filter_btn"
+            android:textSize="12.5sp"
+            app:cornerRadius="@dimen/radius_pill"
+            app:icon="@drawable/ic_tune"
+            app:iconPadding="6dp"
+            app:iconSize="16dp" />
+
+        <HorizontalScrollView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupSearchQuick"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipSearchFilterUnder30"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_filter_under_30" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipSearchFilterEasy"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_filter_easy" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipSearchFilterBudget"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_filter_budget" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <!-- Trạng thái A: Mặc định (Lịch sử tìm kiếm + GridView 2 cột đủ 8 danh mục) -->
+    <ScrollView
+        android:id="@+id/scrollSearchDefault"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingBottom="@dimen/space_xl"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutSearchHeader">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Lịch sử tìm kiếm (ẩn khi trống) -->
+            <LinearLayout
+                android:id="@+id/layoutSearchHistorySection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_base"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/space_lg"
+                    android:paddingEnd="@dimen/space_lg"
+                    android:paddingBottom="4dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/search_history_title"
+                        android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+                    <TextView
+                        android:id="@+id/btnSearchHistoryClearAll"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingStart="8dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="4dp"
+                        android:paddingBottom="6dp"
+                        android:text="@string/search_history_clear_all"
+                        android:textAppearance="@style/TextAppearance.Yumie.LabelLarge"
+                        android:textColor="@color/yumie_primary_text_accent" />
+                </LinearLayout>
+
+                <ListView
+                    android:id="@+id/lvSearchHistory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@color/yumie_divider"
+                    android:dividerHeight="1dp"
+                    android:overScrollMode="never"
+                    android:scrollbars="none" />
+            </LinearLayout>
+
+            <!-- Danh mục món ăn (GridView 2 cột đủ 8 danh mục DB) -->
+            <TextView
+                android:id="@+id/tvSearchCategoriesHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_lg"
+                android:layout_marginEnd="@dimen/space_lg"
+                android:text="@string/search_categories_title"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <GridView
+                android:id="@+id/gvSearchCategories"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:clipToPadding="false"
+                android:horizontalSpacing="12dp"
+                android:listSelector="@android:color/transparent"
+                android:numColumns="2"
+                android:overScrollMode="never"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg"
+                android:scrollbars="none"
+                android:stretchMode="columnWidth"
+                android:verticalSpacing="12dp"
+                tools:listitem="@layout/item_category_grid" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Trạng thái B: Gợi ý tìm kiếm động từ dữ liệu thật -->
+    <LinearLayout
+        android:id="@+id/layoutSearchSuggestionsContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/yumie_cream_bg"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutSearchHeader">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_lg"
+            android:paddingTop="@dimen/space_sm"
+            android:paddingEnd="@dimen/space_lg"
+            android:paddingBottom="@dimen/space_xs">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/explore_suggestions_header"
+                android:textAppearance="@style/TextAppearance.Yumie.LabelLarge"
+                android:textColor="@color/yumie_text_secondary" />
+
+            <ProgressBar
+                android:id="@+id/pbSearchSuggestions"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:indeterminateTint="@color/yumie_primary"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvSearchSuggestionsEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/space_lg"
+            android:paddingTop="12dp"
+            android:paddingEnd="@dimen/space_lg"
+            android:text="@string/explore_suggestions_empty"
+            android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
+            android:visibility="gone" />
+
+        <ListView
+            android:id="@+id/lvSearchSuggestions"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:divider="@color/yumie_divider"
+            android:dividerHeight="1dp"
+            android:overScrollMode="never" />
+    </LinearLayout>
+
+    <!-- Trạng thái C: Banner kết quả + ListView kết quả + SwipeRefresh -->
+    <LinearLayout
+        android:id="@+id/layoutSearchModeBanner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_lg"
+        android:layout_marginTop="@dimen/space_sm"
+        android:layout_marginEnd="@dimen/space_lg"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutSearchFilterRow">
+
+        <TextView
+            android:id="@+id/tvSearchModeHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/explore_search_results_header"
+            android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+        <TextView
+            android:id="@+id/tvSearchBannerNotice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_badge_peach"
+            android:paddingStart="10dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="6dp"
+            android:textAppearance="@style/TextAppearance.Yumie.Caption"
+            android:textColor="@color/yumie_primary_text_accent"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeSearchResults"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_xs"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutSearchModeBanner">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <ListView
+                android:id="@+id/lvSearchResults"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="10dp"
+                android:listSelector="@android:color/transparent"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingEnd="@dimen/space_lg"
+                android:paddingBottom="@dimen/space_lg"
+                android:scrollbars="vertical"
+                android:visibility="gone"
+                tools:listitem="@layout/item_recipe_quick" />
+
+            <!-- Loading State (Initial Page 1) -->
+            <LinearLayout
+                android:id="@+id/layoutSearchLoading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_xl"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:indeterminateTint="@color/yumie_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/explore_loading"
+                    android:textAppearance="@style/TextAppearance.Yumie.BodyMedium" />
+            </LinearLayout>
+
+            <!-- Error State -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/layoutSearchError"
+                style="@style/Widget.Yumie.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/space_lg"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:id="@+id/tvSearchErrorMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
+                        android:textColor="@color/yumie_danger_red" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSearchRetry"
+                        style="@style/Widget.Yumie.Button.Primary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:text="@string/home_reload_cta" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Empty Search Results State -->
+            <ScrollView
+                android:id="@+id/layoutSearchEmptyContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="@dimen/space_lg"
+                android:visibility="gone">
+
+                <include
+                    android:id="@+id/includeSearchEmpty"
+                    layout="@layout/layout_explore_empty_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </ScrollView>
+        </FrameLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

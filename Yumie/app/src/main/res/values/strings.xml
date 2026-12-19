@@ -4,7 +4,7 @@
     <string name="app_name">Yumie</string>
     <string name="app_slogan">Không biết nấu gì? Để Yumie chọn giúp!</string>
     <string name="splash_tagline">Góc bếp ấm áp cho bữa cơm mỗi ngày</string>
-    <string name="splash_version">Phiên bản 1.0</string>
+    <string name="splash_version">Phiên bản 1.0.0</string>
 
     <!-- Welcome, Login & Register -->
     <string name="auth_welcome_title">Chào mừng đến với Yumie</string>
@@ -64,6 +64,8 @@
     <!-- Bottom Navigation -->
     <string name="nav_home">Trang chủ</string>
     <string name="nav_explore">Khám phá</string>
+    <string name="nav_community">Cộng đồng</string>
+    <string name="nav_add_recipe">Thêm món</string>
     <string name="nav_favorites">Yêu thích</string>
     <string name="nav_profile">Cá nhân</string>
 
@@ -85,11 +87,18 @@
 
     <!-- Categories -->
     <string name="cat_all">Tất cả</string>
+    <string name="cat_fast_food">Thức ăn nhanh</string>
+    <string name="cat_snack">Ăn vặt</string>
+    <string name="cat_noodles">Bún/Phở/Mì/Cháo</string>
+    <string name="cat_rice">Cơm</string>
+    <string name="cat_vegan">Món chay</string>
+    <string name="cat_nutritious">Món dinh dưỡng</string>
+    <string name="cat_dessert">Tráng miệng</string>
+    <string name="cat_main">Món chính</string>
     <string name="cat_breakfast">Ăn sáng</string>
     <string name="cat_lunch">Ăn trưa</string>
     <string name="cat_dinner">Ăn tối</string>
     <string name="cat_quick">Món ăn nhanh</string>
-    <string name="cat_vegan">Món chay</string>
     <string name="cat_soup">Món canh</string>
 
     <!-- Screen 02: Home -->
@@ -98,29 +107,17 @@
     <string name="home_search_hint">Tìm món ăn, nguyên liệu...</string>
     <string name="home_hero_title">Không biết nấu gì?</string>
     <string name="home_hero_subtitle">Để Yumie chọn giúp!</string>
-    <string name="home_hero_cta">Gợi ý ngay</string>
+    <string name="home_hero_cta">Quay chọn món</string>
     <string name="home_section_categories">Danh mục món ăn</string>
-    <string name="home_section_recommended">Gợi ý cho bạn</string>
+    <string name="home_section_favorites">Món ăn yêu thích</string>
+    <string name="home_favorites_empty">Bạn chưa lưu món ăn yêu thích nào. Nhấn tim món ngon để lưu lại nhé!</string>
     <string name="home_section_quick">Món ngon dưới 30 phút</string>
+    <string name="home_section_meat">Món thịt</string>
+    <string name="home_section_soup">Món canh</string>
+    <string name="home_section_vegan">Món chay thanh đạm</string>
+    <string name="home_section_noodles">Bún/Phở/Mì/Cháo</string>
     <string name="home_quick_badge">Nhanh gọn</string>
 
-    <!-- Screen 03: What To Cook Survey Sheet -->
-    <string name="survey_title">Hôm nay bạn muốn nấu gì?</string>
-    <string name="survey_subtitle">Chọn vài tiêu chí bên dưới để Yumie gợi ý món chuẩn gu nhất nhé!</string>
-    <string name="survey_group_meal">Bữa ăn</string>
-    <string name="survey_meal_morning">Sáng</string>
-    <string name="survey_meal_noon">Trưa</string>
-    <string name="survey_meal_evening">Tối</string>
-    <string name="survey_group_time">Thời gian nấu</string>
-    <string name="survey_time_under_15">Dưới 15 phút</string>
-    <string name="survey_time_15_30">15–30 phút</string>
-    <string name="survey_time_over_30">Trên 30 phút</string>
-    <string name="survey_group_preference">Sở thích</string>
-    <string name="survey_pref_savory">Món mặn</string>
-    <string name="survey_pref_broth">Món nước</string>
-    <string name="survey_pref_vegan">Món chay</string>
-    <string name="survey_pref_anything">Ăn gì cũng được</string>
-    <string name="survey_group_ingredients">Nguyên liệu có sẵn</string>
     <string name="survey_ing_egg">Trứng</string>
     <string name="survey_ing_meat">Thịt</string>
     <string name="survey_ing_fish">Cá</string>
@@ -129,22 +126,6 @@
     <string name="survey_ing_tomato">Cà chua</string>
     <string name="survey_ing_chicken">Thịt gà</string>
     <string name="survey_ing_noodle">Mì / Bún</string>
-    <string name="survey_cta_find">Tìm món cho tui!</string>
-
-    <!-- Screen 04: Recommendation Results -->
-    <string name="results_title">Yumie chọn cho bạn!</string>
-    <string name="results_summary_label">Lựa chọn của bạn</string>
-    <string name="results_summary_meal">Bữa trưa</string>
-    <string name="results_summary_time">15–30 phút</string>
-    <string name="results_summary_pref">Món mặn</string>
-    <string name="results_summary_ing">Trứng, Thịt</string>
-    <string name="results_count">Tìm thấy 4 món phù hợp</string>
-    <string name="results_badge_match">Phù hợp với bạn</string>
-    <string name="results_action_shuffle">Đổi gợi ý</string>
-    <string name="results_match_egg_tomato">Có sẵn: Trứng, Cà chua</string>
-    <string name="results_match_egg">Có sẵn: Trứng</string>
-    <string name="results_match_pork_egg">Có sẵn: Thịt, Trứng</string>
-    <string name="results_match_pork_veggie">Có sẵn: Thịt, Rau</string>
 
     <!-- Screen 05: Recipe Detail -->
     <string name="detail_category_tag">Món mặn truyền thống</string>
@@ -192,28 +173,67 @@
     <string name="step_5_title">Kho liu riu cùng trứng</string>
     <string name="step_5_desc">Hạ lửa nhỏ, cho trứng đã bóc vỏ cùng phần nước mắm còn lại vào kho liu riu 35–40 phút đến khi thịt mềm rục, nước sánh nhẹ. Thêm hành lá và ớt là hoàn thành!</string>
 
-    <!-- Screen 06: Explore / Search -->
+    <!-- Screen 06: Explore / Search / Community -->
     <string name="explore_title">Khám phá món ngon</string>
-    <string name="explore_popular_title">Gợi ý tìm kiếm phổ biến</string>
-    <string name="explore_pop_1">Trứng</string>
-    <string name="explore_pop_2">Thịt kho</string>
-    <string name="explore_pop_3">Canh chua</string>
-    <string name="explore_pop_4">Đậu hũ</string>
-    <string name="explore_pop_5">Phở bò</string>
-    <string name="explore_pop_6">Cơm chiên</string>
+    <string name="explore_all_recipes_header">Tất cả món ăn</string>
+    <string name="explore_filtered_header">Kết quả lọc</string>
+    <string name="explore_feed_header">Bảng tin cộng đồng</string>
+    <string name="explore_feed_subtitle">Công thức Công khai mới nhất do thành viên Yumie chia sẻ</string>
+    <string name="explore_feed_empty_title">Chưa có bài đăng cộng đồng Công khai</string>
+    <string name="explore_feed_empty_desc">Hãy thêm công thức và chọn Công khai hoặc tìm kiếm từ kho món ăn nhé!</string>
+    <string name="explore_suggestions_header">Gợi ý tìm kiếm</string>
+    <string name="explore_suggestions_empty">Không tìm thấy từ khóa phù hợp. Nhấn Tìm trên bàn phím để lọc công thức.</string>
+    <string name="explore_search_results_header">Kết quả tìm kiếm</string>
+    <string name="search_history_title">Lịch sử tìm kiếm</string>
+    <string name="search_history_clear_all">Xóa tất cả</string>
+    <string name="search_history_delete_item">Xóa từ khóa</string>
+    <string name="search_categories_title">Danh mục món ăn</string>
+    <string name="search_category_results_format">Danh mục: %s</string>
+    <string name="community_title">Cộng đồng</string>
+    <string name="community_subtitle">Chia sẻ món ngon mỗi ngày cùng Yumie.</string>
+    <string name="community_empty_title">Chưa có bài đăng cộng đồng.</string>
+    <string name="community_empty_desc">Hãy chia sẻ món ngon đầu tiên cùng Yumie!</string>
+    <string name="community_empty_cta">Thêm món</string>
+    <string name="community_add_recipe_desc">Thêm món chia sẻ cộng đồng</string>
+    <string name="community_loading">Đang tải bảng tin cộng đồng...</string>
+    <string name="community_view_recipe">Xem công thức</string>
+    <string name="explore_filter_btn">Bộ lọc</string>
     <string name="explore_filter_under_30">Dưới 30 phút</string>
     <string name="explore_filter_easy">Độ khó: Dễ</string>
     <string name="explore_filter_budget">Tiết kiệm</string>
-    <string name="explore_filter_has_image">Có ảnh</string>
+    <string name="explore_load_more">Đang tải thêm...</string>
+    <string name="explore_load_more_error">Không tải được trang tiếp theo.</string>
+    <string name="explore_load_more_retry">Thử lại</string>
+    <string name="explore_no_more">Đã hiển thị hết danh sách.</string>
     <string name="explore_results_header">Tất cả công thức</string>
     <string name="explore_results_count">Đang tải...</string>
     <string name="explore_loading">Đang tải danh sách công thức...</string>
-    <string name="explore_db_empty_title">Kho công thức chưa có món nào</string>
-    <string name="explore_db_empty_desc">Hãy thử tải lại dữ liệu từ Supabase hoặc thêm công thức mới.</string>
+    <string name="explore_db_empty_title">Chưa có món ăn nào hiển thị</string>
+    <string name="explore_db_empty_desc">Hãy kéo xuống để tải lại hoặc tìm kiếm công thức khác.</string>
     <string name="explore_empty_title">Chưa tìm thấy món phù hợp</string>
     <string name="explore_empty_desc">Thử tìm bằng nguyên liệu quen thuộc như trứng, đậu hũ, thịt gà hoặc bỏ bớt bộ lọc nhé!</string>
     <string name="explore_empty_action_clear">Xóa bộ lọc</string>
-    <string name="explore_empty_action_suggest">Nhờ Yumie gợi ý</string>
+    <string name="explore_empty_action_suggest">Quay chọn món</string>
+
+    <!-- Screen 06B: Advanced Filter Activity -->
+    <string name="filter_title">Bộ lọc công thức</string>
+    <string name="filter_group_category">Danh mục món ăn</string>
+    <string name="filter_group_time">Thời gian nấu</string>
+    <string name="filter_time_all">Mọi thời gian</string>
+    <string name="filter_time_under_30">Dưới 30 phút</string>
+    <string name="filter_time_30_60">30 – 60 phút</string>
+    <string name="filter_time_over_60">Trên 60 phút</string>
+    <string name="filter_group_difficulty">Độ khó</string>
+    <string name="filter_diff_all">Mọi độ khó</string>
+    <string name="filter_group_cost">Chi phí dự kiến</string>
+    <string name="filter_cost_all">Mọi mức chi phí</string>
+    <string name="filter_cost_low">Tiết kiệm</string>
+    <string name="filter_cost_medium">Vừa phải</string>
+    <string name="filter_cost_high">Khá cao</string>
+    <string name="filter_group_ingredient">Nhóm nguyên liệu / Loại món</string>
+    <string name="filter_ing_all">Tất cả nguyên liệu</string>
+    <string name="filter_reset">Đặt lại</string>
+    <string name="filter_confirm">Xác nhận</string>
 
     <!-- Screen 07: Favorites -->
     <string name="favorites_title">Món tui mê</string>
@@ -237,13 +257,42 @@
     <string name="profile_my_recipes_title">Công thức của tôi</string>
     <string name="profile_my_recipes_count">3 món</string>
     <string name="profile_menu_my_recipes">Công thức của tôi</string>
-    <string name="profile_menu_my_recipes_sub">Quản lý bản nháp, chờ duyệt và món đã đăng</string>
+    <string name="profile_menu_my_recipes_sub">Xem và quản lý các món Công khai, Riêng tư và Bản nháp</string>
     <string name="profile_menu_add_recipe">Thêm món ăn mới</string>
     <string name="profile_menu_add_recipe_sub">Tự tạo công thức chuẩn vị của bạn</string>
-    <string name="profile_menu_settings">Cài đặt</string>
-    <string name="profile_menu_settings_sub">Giao diện, thông báo, ngôn ngữ</string>
-    <string name="profile_menu_about">Giới thiệu Yumie</string>
-    <string name="profile_menu_about_sub">Phiên bản 1.0 • Không biết nấu gì? Để Yumie chọn giúp!</string>
+    <string name="profile_menu_account_info">Thông tin tài khoản</string>
+    <string name="profile_menu_account_info_sub">Tên hiển thị, SĐT, ngày sinh, đăng xuất</string>
+    <string name="profile_menu_theme">Giao diện</string>
+    <string name="profile_menu_theme_sub">Chuyển đổi chế độ Sáng / Tối</string>
+    <string name="profile_language_dialog_title">Cài đặt ngôn ngữ</string>
+    <string name="profile_language_vi">Tiếng Việt</string>
+    <string name="profile_language_confirm">Xác nhận</string>
+    <string name="profile_footer_version_prefix">Yumie - Phiên bản %s</string>
+
+    <!-- Account Info Activity -->
+    <string name="account_info_title">Thông tin tài khoản</string>
+    <string name="account_label_name">Tên hiển thị</string>
+    <string name="account_label_email">Email đăng nhập (chỉ đọc)</string>
+    <string name="account_label_phone">Số điện thoại (tùy chọn)</string>
+    <string name="account_hint_phone">VD: 0901234567</string>
+    <string name="account_label_birth_date">Ngày sinh (tùy chọn)</string>
+    <string name="account_hint_birth_date">YYYY-MM-DD (VD: 1998-05-20)</string>
+    <string name="account_btn_delete">Xóa tài khoản</string>
+    <string name="account_btn_update">Cập nhật thông tin</string>
+    <string name="account_btn_logout">Đăng xuất</string>
+    <string name="account_update_confirm_title">Cập nhật thông tin</string>
+    <string name="account_update_confirm_msg">Bạn có chắc chắn muốn lưu thay đổi thông tin tài khoản?</string>
+    <string name="account_logout_confirm_title">Đăng xuất</string>
+    <string name="account_logout_confirm_msg">Bạn có muốn đăng xuất khỏi tài khoản Yumie trên thiết bị này?</string>
+    <string name="account_delete_confirm_title">Xóa vĩnh viễn tài khoản?</string>
+    <string name="account_delete_confirm_msg">Hành động này sẽ xóa toàn bộ công thức, ảnh món ăn và danh sách yêu thích của bạn trên Yumie. Thao tác không thể hoàn tác. Bạn chắc chắn muốn tiếp tục?</string>
+    <string name="common_yes">Có</string>
+    <string name="common_no">Không</string>
+
+    <!-- My Recipes Grid Activity -->
+    <string name="my_recipes_title">Công thức của tôi</string>
+    <string name="my_recipes_empty_title">Bạn chưa có công thức cá nhân nào</string>
+    <string name="my_recipes_empty_desc">Nhấn nút + để tạo món ăn đầu tiên, lưu Riêng tư hoặc chia sẻ Công khai với cộng đồng Yumie!</string>
 
     <!-- Screen 08B: Add / Edit Recipe Form -->
     <string name="form_title_add">Thêm công thức mới</string>
@@ -323,13 +372,85 @@
     <string name="profile_logout_loading">Đang đăng xuất...</string>
     <string name="favorites_loading">Đang tải danh sách yêu thích...</string>
     <string name="favorites_count_format">%d món</string>
-    <string name="favorites_unavailable_notice">Có %d món đã lưu hiện không còn khả dụng hoặc đang chờ duyệt.</string>
+    <string name="favorites_unavailable_notice">Có %d món đã lưu hiện không còn khả dụng hoặc đã chuyển Riêng tư.</string>
     <string name="favorites_added_toast">Đã thêm vào Yêu thích.</string>
     <string name="favorites_removed_toast">Đã bỏ khỏi Yêu thích.</string>
     <string name="favorites_toggle_busy">Đang cập nhật, vui lòng chờ giây lát...</string>
     <string name="profile_stat_recipes">Công thức</string>
     <string name="profile_stat_favorites">Yêu thích</string>
     <string name="form_title_edit">Chỉnh sửa công thức</string>
+    <string name="form_visibility_label">Quyền hiển thị</string>
+    <string name="form_visibility_private">Riêng tư (chỉ mình tôi)</string>
+    <string name="form_visibility_public">Công khai (cộng đồng)</string>
     <string name="form_cta_save_draft">Lưu nháp</string>
-    <string name="form_cta_submit_pending">Gửi duyệt</string>
+    <string name="form_cta_save_complete">Lưu công thức</string>
+    <string name="form_cta_submit_pending">Lưu công thức</string>
+    <string name="account_delete_reauth_choose_title">Chọn phương thức xác thực lại</string>
+    <string name="account_delete_reauth_choose_password">Xác nhận bằng mật khẩu</string>
+    <string name="account_delete_reauth_choose_google">Xác nhận bằng tài khoản Google</string>
+    <string name="account_delete_reauth_password_title">Xác thực lại mật khẩu</string>
+    <string name="account_delete_reauth_password_hint">Nhập mật khẩu tài khoản hiện tại</string>
+    <string name="account_delete_reauth_password_empty">Vui lòng nhập mật khẩu để tiếp tục xóa tài khoản.</string>
+    <string name="account_delete_reauth_confirm_btn">Xác nhận xóa vĩnh viễn</string>
+    <string name="account_delete_reauth_no_provider">Không xác định được phương thức xác thực lại cho tài khoản này.</string>
+    <string name="account_delete_reauth_failed_title">Xác thực lại chưa thành công</string>
+    <string name="account_delete_reauth_retry_btn">Xác thực lại</string>
+    <string name="account_delete_incomplete_title">Chưa hoàn tất xóa tài khoản</string>
+    <string name="account_delete_retry_btn">Thử lại</string>
+
+    <!-- Phase 9.2.2: Recipe Wheel (Vòng quay Yumie) -->
+    <string name="wheel_title">Vòng quay Yumie</string>
+    <string name="wheel_subtitle">Hôm nay ăn gì? Để Yumie chọn giúp!</string>
+    <string name="wheel_mode_auto">Tự động</string>
+    <string name="wheel_mode_custom">Tùy chỉnh</string>
+    <string name="wheel_btn_spin">Quay ngay</string>
+    <string name="wheel_btn_spinning">Đang quay...</string>
+    <string name="wheel_btn_refresh_list">Làm mới danh sách</string>
+    <string name="wheel_btn_customize_list">Tùy chỉnh danh sách (%d)</string>
+    <string name="wheel_btn_pick_custom_empty">Chọn món cho vòng quay</string>
+    <string name="wheel_info_auto_count">Đang quay ngẫu nhiên %d món công khai</string>
+    <string name="wheel_info_custom_count">Đang dùng danh sách tùy chỉnh (%d món)</string>
+    <string name="wheel_info_custom_need_more">Chọn ít nhất 2 món để bắt đầu quay (tối đa 8 món)</string>
+    <string name="wheel_loading">Đang chuẩn bị món ngon cho vòng quay…</string>
+    <string name="wheel_empty_title">Chưa đủ món cho vòng quay</string>
+    <string name="wheel_empty_desc">Cần ít nhất 2 món công khai để quay ngẫu nhiên.</string>
+    <string name="wheel_custom_empty_title">Danh sách tùy chỉnh chưa đủ món</string>
+    <string name="wheel_custom_empty_desc">Hãy chọn từ 2 đến 8 món yêu thích hoặc công khai để tạo vòng quay riêng.</string>
+    <string name="wheel_error_title">Không thể tải danh sách món</string>
+    <string name="wheel_retry">Thử lại</string>
+    <string name="wheel_toast_custom_removed">Một số món tùy chỉnh đã chuyển riêng tư hoặc không còn khả dụng.</string>
+    <string name="wheel_picker_title">Tùy chỉnh vòng quay</string>
+    <string name="wheel_picker_subtitle">Chọn từ 2 đến 8 món để quay</string>
+    <string name="wheel_picker_search_hint">Tìm tên món hoặc nguyên liệu…</string>
+    <string name="wheel_picker_tab_favorites">Món yêu thích</string>
+    <string name="wheel_picker_tab_all">Tất cả món ăn</string>
+    <string name="wheel_picker_selected_count">Đã chọn: %1$d/8</string>
+    <string name="wheel_picker_confirm">Xác nhận</string>
+    <string name="wheel_picker_cancel">Hủy</string>
+    <string name="wheel_picker_min_toast">Vui lòng chọn ít nhất 2 món ăn.</string>
+    <string name="wheel_picker_max_toast">Chỉ được chọn tối đa 8 món ăn.</string>
+    <string name="wheel_picker_empty_favorites">Bạn chưa có món yêu thích khả dụng nào.</string>
+    <string name="wheel_picker_empty_all">Không tìm thấy món phù hợp.</string>
+    <string name="wheel_result_badge">Yumie đã chọn!</string>
+    <string name="wheel_result_view_recipe">Xem công thức</string>
+    <string name="wheel_result_spin_again">Quay lại</string>
+    <string name="wheel_result_refresh_auto">Đổi nhóm món khác</string>
+    <string name="wheel_result_edit_custom">Chọn món khác</string>
+
+    <!-- Phase 9.2.3: User Avatar Management -->
+    <string name="avatar_dialog_title">Ảnh đại diện</string>
+    <string name="avatar_public_notice">Ảnh đại diện có thể được hiển thị cho các thành viên khác tại Cộng đồng. Không bắt buộc sử dụng ảnh khuôn mặt thật.</string>
+    <string name="avatar_option_choose">Chọn ảnh từ thư viện</string>
+    <string name="avatar_option_remove">Xóa ảnh đại diện</string>
+    <string name="avatar_remove_confirm_title">Xóa ảnh đại diện?</string>
+    <string name="avatar_remove_confirm_msg">Hồ sơ sẽ quay về ảnh đại diện mặc định.</string>
+    <string name="avatar_remove_confirm_btn">Xóa ảnh</string>
+    <string name="avatar_crop_title">Căn chỉnh ảnh đại diện</string>
+    <string name="avatar_crop_hint">Kéo hoặc chụm hai ngón tay để căn vuông khung ảnh</string>
+    <string name="avatar_uploading">Đang tải ảnh đại diện lên…</string>
+    <string name="avatar_removing">Đang xóa ảnh đại diện…</string>
+    <string name="avatar_action_save">Lưu</string>
+    <string name="avatar_action_cancel">Hủy</string>
+    <string name="avatar_invalid_image">Không thể đọc ảnh đã chọn. Vui lòng thử ảnh JPEG, PNG hoặc WebP khác.</string>
+    <string name="avatar_too_large_after_compress">Ảnh sau khi nén vẫn vượt quá 2 MB. Vui lòng chọn ảnh khác.</string>
 </resources>

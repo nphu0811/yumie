@@ -13,11 +13,12 @@
   'use strict';
 
   const PAGE_SIZE = 6;
-  const VALID_STATUSES = ['all', 'published', 'pending', 'draft', 'rejected'];
+  const VALID_STATUSES = ['all', 'published', 'draft'];
 
   const state = {
     search: '',
     status: 'all',
+    category: 'all',
     dishType: 'all',
     difficulty: 'all',
     page: 1,
@@ -164,6 +165,7 @@
     const quickTabs = document.querySelectorAll('[data-status-tab]');
     const searchInput = document.getElementById('recipe-search-input');
     const statusSelect = document.getElementById('filter-status');
+    const categorySelect = document.getElementById('filter-category');
     const dishTypeSelect = document.getElementById('filter-dish-type');
     const difficultySelect = document.getElementById('filter-difficulty');
     const resetBtn = document.getElementById('reset-filters-btn');
@@ -225,6 +227,13 @@
         const tag = document.createElement('span');
         tag.className = 'filter-tag';
         tag.textContent = 'Trạng thái: ' + window.YumieRecipeDao.getStatusMeta(state.status).label;
+        activeTagsEl.appendChild(tag);
+      }
+
+      if (state.category !== 'all') {
+        const tag = document.createElement('span');
+        tag.className = 'filter-tag';
+        tag.textContent = 'Danh mục: ' + window.YumieRecipeDao.getCategoryLabel(state.category);
         activeTagsEl.appendChild(tag);
       }
 
@@ -306,9 +315,10 @@
 
       const dishSub = document.createElement('div');
       dishSub.className = 'dish-sub';
+      const categoryLabel = recipe.category ? window.YumieRecipeDao.getCategoryLabel(recipe.category) : null;
       const mealLabel = window.YumieRecipeDao.getMealTypesLabel(recipe.meal_types);
       const servingsPart = recipe.servings ? (recipe.servings + ' khẩu phần') : 'Chưa rõ khẩu phần';
-      dishSub.textContent = mealLabel + ' · ' + servingsPart;
+      dishSub.textContent = (categoryLabel ? categoryLabel + ' · ' : '') + mealLabel + ' · ' + servingsPart;
       dishInfo.appendChild(dishSub);
 
       dishCell.appendChild(dishInfo);
@@ -385,20 +395,22 @@
       viewBtn.setAttribute('data-recipe-view', recipe.id);
       viewBtn.textContent = 'Xem';
 
-      const editLink = document.createElement('a');
-      editLink.className = 'action-btn';
-      editLink.href = './recipe-form.html?id=' + encodeURIComponent(recipe.id);
-      editLink.textContent = 'Sửa';
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'action-btn action-btn--delete';
-      delBtn.setAttribute('data-recipe-delete', recipe.id);
-      delBtn.textContent = 'Xóa';
-
       actionsDiv.appendChild(viewBtn);
-      actionsDiv.appendChild(editLink);
-      actionsDiv.appendChild(delBtn);
+      if (recipe.source_type === 'wiki') {
+        const editLink = document.createElement('a');
+        editLink.className = 'action-btn';
+        editLink.href = './recipe-form.html?id=' + encodeURIComponent(recipe.id);
+        editLink.textContent = 'Sửa';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'action-btn action-btn--delete';
+        delBtn.setAttribute('data-recipe-delete', recipe.id);
+        delBtn.textContent = 'Xóa';
+
+        actionsDiv.appendChild(editLink);
+        actionsDiv.appendChild(delBtn);
+      }
       tdActions.appendChild(actionsDiv);
       tr.appendChild(tdActions);
 
@@ -406,7 +418,7 @@
     }
 
     async function refreshStatusCounts() {
-      const countsResult = await window.YumieRecipeDao.getRecipeStatusCounts();
+      const countsResult = await window.YumieRecipeDao.getRecipeStatusCounts('wiki');
       if (countsResult.error) {
         await checkAndHandleAuthFailure(countsResult.error);
         return;
@@ -441,8 +453,10 @@
       apiErrorBanner.hidden = true;
 
       const listResult = await window.YumieRecipeDao.getRecipes({
+        sourceType: 'wiki',
         search: state.search,
         status: state.status,
+        category: state.category,
         dishType: state.dishType,
         difficulty: state.difficulty,
         page: state.page,
@@ -479,6 +493,7 @@
       const hasFilter =
         Boolean(state.search.trim()) ||
         state.status !== 'all' ||
+        state.category !== 'all' ||
         state.dishType !== 'all' ||
         state.difficulty !== 'all';
 
@@ -547,6 +562,7 @@
         drawerTitle.textContent = recipe.title || 'Chi tiết công thức';
       }
       if (drawerEditBtn) {
+        drawerEditBtn.hidden = recipe.source_type !== 'wiki';
         drawerEditBtn.href = './recipe-form.html?id=' + encodeURIComponent(recipe.id);
       }
 
@@ -635,6 +651,27 @@
         srcLink.style.fontSize = 'var(--text-xs)';
         srcLink.textContent = recipe.source_url.trim();
         metaSection.appendChild(srcLink);
+      }
+
+      if (recipe.image_author || recipe.image_license || isSafeHttpUrl(recipe.image_source_url)) {
+        const imgAttrP = document.createElement('p');
+        imgAttrP.className = 'section-caption';
+        imgAttrP.style.marginTop = '8px';
+        imgAttrP.textContent =
+          'Nguồn ảnh: ' +
+          (recipe.image_author ? ('Tác giả: ' + recipe.image_author) : 'Wikimedia / Mở') +
+          (recipe.image_license ? (' · Giấy phép ảnh: ' + recipe.image_license) : '');
+        metaSection.appendChild(imgAttrP);
+
+        if (isSafeHttpUrl(recipe.image_source_url)) {
+          const imgSrcLink = document.createElement('a');
+          imgSrcLink.href = recipe.image_source_url.trim();
+          imgSrcLink.target = '_blank';
+          imgSrcLink.rel = 'noopener noreferrer';
+          imgSrcLink.style.fontSize = 'var(--text-xs)';
+          imgSrcLink.textContent = recipe.image_source_url.trim();
+          metaSection.appendChild(imgSrcLink);
+        }
       }
       drawerBody.appendChild(metaSection);
 
@@ -815,12 +852,14 @@
     function resetAllFilters() {
       state.search = '';
       state.status = 'all';
+      state.category = 'all';
       state.dishType = 'all';
       state.difficulty = 'all';
       state.page = 1;
 
       searchInput.value = '';
       statusSelect.value = 'all';
+      if (categorySelect) categorySelect.value = 'all';
       dishTypeSelect.value = 'all';
       difficultySelect.value = 'all';
       loadRecipesFromSupabase();
@@ -843,6 +882,14 @@
       state.page = 1;
       loadRecipesFromSupabase();
     });
+
+    if (categorySelect) {
+      categorySelect.addEventListener('change', function () {
+        state.category = categorySelect.value;
+        state.page = 1;
+        loadRecipesFromSupabase();
+      });
+    }
 
     dishTypeSelect.addEventListener('change', function () {
       state.dishType = dishTypeSelect.value;

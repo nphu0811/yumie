@@ -19,7 +19,7 @@ import static org.junit.Assert.assertTrue;
  */
 public class AddEditValidationTest {
 
-    private RecipeFormValidator.RecipeFormInput buildValidPendingInput() {
+    private RecipeFormValidator.RecipeFormInput buildValidPublishedInput() {
         RecipeFormValidator.RecipeFormInput input = new RecipeFormValidator.RecipeFormInput();
         input.title = "Trứng chiên hành";
         input.prepMinutes = 5;
@@ -27,9 +27,11 @@ public class AddEditValidationTest {
         input.servings = 2;
         input.difficulty = "de";
         input.dishType = "mon_man";
+        input.category = "mon_chinh";
+        input.visibility = "private";
         input.mealTypes = new ArrayList<>(Collections.singletonList("sang"));
         input.costLevel = "thap";
-        input.targetStatus = "pending";
+        input.targetStatus = "published";
         input.ingredients.add(new RecipeFormValidator.IngredientInput(
                 "aaaaaaaa-0000-4000-8000-000000000001", "Trứng gà", "trung", "3 quả", "", false
         ));
@@ -40,12 +42,12 @@ public class AddEditValidationTest {
     }
 
     @Test
-    public void validate_pendingRequiresAtLeastOneIngredientAndStep() {
-        RecipeFormValidator.RecipeFormInput missingIng = buildValidPendingInput();
+    public void validate_publishedRequiresAtLeastOneIngredientAndStep() {
+        RecipeFormValidator.RecipeFormInput missingIng = buildValidPublishedInput();
         missingIng.ingredients.clear();
         assertFalse(RecipeFormValidator.validate(missingIng).valid);
 
-        RecipeFormValidator.RecipeFormInput missingStep = buildValidPendingInput();
+        RecipeFormValidator.RecipeFormInput missingStep = buildValidPublishedInput();
         missingStep.steps.clear();
         assertFalse(RecipeFormValidator.validate(missingStep).valid);
 
@@ -56,36 +58,54 @@ public class AddEditValidationTest {
 
     @Test
     public void validate_enforcesSchemaV2BoundsAndStepMinLength() {
-        RecipeFormValidator.RecipeFormInput badStep = buildValidPendingInput();
+        RecipeFormValidator.RecipeFormInput badStep = buildValidPublishedInput();
         badStep.steps.set(0, new RecipeFormValidator.StepInput("Ngắn", "Quá ngắn"));
         assertFalse(RecipeFormValidator.validate(badStep).valid);
 
-        RecipeFormValidator.RecipeFormInput badPrep = buildValidPendingInput();
+        RecipeFormValidator.RecipeFormInput badPrep = buildValidPublishedInput();
         badPrep.prepMinutes = 481;
         assertFalse(RecipeFormValidator.validate(badPrep).valid);
 
-        RecipeFormValidator.RecipeFormInput badCook = buildValidPendingInput();
+        RecipeFormValidator.RecipeFormInput badCook = buildValidPublishedInput();
         badCook.cookMinutes = 1441;
         assertFalse(RecipeFormValidator.validate(badCook).valid);
 
-        RecipeFormValidator.RecipeFormInput badServings = buildValidPendingInput();
+        RecipeFormValidator.RecipeFormInput badServings = buildValidPublishedInput();
         badServings.servings = 31;
         assertFalse(RecipeFormValidator.validate(badServings).valid);
 
-        RecipeFormValidator.RecipeFormInput forbiddenPublished = buildValidPendingInput();
-        forbiddenPublished.targetStatus = "published";
-        assertFalse(RecipeFormValidator.validate(forbiddenPublished).valid);
+        RecipeFormValidator.RecipeFormInput validPublishedPublic = buildValidPublishedInput();
+        validPublishedPublic.targetStatus = "published";
+        validPublishedPublic.visibility = "public";
+        assertTrue(RecipeFormValidator.validate(validPublishedPublic).valid);
+
+        RecipeFormValidator.RecipeFormInput badStatus = buildValidPublishedInput();
+        badStatus.targetStatus = "removed";
+        assertFalse(RecipeFormValidator.validate(badStatus).valid);
+
+        RecipeFormValidator.RecipeFormInput badCategory = buildValidPublishedInput();
+        badCategory.category = "khong_ton_tai";
+        assertFalse(RecipeFormValidator.validate(badCategory).valid);
     }
 
     @Test
     public void buildUserSaveRpcBody_neverIncludesGeneratedTotalMinutes() throws Exception {
-        RecipeFormValidator.RecipeFormInput input = buildValidPendingInput();
+        RecipeFormValidator.RecipeFormInput input = buildValidPublishedInput();
         JSONObject rpcBody = RecipeDAO.buildUserSaveRpcBody(input);
         assertFalse(rpcBody.has("total_minutes"));
         assertFalse(rpcBody.has("p_total_minutes"));
-        assertEquals("pending", rpcBody.getString("p_status"));
+        assertEquals("published", rpcBody.getString("p_status"));
+        assertEquals("private", rpcBody.getString("p_visibility"));
+        assertEquals("mon_chinh", rpcBody.getString("p_category"));
         assertEquals(1, rpcBody.getJSONArray("p_ingredients").length());
         assertEquals(1, rpcBody.getJSONArray("p_steps").length());
+
+        // Bản nháp luôn ép p_visibility = private kể cả khi visibility ban đầu là public
+        input.targetStatus = "draft";
+        input.visibility = "public";
+        JSONObject draftBody = RecipeDAO.buildUserSaveRpcBody(input);
+        assertEquals("draft", draftBody.getString("p_status"));
+        assertEquals("private", draftBody.getString("p_visibility"));
     }
 
     @Test

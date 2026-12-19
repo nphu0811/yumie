@@ -1,0 +1,111 @@
+{
+  "executed_at": "2026-12-09T10:47:00.793Z",
+  "results": {
+    "edge_v3_internal_jwt_and_reconcile_guards": {
+      "status": "PASS",
+      "detail": {
+        "fnNoAuth": 401,
+        "fnBadJwt": 401,
+        "fnAnonRec": 403,
+        "fnUserRec": 403,
+        "fnBadSec": 403
+      }
+    },
+    "013_avatar_owner_isolation_mime_size_and_guards": {
+      "status": "PASS",
+      "detail": {
+        "rejectSvg": 400,
+        "rejectTooBig": 400,
+        "upAv1": 200,
+        "rpcSetAv1": {
+          "avatar_url": "https://piwsivlnxrmxltcdihch.supabase.co/storage/v1/object/authenticated/user-avatars/users/576dbf3f-42c2-410a-8cc4-ec7743e8482b/7570e075-feb0-4cc8-8227-24a8a268ecfc.png",
+          "avatar_customized": true
+        },
+        "peerWriteA": 400,
+        "peerSpoofUrl": 403,
+        "ownEvilUrl": 400,
+        "anonReadAv1": 400,
+        "ownReadAv1": 200,
+        "peerReadBeforePub": 400,
+        "delActiveAv1": 400
+      }
+    },
+    "013_avatar_community_sync_replace_remove_and_orphan_cleanup": {
+      "status": "PASS",
+      "detail": {
+        "peerReadAfterPub": 200,
+        "delOldAv1": 1,
+        "peerReadOldAv1": 400,
+        "rpcDelAv2": {
+          "avatar_url": null,
+          "avatar_customized": true
+        },
+        "delAv2AfterReset": 1,
+        "cleanOrphan": 1
+      }
+    },
+    "013_google_login_non_overwrite_preserved": {
+      "status": "PASS",
+      "detail": {
+        "gProfBefore": {
+          "avatar_url": "https://lh3.googleusercontent.com/initial-google.png",
+          "avatar_customized": false
+        },
+        "aProfAfterOAuth": {
+          "avatar_url": null,
+          "avatar_customized": true
+        },
+        "gProfAfterOAuth": {
+          "avatar_url": "https://piwsivlnxrmxltcdihch.supabase.co/storage/v1/object/authenticated/user-avatars/users/cdaa2050-157a-44e6-ab04-abc111b296d3/4a36a669-0a43-4990-9736-25f751a03498.png",
+          "avatar_customized": true
+        }
+      }
+    },
+    "phase8_9_public_to_private_and_admin_hidden": {
+      "status": "PASS",
+      "detail": {
+        "privSave": 200,
+        "adminReadPrivLen": 0,
+        "peerReadPrivImg": 400
+      }
+    },
+    "013_delete_account_with_avatar_and_stale_jwt_blocked": {
+      "status": "PASS",
+      "detail": {
+        "delRes": {
+          "deleted": true,
+          "user_id": "90f486f3-ec24-43c8-a248-7c27e2020e3b",
+          "removed_private_images": 1,
+          "removed_legacy_images": 0,
+          "removed_avatar_images": 1
+        },
+        "avLeft": 0,
+        "recLeft": 0,
+        "staleAvUpload": 400,
+        "staleRecUpload": 400,
+        "authUserGone": 404
+      }
+    },
+    "013_server_reconciliation_cleans_interrupted_avatar": {
+      "status": "PASS",
+      "detail": {
+        "reconcileRes": {
+          "reconciled": true,
+          "inspected_count": 1,
+          "reconciled_count": 1,
+          "reconciled_user_ids": [
+            "60210898-810c-4f0d-bc88-21dc54221525"
+          ],
+          "failed_count": 0
+        },
+        "recAvAfter": 0,
+        "recJobCheck": {
+          "status": "completed",
+          "stage": "completed",
+          "completed_total": 18
+        }
+      }
+    }
+  },
+  "overall": "LIVE_PHASE923_924_CLOUD_E2E_PASS"
+}

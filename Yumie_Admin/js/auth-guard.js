@@ -61,7 +61,7 @@
     if (page === 'recipes') return 'pages/recipes.html' + search;
     if (page === 'recipe-form') return 'pages/recipe-form.html' + search;
     if (page === 'ingredients') return 'pages/ingredients.html' + search;
-    if (page === 'approvals') return 'pages/approvals.html' + search;
+    if (page === 'community') return 'pages/community.html' + search;
     if (page === 'users') return 'pages/users.html' + search;
     return 'index.html';
   }

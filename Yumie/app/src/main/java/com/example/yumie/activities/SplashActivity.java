@@ -56,6 +56,7 @@ import com.example.yumie.R;
 import com.example.yumie.dao.AuthDAO;
 import com.example.yumie.dao.ProfileDAO;
 import com.example.yumie.models.User;
+import com.example.yumie.network.PicassoHelper;
 import com.example.yumie.network.SupabaseConfig;
 import com.example.yumie.utils.AuthOAuthHelper;
 import com.example.yumie.utils.SessionHelper;
@@ -838,6 +839,7 @@ public class SplashActivity extends AppCompatActivity {
             }
             return;
         }
+        PicassoHelper.clearPrivateImageCache(this);
         loadProfileAndEnterMain(fromPasswordForm);
     }
 

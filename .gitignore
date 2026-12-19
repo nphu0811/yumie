@@ -5,6 +5,8 @@
 **/.idea/
 **/node_modules/
 *.zip
+*.apk
+**/.temp/
 *.iml
 .DS_Store
 hs_err_pid*.log

@@ -1,0 +1,123 @@
+{
+  "executed_at": "2026-12-08T13:38:11.677Z",
+  "phase": "9.2.1",
+  "results": {
+    "nav_four_tabs_without_add_tab": {
+      "status": "PASS",
+      "detail": {
+        "tabsPresent": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "oldAddTabAbsent": true
+      }
+    },
+    "community_empty_state_and_add_back_preserves_tab": {
+      "status": "PASS",
+      "detail": {
+        "hasCommTitle": true,
+        "hasEmptyCta": true,
+        "noBottomInAdd": true,
+        "preservedCommunityTab": true
+      }
+    },
+    "explore_restored_default_pagination_filter_and_state_retention": {
+      "status": "PASS",
+      "detail": {
+        "defaultHeader": "Tất cả món ăn",
+        "firstPageCount": 5,
+        "scrolledTotalCount": 17,
+        "filteredHeader": "Danh mục: Bún/Phở/Mì/Cháo",
+        "preservedAfterDetail": true
+      }
+    },
+    "home_search_non_editable_no_filter_and_horizontal_favorites_grid": {
+      "status": "PASS",
+      "detail": {
+        "homeSearchNonEditable": true,
+        "homeFilterRemoved": true,
+        "initialVisibleCards": 2,
+        "uniformWidthDiffPx": 0,
+        "swipedUniqueFavTitles": [
+          "Phở gà",
+          "Bún bò Huế",
+          "Bún chả cá Nha Trang"
+        ],
+        "favoritesActivitySyncedCount": 2
+      }
+    },
+    "search_activity_full_state_machine_history_categories_pagination": {
+      "status": "PASS",
+      "detail": {
+        "noBottomInSearch": true,
+        "filterHiddenDefault": true,
+        "categoriesCount": 8,
+        "categories": [
+          "Thức ăn nhanh",
+          "Ăn vặt",
+          "Bún/Phở/Mì/Cháo",
+          "Cơm",
+          "Món chay",
+          "Món dinh dưỡng",
+          "Tráng miệng",
+          "Món chính"
+        ],
+        "suggCount": 6,
+        "hist1": [
+          "Phở bò"
+        ],
+        "histPromoted": [
+          "Phở bò",
+          "bun"
+        ],
+        "dedupedAndPromoted": true,
+        "partialSkipped": true,
+        "afterDeleteOne": 1,
+        "historyHiddenAfterClear": true,
+        "catPaginatedCount": 20
+      }
+    },
+    "community_feed_public_private_photo_sync_and_removal": {
+      "status": "PASS",
+      "detail": {
+        "pickedPhoto": true,
+        "hasPublicB": true,
+        "privateHiddenInComm": true,
+        "hasViewRecipeBtn": true,
+        "privateHiddenInSearch": true,
+        "syncedPubBFavInList": true,
+        "publicARemovedAfterPrivate": true
+      }
+    },
+    "dark_mode_across_refined_screens": {
+      "status": "PASS",
+      "detail": {
+        "nightModeLine": "mStartDreamImmediatelyOnDock=true  mNightMode=1 (no)  mOverrideOn/Off=false/false  mAttentionModeThemeOverlay=1000 mNightModeLocked=true"
+      }
+    },
+    "account_deletion_and_per_account_history_isolation": {
+      "status": "PASS",
+      "detail": {
+        "qaADeletedAuthStatus": 404,
+        "bHistoryLeakedA": false,
+        "fatalCrashes": false
+      }
+    }
+  },
+  "screenshots": [
+    "07_community_empty_light.png",
+    "05_explore_default_light.png",
+    "06_explore_filtered_light.png",
+    "01_home_favorites_horizontal_light.png",
+    "03_search_suggestions_light.png",
+    "04_search_results_filter_light.png",
+    "02_search_default_history_grid_light.png",
+    "08_community_populated_light.png",
+    "09a_dark_home_favorites.png",
+    "09b_dark_explore.png",
+    "09c_dark_community.png",
+    "09d_dark_search_default.png"
+  ]
+}

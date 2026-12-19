@@ -231,6 +231,117 @@ public class FavoriteDAO {
     }
 
     /**
+     * Tải tối đa limit món yêu thích gần nhất cho HomeFragment (không ghi đè cache đầy đủ).
+     */
+    public void loadMyFavoritesPreview(
+            SessionHelper sessionHelper,
+            int limit,
+            Object requestTag,
+            FavoritesListCallback callback
+    ) {
+        if (callback == null) {
+            return;
+        }
+        if (sessionHelper == null || !sessionHelper.hasSavedSession()) {
+            callback.onSessionExpired("Bạn chưa đăng nhập hoặc phiên đã kết thúc.");
+            return;
+        }
+        final int safeLimit = Math.max(1, Math.min(limit, 10));
+        final long startGeneration = sessionHelper.getSessionGeneration();
+        authDAO.ensureValidSession(sessionHelper, new AuthDAO.AuthCallback() {
+            @Override
+            public void onSuccess(AuthDAO.AuthSessionResult result) {
+                if (sessionHelper.getSessionGeneration() != startGeneration
+                        || !sessionHelper.hasSavedSession()) {
+                    return;
+                }
+                fetchFavoritesPreviewInternal(
+                        sessionHelper,
+                        startGeneration,
+                        result.accessToken,
+                        safeLimit,
+                        false,
+                        requestTag,
+                        callback
+                );
+            }
+
+            @Override
+            public void onError(int statusCode, boolean isTemporaryOrNetwork, String errorMessage) {
+                if (sessionHelper.getSessionGeneration() != startGeneration) {
+                    return;
+                }
+                if (!isUnrecoverableSessionError(statusCode, isTemporaryOrNetwork)) {
+                    callback.onError(errorMessage);
+                } else {
+                    sessionHelper.clearSessionIfGenerationMatches(startGeneration);
+                    FavoriteSessionCache.clear();
+                    callback.onSessionExpired(errorMessage);
+                }
+            }
+        });
+    }
+
+    private void fetchFavoritesPreviewInternal(
+            SessionHelper sessionHelper,
+            long expectedGeneration,
+            String accessToken,
+            int safeLimit,
+            boolean alreadyRetriedAfterRefresh,
+            Object requestTag,
+            FavoritesListCallback callback
+    ) {
+        if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+            return;
+        }
+        String userId = sessionHelper.getUserId();
+        if (isBlank(userId) || isBlank(accessToken)) {
+            callback.onSessionExpired("Thông tin phiên không hợp lệ.");
+            return;
+        }
+        String selectParam = "user_id,recipe_id,created_at,recipe:recipes(*)";
+        String url = SupabaseConfig.REST_BASE_URL + "/favorites"
+                + "?select=" + Uri.encode(selectParam, ",():*")
+                + "&user_id=eq." + Uri.encode(userId.trim())
+                + "&order=created_at.desc"
+                + "&limit=" + safeLimit;
+
+        JsonArrayRequest request = new JsonArrayRequest(
+                Request.Method.GET,
+                url,
+                null,
+                response -> {
+                    if (sessionHelper.getSessionGeneration() != expectedGeneration) {
+                        return;
+                    }
+                    try {
+                        FavoritesParseResult parsed = parseFavoritesArray(response);
+                        callback.onSuccess(new FavoritesFetchResult(parsed.availableFavorites, parsed.unavailableCount));
+                    } catch (JSONException e) {
+                        callback.onError("Dữ liệu món yêu thích từ máy chủ không đúng định dạng.");
+                    }
+                },
+                error -> handleAuthAwareError(
+                        sessionHelper,
+                        expectedGeneration,
+                        error,
+                        alreadyRetriedAfterRefresh,
+                        newToken -> fetchFavoritesPreviewInternal(
+                                sessionHelper, expectedGeneration, newToken, safeLimit, true, requestTag, callback
+                        ),
+                        callback::onSessionExpired,
+                        callback::onError
+                )
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return SupabaseConfig.buildUserHeaders(accessToken);
+            }
+        };
+        enqueueRequest(request, requestTag);
+    }
+
+    /**
      * Tải đầy đủ danh sách món ăn yêu thích (kèm bản ghi recipes qua PostgREST embedding).
      */
     public void loadMyFavorites(

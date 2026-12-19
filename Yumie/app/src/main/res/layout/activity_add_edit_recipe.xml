@@ -257,6 +257,89 @@
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- 2b. Danh mục món ăn (category - migration 009) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/form_category_label"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFormCategory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCatMain"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="@string/cat_main" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCatFastFood"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/cat_fast_food" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCatSnack"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/cat_snack" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCatNoodles"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/cat_noodles" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCatRice"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/cat_rice" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCatVegan"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/cat_vegan" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCatNutritious"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/cat_nutritious" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCatDessert"
+                    style="@style/Widget.Yumie.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="@string/cat_dessert" />
+            </com.google.android.material.chip.ChipGroup>
+
             <!-- 3. Bữa ăn phù hợp (multi-select matching meal_types) -->
             <TextView
                 android:layout_width="wrap_content"
@@ -632,6 +715,49 @@
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- 8. Quyền hiển thị (Riêng tư mặc định / Công khai) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/form_visibility_label"
+                android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
+
+            <RadioGroup
+                android:id="@+id/rgFormVisibility"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/rbFormVisPrivate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="@string/form_visibility_private"
+                    android:textColor="@color/yumie_text_primary"
+                    android:textSize="14sp" />
+
+                <RadioButton
+                    android:id="@+id/rbFormVisPublic"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="@string/form_visibility_public"
+                    android:textColor="@color/yumie_text_primary"
+                    android:textSize="14sp" />
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/tvFormVisibilityHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Mặc định công thức mới là Riêng tư. Nếu chọn Lưu nháp, món luôn được lưu riêng tư."
+                android:textAppearance="@style/TextAppearance.Yumie.Caption" />
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
@@ -691,7 +817,7 @@
                 android:layout_height="@dimen/button_primary_height"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1.3"
-                android:text="@string/form_cta_submit_pending" />
+                android:text="@string/form_cta_save_complete" />
         </LinearLayout>
     </LinearLayout>
 

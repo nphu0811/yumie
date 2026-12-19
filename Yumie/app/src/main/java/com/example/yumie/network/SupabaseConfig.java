@@ -15,6 +15,10 @@ public final class SupabaseConfig {
             "sb_publishable_JztEeZY3z_S_5rHZSYYSug_-jmPBqBC";
     public static final String REST_BASE_URL = SUPABASE_URL + "/rest/v1";
     public static final String AUTH_BASE_URL = SUPABASE_URL + "/auth/v1";
+    public static final String FUNCTIONS_BASE_URL = SUPABASE_URL + "/functions/v1";
+    public static final String PUBLIC_RECIPE_IMAGES_BUCKET = "recipe-images";
+    public static final String USER_RECIPE_IMAGES_BUCKET = "user-recipe-images";
+    public static final String USER_AVATARS_BUCKET = "user-avatars";
     public static final String SUPABASE_OAUTH_CALLBACK_URL = AUTH_BASE_URL + "/callback";
     public static final String OAUTH_REDIRECT_SCHEME = "com.example.yumie";
     public static final String OAUTH_REDIRECT_HOST = "auth";

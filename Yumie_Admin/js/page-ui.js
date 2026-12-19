@@ -67,11 +67,19 @@
     container.append(previous, element('span', 'pagination-info', 'Trang ' + page + ' / ' + totalPages), next);
   }
 
-  function renderRecipeDetail(container, recipe) {
+  function renderRecipeDetail(container, recipe, options) {
+    const opts = options || {};
     clear(container);
     container.append(image(recipe.image_url, recipe.title, 'drawer-dish-hero'), badge(recipe.status));
     container.append(element('h3', 'drawer-section-title', recipe.title), element('p', '', recipe.description || 'Chưa có mô tả.'));
-    container.append(element('p', 'section-caption', 'Chủ sở hữu: ' + (recipe.owner_id || 'Nguồn Wiki') + ' · Nguồn: ' + recipe.source_type));
+    const categoryLabel = window.YumieRecipeDao && window.YumieRecipeDao.getCategoryLabel
+      ? window.YumieRecipeDao.getCategoryLabel(recipe.category)
+      : (recipe.category || 'mon_chinh');
+    if (opts.communityMode) {
+      container.append(element('p', 'section-caption', 'Tác giả: ' + (recipe.author_display_name || 'Người dùng Yumie') + ' · Danh mục: ' + categoryLabel));
+    } else {
+      container.append(element('p', 'section-caption', 'Chủ sở hữu: ' + (recipe.owner_id || 'Nguồn Wiki') + ' · Nguồn: ' + recipe.source_type + ' · Danh mục: ' + categoryLabel));
+    }
     container.append(element('p', 'section-caption', 'Chuẩn bị: ' + (recipe.prep_minutes === null ? '—' : recipe.prep_minutes) + ' phút · Nấu: ' + (recipe.cook_minutes === null ? '—' : recipe.cook_minutes) + ' phút'));
     const ingredients = recipe.recipe_ingredients || [];
     const steps = recipe.recipe_steps || [];

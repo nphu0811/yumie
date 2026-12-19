@@ -9,6 +9,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -23,6 +25,7 @@ import com.example.yumie.dao.RecipeDAO;
 import com.example.yumie.models.Recipe;
 import com.example.yumie.models.RecipeStep;
 import com.example.yumie.network.PicassoHelper;
+import com.example.yumie.network.StorageHelper;
 import com.example.yumie.utils.FavoriteSessionCache;
 import com.example.yumie.utils.FavoriteToggleHelper;
 import com.example.yumie.utils.RecipeDisplayHelper;
@@ -47,6 +50,16 @@ public class RecipeDetailActivity extends AppCompatActivity {
     private ImageView ivDetailFavorite;
     private TextView tvDetailCategoryTag;
     private TextView tvDetailTitle;
+    private View layoutDetailAuthorRow;
+    private ImageView ivDetailAuthorAvatar;
+    private TextView tvDetailAuthorName;
+    private TextView tvDetailPublishedAt;
+    private View layoutDetailOwnerCard;
+    private TextView tvDetailOwnerStatusBadge;
+    private TextView tvDetailModerationNote;
+    private MaterialButton btnDetailOwnerEdit;
+    private MaterialButton btnDetailOwnerToggleVisibility;
+    private MaterialButton btnDetailOwnerDelete;
     private TextView tvDetailDescription;
     private TextView tvDetailPrepCook;
     private TextView tvDetailDifficulty;
@@ -80,12 +93,25 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
     private RecipeDAO recipeDAO;
     private FavoriteDAO favoriteDAO;
+    private StorageHelper storageHelper;
     private SessionHelper sessionHelper;
     private RecipeIngredientAdapter ingredientAdapter;
     private RecipeStepAdapter stepAdapter;
     private String recipeId;
     private boolean allowOwnUnpublished = false;
+    private boolean ownerMutationInProgress = false;
     private Recipe currentRecipe;
+
+    private final ActivityResultLauncher<Intent> editRecipeLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == RESULT_OK) {
+                            setResult(RESULT_OK);
+                            loadRecipeDetail();
+                        }
+                    }
+            );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,6 +120,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
         recipeDAO = new RecipeDAO(this);
         favoriteDAO = new FavoriteDAO(this);
+        storageHelper = new StorageHelper(this);
         sessionHelper = new SessionHelper(this);
         recipeId = extractRecipeId();
         allowOwnUnpublished = getIntent() != null
@@ -121,6 +148,9 @@ public class RecipeDetailActivity extends AppCompatActivity {
         if (favoriteDAO != null) {
             favoriteDAO.cancelRequests(REQUEST_TAG);
         }
+        if (storageHelper != null) {
+            storageHelper.cancelRequests(REQUEST_TAG);
+        }
         super.onDestroy();
     }
 
@@ -143,6 +173,16 @@ public class RecipeDetailActivity extends AppCompatActivity {
         ivDetailFavorite = findViewById(R.id.ivDetailFavorite);
         tvDetailCategoryTag = findViewById(R.id.tvDetailCategoryTag);
         tvDetailTitle = findViewById(R.id.tvDetailTitle);
+        layoutDetailAuthorRow = findViewById(R.id.layoutDetailAuthorRow);
+        ivDetailAuthorAvatar = findViewById(R.id.ivDetailAuthorAvatar);
+        tvDetailAuthorName = findViewById(R.id.tvDetailAuthorName);
+        tvDetailPublishedAt = findViewById(R.id.tvDetailPublishedAt);
+        layoutDetailOwnerCard = findViewById(R.id.layoutDetailOwnerCard);
+        tvDetailOwnerStatusBadge = findViewById(R.id.tvDetailOwnerStatusBadge);
+        tvDetailModerationNote = findViewById(R.id.tvDetailModerationNote);
+        btnDetailOwnerEdit = findViewById(R.id.btnDetailOwnerEdit);
+        btnDetailOwnerToggleVisibility = findViewById(R.id.btnDetailOwnerToggleVisibility);
+        btnDetailOwnerDelete = findViewById(R.id.btnDetailOwnerDelete);
         tvDetailDescription = findViewById(R.id.tvDetailDescription);
         tvDetailPrepCook = findViewById(R.id.tvDetailPrepCook);
         tvDetailDifficulty = findViewById(R.id.tvDetailDifficulty);
@@ -390,6 +430,40 @@ public class RecipeDetailActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
+                if (sessionHelper != null && sessionHelper.hasSavedSession()) {
+                    recipeDAO.getMyRecipeById(sessionHelper, recipeId, REQUEST_TAG, new RecipeDAO.UserRecipeDetailCallback() {
+                        @Override
+                        public void onSuccess(Recipe recipe) {
+                            if (isFinishing() || isDestroyed()) {
+                                return;
+                            }
+                            showContentState();
+                            bindRecipe(recipe);
+                        }
+
+                        @Override
+                        public void onNotFound() {
+                            if (!isFinishing() && !isDestroyed()) {
+                                showErrorState(errorMessage);
+                            }
+                        }
+
+                        @Override
+                        public void onSessionExpired(String expiredMsg) {
+                            if (!isFinishing() && !isDestroyed()) {
+                                navigateToLogin(expiredMsg);
+                            }
+                        }
+
+                        @Override
+                        public void onError(String ownerErr) {
+                            if (!isFinishing() && !isDestroyed()) {
+                                showErrorState(errorMessage);
+                            }
+                        }
+                    });
+                    return;
+                }
                 showErrorState(errorMessage);
             }
         });
@@ -397,19 +471,30 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
     private void bindRecipe(Recipe recipe) {
         this.currentRecipe = recipe;
+        String currentUserId = sessionHelper != null && sessionHelper.hasSavedSession()
+                ? sessionHelper.getUserId()
+                : null;
+        boolean isOwner = currentUserId != null
+                && recipe.getOwnerId() != null
+                && currentUserId.equals(recipe.getOwnerId());
         if (btnDetailFavorite != null) {
             boolean isPublished = recipe.getStatus() == null || "published".equals(recipe.getStatus());
-            btnDetailFavorite.setVisibility(isPublished ? View.VISIBLE : View.GONE);
+            boolean canFavorite = isPublished && ("public".equals(recipe.getVisibility()) || isOwner || "wiki".equals(recipe.getSourceType()));
+            btnDetailFavorite.setVisibility(canFavorite ? View.VISIBLE : View.GONE);
         }
         syncFavoriteIcon();
         tvDetailTitle.setText(recipe.getTitle());
         ivDetailHero.setContentDescription(recipe.getTitle());
 
+        String catLabel = RecipeDisplayHelper.getCategoryLabel(recipe.getCategory());
         String dishLabel = RecipeDisplayHelper.getDishTypeLabel(
                 recipe.getDishType(), recipe.isSoup()
         );
         String mealLabel = RecipeDisplayHelper.getPrimaryMealLabel(recipe.getMealTypes());
-        tvDetailCategoryTag.setText(dishLabel + " • " + mealLabel);
+        tvDetailCategoryTag.setText(catLabel + " • " + dishLabel + " • " + mealLabel);
+
+        bindCommunityAuthor(recipe);
+        bindOwnerControls(recipe, isOwner);
 
         String desc = recipe.getDescription();
         if (desc != null && !desc.trim().isEmpty()) {
@@ -442,6 +527,272 @@ public class RecipeDetailActivity extends AppCompatActivity {
         }
 
         bindSourceAttribution(recipe);
+    }
+
+    private void bindCommunityAuthor(Recipe recipe) {
+        if (layoutDetailAuthorRow == null) {
+            return;
+        }
+        if ("user".equals(recipe.getSourceType()) && recipe.isPublicPublished()) {
+            layoutDetailAuthorRow.setVisibility(View.VISIBLE);
+            tvDetailAuthorName.setText(
+                    RecipeDisplayHelper.formatAuthorDisplayName(recipe.getAuthorDisplayName())
+            );
+            tvDetailPublishedAt.setText(
+                    "Chia sẻ ngày " + RecipeDisplayHelper.formatPublishedDateShort(recipe.getPublishedAt())
+            );
+            PicassoHelper.loadAvatarImage(this, recipe.getAuthorAvatarUrl(), ivDetailAuthorAvatar);
+
+            String targetId = recipe.getId();
+            if ((recipe.getAuthorDisplayName() == null || recipe.getAuthorDisplayName().trim().isEmpty())
+                    && targetId != null && !targetId.isEmpty()) {
+                recipeDAO.getPublicRecipeAuthor(targetId, REQUEST_TAG, new RecipeDAO.AuthorCallback() {
+                    @Override
+                    public void onSuccess(String displayName, String avatarUrl) {
+                        if (isFinishing() || isDestroyed()
+                                || currentRecipe == null
+                                || !targetId.equals(currentRecipe.getId())) {
+                            return;
+                        }
+                        currentRecipe.setAuthorDisplayName(displayName);
+                        currentRecipe.setAuthorAvatarUrl(avatarUrl);
+                        tvDetailAuthorName.setText(RecipeDisplayHelper.formatAuthorDisplayName(displayName));
+                        PicassoHelper.loadAvatarImage(
+                                RecipeDetailActivity.this,
+                                avatarUrl,
+                                ivDetailAuthorAvatar
+                        );
+                    }
+
+                    @Override
+                    public void onNotAvailable() {
+                    }
+                });
+            }
+        } else {
+            layoutDetailAuthorRow.setVisibility(View.GONE);
+        }
+    }
+
+    private void bindOwnerControls(Recipe recipe, boolean isOwner) {
+        if (layoutDetailOwnerCard == null) {
+            return;
+        }
+        if (!isOwner) {
+            layoutDetailOwnerCard.setVisibility(View.GONE);
+            return;
+        }
+        layoutDetailOwnerCard.setVisibility(View.VISIBLE);
+        String status = recipe.getStatus() != null ? recipe.getStatus() : "published";
+        String visibility = recipe.getVisibility() != null ? recipe.getVisibility() : "private";
+        tvDetailOwnerStatusBadge.setText(
+                RecipeDisplayHelper.getPrivacyStatusLabel(status, visibility)
+        );
+
+        String modNote = recipe.getModerationNote() != null ? recipe.getModerationNote().trim() : "";
+        if ("removed".equals(status) || !modNote.isEmpty()) {
+            tvDetailModerationNote.setText(
+                    modNote.isEmpty()
+                            ? "Công thức này đã bị quản trị viên gỡ khỏi cộng đồng nên không thể chỉnh sửa hoặc đăng lại Công khai."
+                            : "Thông báo kiểm duyệt: " + modNote
+            );
+            tvDetailModerationNote.setVisibility(View.VISIBLE);
+        } else {
+            tvDetailModerationNote.setVisibility(View.GONE);
+        }
+
+        boolean isRemoved = "removed".equals(status);
+        btnDetailOwnerEdit.setVisibility(isRemoved ? View.GONE : View.VISIBLE);
+        btnDetailOwnerEdit.setEnabled(!ownerMutationInProgress && !isRemoved);
+        btnDetailOwnerEdit.setOnClickListener(v -> {
+            Intent intent = new Intent(RecipeDetailActivity.this, AddEditRecipeActivity.class);
+            intent.putExtra(AddEditRecipeActivity.EXTRA_RECIPE_ID, recipe.getId());
+            editRecipeLauncher.launch(intent);
+        });
+
+        boolean isPublished = "published".equals(status);
+        btnDetailOwnerToggleVisibility.setVisibility(isPublished ? View.VISIBLE : View.GONE);
+        btnDetailOwnerToggleVisibility.setEnabled(!ownerMutationInProgress && isPublished);
+        if (isPublished) {
+            boolean currentlyPublic = "public".equals(visibility);
+            String targetVisibility = currentlyPublic ? "private" : "public";
+            btnDetailOwnerToggleVisibility.setText(
+                    currentlyPublic ? "Chuyển về Riêng tư" : "Chuyển Công khai"
+            );
+            btnDetailOwnerToggleVisibility.setOnClickListener(v ->
+                    confirmToggleVisibility(recipe, targetVisibility)
+            );
+        }
+
+        btnDetailOwnerDelete.setEnabled(!ownerMutationInProgress);
+        btnDetailOwnerDelete.setOnClickListener(v -> confirmDeleteOwnRecipe(recipe));
+    }
+
+    private void confirmToggleVisibility(Recipe recipe, String targetVisibility) {
+        if (ownerMutationInProgress || recipe == null || recipe.getId() == null) {
+            return;
+        }
+        String title = "public".equals(targetVisibility)
+                ? "Chuyển sang Công khai?"
+                : "Chuyển về Riêng tư?";
+        String message = "public".equals(targetVisibility)
+                ? "Công thức sẽ hiển thị trong mục Khám phá để mọi người cùng xem (chỉ hiện tên hiển thị và ảnh đại diện của bạn)."
+                : "Công thức sẽ được ẩn khỏi cộng đồng và chỉ mình bạn xem được.";
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setNegativeButton(R.string.common_no, null)
+                .setPositiveButton(R.string.common_yes, (d, w) -> performToggleVisibility(recipe, targetVisibility))
+                .show();
+    }
+
+    private void performToggleVisibility(Recipe recipe, String targetVisibility) {
+        final long startGen = sessionHelper.getSessionGeneration();
+        ownerMutationInProgress = true;
+        bindOwnerControls(recipe, true);
+
+        recipeDAO.userSetRecipeVisibility(
+                sessionHelper,
+                recipe.getId(),
+                targetVisibility,
+                recipe.getUpdatedAt(),
+                REQUEST_TAG,
+                new RecipeDAO.SaveRecipeCallback() {
+                    @Override
+                    public void onSuccess(RecipeDAO.SaveRecipeResult result) {
+                        ownerMutationInProgress = false;
+                        if (isFinishing() || isDestroyed() || sessionHelper.getSessionGeneration() != startGen) {
+                            return;
+                        }
+                        if ("private".equals(targetVisibility)) {
+                            PicassoHelper.clearPrivateImageCache(RecipeDetailActivity.this);
+                            if (recipe.getImageUrl() != null) {
+                                PicassoHelper.invalidateImage(RecipeDetailActivity.this, recipe.getImageUrl());
+                            }
+                        }
+                        recipe.setVisibility(result.visibility != null ? result.visibility : targetVisibility);
+                        if (result.updatedAt != null) {
+                            recipe.setUpdatedAt(result.updatedAt);
+                        }
+                        if (result.publishedAt != null) {
+                            recipe.setPublishedAt(result.publishedAt);
+                        }
+                        setResult(RESULT_OK);
+                        Toast.makeText(
+                                RecipeDetailActivity.this,
+                                "public".equals(recipe.getVisibility())
+                                        ? "Đã chuyển công thức sang Công khai."
+                                        : "Đã chuyển công thức về Riêng tư.",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                        bindRecipe(recipe);
+                    }
+
+                    @Override
+                    public void onConflict(String errorMessage) {
+                        ownerMutationInProgress = false;
+                        if (!isFinishing() && !isDestroyed()) {
+                            Toast.makeText(RecipeDetailActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                            loadRecipeDetail();
+                        }
+                    }
+
+                    @Override
+                    public void onAmbiguousOutcome(String pendingRecipeId, String errorMessage) {
+                        ownerMutationInProgress = false;
+                        if (!isFinishing() && !isDestroyed()) {
+                            Toast.makeText(RecipeDetailActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                            loadRecipeDetail();
+                        }
+                    }
+
+                    @Override
+                    public void onSessionExpired(String errorMessage) {
+                        ownerMutationInProgress = false;
+                        if (!isFinishing() && !isDestroyed()) {
+                            navigateToLogin(errorMessage);
+                        }
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+                        ownerMutationInProgress = false;
+                        if (!isFinishing() && !isDestroyed()) {
+                            Toast.makeText(RecipeDetailActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                            bindOwnerControls(recipe, true);
+                        }
+                    }
+                }
+        );
+    }
+
+    private void confirmDeleteOwnRecipe(Recipe recipe) {
+        if (ownerMutationInProgress || recipe == null || recipe.getId() == null) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Xóa công thức cá nhân?")
+                .setMessage("Bạn có chắc muốn xóa vĩnh viễn món \"" + recipe.getTitle() + "\"?")
+                .setNegativeButton(R.string.common_no, null)
+                .setPositiveButton(R.string.common_yes, (d, w) -> performDeleteOwnRecipe(recipe))
+                .show();
+    }
+
+    private void performDeleteOwnRecipe(Recipe recipe) {
+        final long startGen = sessionHelper.getSessionGeneration();
+        final String oldImageUrl = recipe.getImageUrl();
+        ownerMutationInProgress = true;
+        bindOwnerControls(recipe, true);
+
+        recipeDAO.deleteMyRecipe(sessionHelper, recipe.getId(), REQUEST_TAG, new RecipeDAO.DeleteRecipeCallback() {
+            @Override
+            public void onSuccess() {
+                ownerMutationInProgress = false;
+                if (isFinishing() || isDestroyed() || sessionHelper.getSessionGeneration() != startGen) {
+                    return;
+                }
+                if (oldImageUrl != null && !oldImageUrl.trim().isEmpty()) {
+                    PicassoHelper.invalidateImage(RecipeDetailActivity.this, oldImageUrl);
+                    String storagePath = StorageHelper.extractStoragePathFromPublicUrl(oldImageUrl);
+                    if (storagePath != null) {
+                        storageHelper.cleanupReplacedUserRecipeImage(
+                                sessionHelper,
+                                storagePath,
+                                REQUEST_TAG,
+                                new StorageHelper.DiscardCallback() {
+                                    @Override
+                                    public void onResult(boolean removed, boolean retainedReferenced, String message) {
+                                    }
+
+                                    @Override
+                                    public void onError(String errorMessage) {
+                                    }
+                                }
+                        );
+                    }
+                }
+                Toast.makeText(RecipeDetailActivity.this, "Đã xóa công thức.", Toast.LENGTH_SHORT).show();
+                setResult(RESULT_OK);
+                finish();
+            }
+
+            @Override
+            public void onSessionExpired(String errorMessage) {
+                ownerMutationInProgress = false;
+                if (!isFinishing() && !isDestroyed()) {
+                    navigateToLogin(errorMessage);
+                }
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                ownerMutationInProgress = false;
+                if (!isFinishing() && !isDestroyed()) {
+                    Toast.makeText(RecipeDetailActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                    bindOwnerControls(recipe, true);
+                }
+            }
+        });
     }
 
     private void bindSourceAttribution(Recipe recipe) {

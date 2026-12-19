@@ -71,7 +71,7 @@
                       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                     </svg>
-                    <span>Quản lý công thức</span>
+                    <span>Kho công thức Wiki</span>
                   </span>
                   <span class="nav-count">—</span>
                 </a>
@@ -83,7 +83,7 @@
                       <path d="M12 20h9"></path>
                       <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
                     </svg>
-                    <span>Soạn công thức</span>
+                    <span>Soạn công thức Wiki</span>
                   </span>
                 </a>
               </li>
@@ -99,24 +99,23 @@
                   <span class="nav-count">—</span>
                 </a>
               </li>
-              <li>
-                <a class="nav-link" href="./pages/approvals.html">
-                  <span class="nav-link-main">
-                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M9 11l3 3L22 4"></path>
-                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                    </svg>
-                    <span>Duyệt công thức</span>
-                  </span>
-                  <span class="nav-count nav-count--attention">—</span>
-                </a>
-              </li>
             </ul>
           </div>
 
           <div class="nav-section">
             <span class="nav-section-label">Cộng đồng</span>
             <ul class="nav-list">
+              <li>
+                <a class="nav-link" href="./pages/community.html">
+                  <span class="nav-link-main">
+                    <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    <span>Kiểm duyệt cộng đồng</span>
+                  </span>
+                  <span class="nav-count nav-count--attention">—</span>
+                </a>
+              </li>
               <li>
                 <a class="nav-link" href="./pages/users.html">
                   <span class="nav-link-main">
@@ -194,16 +193,16 @@
         <section class="kpi-ledger" aria-label="Chỉ số tổng quan">
           <article class="kpi-cell">
             <div class="kpi-head">
-              <span class="kpi-label">Tổng công thức</span>
+              <span class="kpi-label">Công thức Wiki</span>
               <span class="kpi-icon-dot" style="background: var(--color-text);" aria-hidden="true"></span>
             </div>
             <div id="dashboard-count-all" class="kpi-value">—</div>
-            <div class="kpi-meta kpi-meta--positive">Tất cả trạng thái trong kho công thức</div>
+            <div class="kpi-meta kpi-meta--positive">Kho công thức chuẩn của Yumie</div>
           </article>
 
           <article class="kpi-cell">
             <div class="kpi-head">
-              <span class="kpi-label">Đã xuất bản</span>
+              <span class="kpi-label">Wiki đã xuất bản</span>
               <span class="kpi-icon-dot" style="background: var(--color-success);" aria-hidden="true"></span>
             </div>
             <div id="dashboard-count-published" class="kpi-value kpi-value--success">—</div>
@@ -212,11 +211,11 @@
 
           <article class="kpi-cell">
             <div class="kpi-head">
-              <span class="kpi-label">Đang chờ duyệt</span>
+              <span class="kpi-label">Cộng đồng Công khai</span>
               <span class="kpi-icon-dot" style="background: var(--color-primary);" aria-hidden="true"></span>
             </div>
-            <div id="dashboard-count-pending" class="kpi-value kpi-value--primary">—</div>
-            <div class="kpi-meta kpi-meta--attention">Trạng thái pending · cần rà soát</div>
+            <div id="dashboard-count-community" class="kpi-value kpi-value--primary">—</div>
+            <div class="kpi-meta kpi-meta--attention">Bài Public · Ẩn bài Riêng tư</div>
           </article>
 
           <article class="kpi-cell">
@@ -229,18 +228,16 @@
           </article>
         </section>
 
-        <!-- Proportional Catalog Status Strip (Interactive Quick Filters) -->
+        <!-- Proportional Catalog Status Strip (Wiki Interactive Quick Filters) -->
         <section class="status-strip-card" aria-labelledby="status-strip-heading">
           <div class="status-strip-header">
-            <h2 id="status-strip-heading" class="section-title">Phân bổ trạng thái kho công thức</h2>
-            <span class="section-caption">Bấm từng trạng thái để mở bộ lọc tương ứng trong Quản lý công thức</span>
+            <h2 id="status-strip-heading" class="section-title">Phân bổ trạng thái kho công thức Wiki</h2>
+            <span class="section-caption">Bấm từng trạng thái để mở bộ lọc tương ứng trong Kho công thức Wiki</span>
           </div>
 
           <div id="dashboard-status-track" class="status-bar-track" role="img" aria-label="Đang tải thống kê">
             <a href="./pages/recipes.html?status=published" class="status-bar-segment status-bar-segment--published" data-dashboard-bar="published" style="width: 0%;"></a>
-            <a href="./pages/recipes.html?status=pending" class="status-bar-segment status-bar-segment--pending" data-dashboard-bar="pending" style="width: 0%;"></a>
             <a href="./pages/recipes.html?status=draft" class="status-bar-segment status-bar-segment--draft" data-dashboard-bar="draft" style="width: 0%;"></a>
-            <a href="./pages/recipes.html?status=rejected" class="status-bar-segment status-bar-segment--rejected" data-dashboard-bar="rejected" style="width: 0%;"></a>
           </div>
 
           <div class="status-strip-legend">
@@ -250,35 +247,23 @@
               <code>published</code>
               <strong data-dashboard-status="published">—</strong>
             </a>
-            <a href="./pages/recipes.html?status=pending" class="status-filter-chip">
-              <span class="status-dot status-dot--pending" aria-hidden="true"></span>
-              <span>Chờ duyệt</span>
-              <code>pending</code>
-              <strong data-dashboard-status="pending">—</strong>
-            </a>
             <a href="./pages/recipes.html?status=draft" class="status-filter-chip">
               <span class="status-dot status-dot--draft" aria-hidden="true"></span>
               <span>Nháp</span>
               <code>draft</code>
               <strong data-dashboard-status="draft">—</strong>
             </a>
-            <a href="./pages/recipes.html?status=rejected" class="status-filter-chip">
-              <span class="status-dot status-dot--rejected" aria-hidden="true"></span>
-              <span>Từ chối</span>
-              <code>rejected</code>
-              <strong data-dashboard-status="rejected">—</strong>
-            </a>
           </div>
         </section>
 
-        <!-- Full-Width Latest Recipes Table -->
+        <!-- Full-Width Latest Wiki Recipes Table -->
         <section class="surface-card" aria-labelledby="latest-recipes-heading">
           <div class="surface-card-header">
             <div>
-              <h2 id="latest-recipes-heading" class="section-title">Danh sách công thức mới nhất</h2>
-              <p class="section-caption">6 công thức được tạo gần đây nhất</p>
+              <h2 id="latest-recipes-heading" class="section-title">Công thức Wiki mới nhất</h2>
+              <p class="section-caption">6 công thức Wiki được cập nhật gần đây nhất</p>
             </div>
-            <a href="./pages/recipes.html" class="btn btn-secondary btn-sm">Xem tất cả công thức &rarr;</a>
+            <a href="./pages/recipes.html" class="btn btn-secondary btn-sm">Xem kho Wiki &rarr;</a>
           </div>
 
           <div class="table-scroll">
@@ -302,19 +287,18 @@
         </section>
 
         <div id="dashboard-empty" class="empty-state" hidden><h2 class="empty-state-title">Chưa có công thức</h2><p class="empty-state-desc">Công thức mới sẽ xuất hiện tại đây sau khi được tạo.</p></div>
-        <!-- Balanced Secondary Band: Pending Triage Queue + Schema Readiness -->
         <div class="dashboard-secondary-grid">
-          <section class="side-ledger-card" aria-labelledby="pending-queue-heading">
+          <section class="side-ledger-card" aria-labelledby="community-queue-heading">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
               <div>
-                <h2 id="pending-queue-heading" class="section-title">Chờ duyệt gần đây</h2>
-                <p class="section-caption">Tối đa 3 công thức chờ duyệt mới nhất</p>
+                <h2 id="community-queue-heading" class="section-title">Cộng đồng Công khai gần đây</h2>
+                <p class="section-caption">Tối đa 3 món người dùng đang chia sẻ Công khai</p>
               </div>
-              <a href="./pages/approvals.html" style="font-size: var(--text-xs); font-weight: 600; white-space: nowrap;">Mở hàng đợi duyệt &rarr;</a>
+              <a href="./pages/community.html" style="font-size: var(--text-xs); font-weight: 600; white-space: nowrap;">Kiểm duyệt cộng đồng &rarr;</a>
             </div>
 
-            <ul id="dashboard-pending-list" class="queue-list">
-              <!-- Rendered by js/ui.js -->
+            <ul id="dashboard-community-list" class="queue-list">
+              <!-- Rendered by js/dashboard.js -->
             </ul>
           </section>
 

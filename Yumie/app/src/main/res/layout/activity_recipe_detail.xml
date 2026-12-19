@@ -144,6 +144,173 @@
                     android:textSize="26sp"
                     tools:text="Phở bò" />
 
+                <!-- Community Author Row (ONLY public community recipes: display_name + avatar_url + date) -->
+                <LinearLayout
+                    android:id="@+id/layoutDetailAuthorRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivDetailAuthorAvatar"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_user_avatar"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Circle" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvDetailAuthorName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/be_vietnam_pro_bold"
+                            android:textColor="@color/yumie_text_primary"
+                            android:textSize="13sp"
+                            tools:text="Minh Anh" />
+
+                        <TextView
+                            android:id="@+id/tvDetailPublishedAt"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Yumie.Caption"
+                            tools:text="Chia sẻ ngày 08/12/2026" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Owner Management Card (Visible ONLY for the authenticated owner) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/layoutDetailOwnerCard"
+                    style="@style/Widget.Yumie.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/yumie_surface_warm"
+                    app:strokeColor="@color/yumie_border"
+                    app:strokeWidth="1dp"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/be_vietnam_pro_semibold"
+                                android:text="Công thức của bạn"
+                                android:textColor="@color/yumie_text_primary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/tvDetailOwnerStatusBadge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_badge_peach"
+                                android:fontFamily="@font/be_vietnam_pro_bold"
+                                android:paddingStart="10dp"
+                                android:paddingTop="3dp"
+                                android:paddingEnd="10dp"
+                                android:paddingBottom="3dp"
+                                android:textColor="@color/yumie_primary_text_accent"
+                                android:textSize="11.5sp"
+                                tools:text="Riêng tư" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvDetailModerationNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
+                            android:textColor="@color/yumie_danger_red"
+                            android:textSize="12.5sp"
+                            android:visibility="gone"
+                            tools:text="Đã bị quản trị viên gỡ do nội dung không phù hợp." />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDetailOwnerEdit"
+                                style="@style/Widget.Yumie.Button.Tonal"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="0.85"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:maxLines="2"
+                                android:minHeight="40dp"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="6dp"
+                                android:text="Sửa"
+                                android:textSize="12sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDetailOwnerToggleVisibility"
+                                style="@style/Widget.Yumie.Button.Tonal"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1.8"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:maxLines="2"
+                                android:minHeight="40dp"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="6dp"
+                                android:text="Chuyển Công khai"
+                                android:textSize="12sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDetailOwnerDelete"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="0.85"
+                                android:fontFamily="@font/be_vietnam_pro_bold"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:maxLines="2"
+                                android:minHeight="40dp"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="6dp"
+                                android:text="Xóa"
+                                android:textAllCaps="false"
+                                android:textColor="@color/yumie_danger_red"
+                                android:textSize="12sp"
+                                app:cornerRadius="@dimen/radius_pill"
+                                app:strokeColor="@color/yumie_danger_red" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <!-- Short Description -->
                 <TextView
                     android:id="@+id/tvDetailDescription"

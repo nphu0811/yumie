@@ -11,6 +11,8 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -30,6 +32,7 @@ import com.example.yumie.models.RecipeIngredient;
 import com.example.yumie.models.RecipeStep;
 import com.example.yumie.network.PicassoHelper;
 import com.example.yumie.network.StorageHelper;
+import com.example.yumie.utils.RecipeFilterHelper;
 import com.example.yumie.utils.RecipeFormValidator;
 import com.example.yumie.utils.SessionHelper;
 import com.example.yumie.utils.UserMediaJournal;
@@ -75,6 +78,14 @@ public class AddEditRecipeActivity extends AppCompatActivity {
 
     private EditText etRecipeName;
     private EditText etRecipeDescription;
+    private Chip chipFormCatMain;
+    private Chip chipFormCatFastFood;
+    private Chip chipFormCatSnack;
+    private Chip chipFormCatNoodles;
+    private Chip chipFormCatRice;
+    private Chip chipFormCatVegan;
+    private Chip chipFormCatNutritious;
+    private Chip chipFormCatDessert;
     private Chip chipFormMealBreakfast;
     private Chip chipFormMealLunch;
     private Chip chipFormMealDinner;
@@ -101,6 +112,9 @@ public class AddEditRecipeActivity extends AppCompatActivity {
     private LinearLayout layoutStepsContainer;
     private MaterialButton btnAddStepRow;
     private EditText etRecipeTip;
+    private RadioGroup rgFormVisibility;
+    private RadioButton rbFormVisPrivate;
+    private RadioButton rbFormVisPublic;
 
     private TextView tvFormSavingStatus;
     private MaterialButton btnSaveDraft;
@@ -114,6 +128,8 @@ public class AddEditRecipeActivity extends AppCompatActivity {
 
     private String pendingRecipeId;
     private boolean isNewRecipe = true;
+    private boolean readOnlyRemovedRecipe = false;
+    private String originalVisibility = "private";
     private String expectedUpdatedAt;
     private String existingImageUrl;
     private String originalSavedImageUrl;
@@ -262,6 +278,14 @@ public class AddEditRecipeActivity extends AppCompatActivity {
 
         etRecipeName = findViewById(R.id.etRecipeName);
         etRecipeDescription = findViewById(R.id.etRecipeDescription);
+        chipFormCatMain = findViewById(R.id.chipFormCatMain);
+        chipFormCatFastFood = findViewById(R.id.chipFormCatFastFood);
+        chipFormCatSnack = findViewById(R.id.chipFormCatSnack);
+        chipFormCatNoodles = findViewById(R.id.chipFormCatNoodles);
+        chipFormCatRice = findViewById(R.id.chipFormCatRice);
+        chipFormCatVegan = findViewById(R.id.chipFormCatVegan);
+        chipFormCatNutritious = findViewById(R.id.chipFormCatNutritious);
+        chipFormCatDessert = findViewById(R.id.chipFormCatDessert);
         chipFormMealBreakfast = findViewById(R.id.chipFormMealBreakfast);
         chipFormMealLunch = findViewById(R.id.chipFormMealLunch);
         chipFormMealDinner = findViewById(R.id.chipFormMealDinner);
@@ -290,6 +314,9 @@ public class AddEditRecipeActivity extends AppCompatActivity {
         layoutStepsContainer = findViewById(R.id.layoutStepsContainer);
         btnAddStepRow = findViewById(R.id.btnAddStepRow);
         etRecipeTip = findViewById(R.id.etRecipeTip);
+        rgFormVisibility = findViewById(R.id.rgFormVisibility);
+        rbFormVisPrivate = findViewById(R.id.rbFormVisPrivate);
+        rbFormVisPublic = findViewById(R.id.rbFormVisPublic);
 
         tvFormSavingStatus = findViewById(R.id.tvFormSavingStatus);
         btnSaveDraft = findViewById(R.id.btnSaveDraft);
@@ -299,7 +326,7 @@ public class AddEditRecipeActivity extends AppCompatActivity {
     private void setupListeners() {
         btnFormBack.setOnClickListener(v -> finish());
         boxUploadPhoto.setOnClickListener(v -> {
-            if (!isSaving && !ambiguousSavePending) {
+            if (!isSaving && !ambiguousSavePending && !readOnlyRemovedRecipe) {
                 pickMediaLauncher.launch(new PickVisualMediaRequest.Builder()
                         .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                         .build());
@@ -327,7 +354,7 @@ public class AddEditRecipeActivity extends AppCompatActivity {
             if (ambiguousSavePending) {
                 reconcileAmbiguousSave();
             } else {
-                handleSubmit("pending");
+                handleSubmit("published");
             }
         });
     }
@@ -501,6 +528,14 @@ public class AddEditRecipeActivity extends AppCompatActivity {
             chipFormDishSavory.setChecked(true);
         }
 
+        selectCategoryChip(recipe.getCategory());
+        originalVisibility = "public".equals(recipe.getVisibility()) ? "public" : "private";
+        if ("public".equals(originalVisibility) && !"draft".equals(recipe.getStatus())) {
+            rbFormVisPublic.setChecked(true);
+        } else {
+            rbFormVisPrivate.setChecked(true);
+        }
+
         String diff = recipe.getDifficulty();
         if ("trung_binh".equals(diff)) {
             chipFormDiffMedium.setChecked(true);
@@ -540,14 +575,28 @@ public class AddEditRecipeActivity extends AppCompatActivity {
         }
 
         String status = recipe.getStatus();
-        if ("rejected".equals(status)) {
-            tvFormStatusBanner.setText("Công thức này từng bị từ chối duyệt. Hãy chỉnh sửa lại rồi gửi duyệt lại.");
+        readOnlyRemovedRecipe = "removed".equals(status);
+        if (readOnlyRemovedRecipe) {
+            String note = recipe.getModerationNote() != null ? recipe.getModerationNote().trim() : "";
+            String bannerText = note.isEmpty()
+                    ? "Công thức này đã bị quản trị viên gỡ khỏi cộng đồng nên không thể chỉnh sửa."
+                    : "Công thức này đã bị gỡ khỏi cộng đồng. Lý do: " + note;
+            tvFormStatusBanner.setText(bannerText);
+            tvFormStatusBanner.setVisibility(View.VISIBLE);
+            rbFormVisPrivate.setEnabled(false);
+            rbFormVisPublic.setEnabled(false);
+            updateActionButtonsForState();
+        } else if ("rejected".equals(status)) {
+            tvFormStatusBanner.setText("Công thức này từng bị từ chối. Hãy chỉnh sửa lại rồi bấm Lưu công thức.");
+            tvFormStatusBanner.setVisibility(View.VISIBLE);
+        } else if ("published".equals(status)) {
+            tvFormStatusBanner.setText("public".equals(originalVisibility)
+                    ? "Công thức đang hiển thị Công khai với cộng đồng."
+                    : "Công thức đang ở chế độ Riêng tư (chỉ mình bạn xem).");
             tvFormStatusBanner.setVisibility(View.VISIBLE);
         } else if (!"draft".equals(status)) {
-            tvFormStatusBanner.setText("Công thức đang ở trạng thái " + status + ", chỉ được xem (không chỉnh sửa trực tiếp).");
+            tvFormStatusBanner.setText("Công thức đang ở trạng thái " + status + ".");
             tvFormStatusBanner.setVisibility(View.VISIBLE);
-            btnSaveDraft.setEnabled(false);
-            btnSubmitPending.setEnabled(false);
         }
     }
 
@@ -798,7 +847,7 @@ public class AddEditRecipeActivity extends AppCompatActivity {
 
         setSavingState(
                 true,
-                "pending".equals(input.targetStatus) ? "Đang gửi công thức chờ duyệt..." : "Đang lưu bản nháp..."
+                "published".equals(input.targetStatus) ? "Đang lưu công thức..." : "Đang lưu bản nháp..."
         );
 
         recipeDAO.saveUserRecipe(sessionHelper, input, REQUEST_TAG, new RecipeDAO.SaveRecipeCallback() {
@@ -834,8 +883,16 @@ public class AddEditRecipeActivity extends AppCompatActivity {
                 isNewRecipe = false;
                 pendingRecipeId = result.recipeId;
                 expectedUpdatedAt = result.updatedAt;
+                String oldVisBeforeSave = originalVisibility;
                 originalSavedImageUrl = committedImageUrl;
+                originalVisibility = result.visibility != null ? result.visibility : input.visibility;
                 ambiguousSavePending = false;
+                if (committedImageUrl != null && !committedImageUrl.trim().isEmpty()) {
+                    PicassoHelper.invalidateImage(AddEditRecipeActivity.this, committedImageUrl);
+                }
+                if ("public".equals(oldVisBeforeSave) && !"public".equals(originalVisibility)) {
+                    PicassoHelper.clearPrivateImageCache(AddEditRecipeActivity.this);
+                }
 
                 Runnable finishSuccessUi = () -> {
                     if (isFinishing() || isDestroyed()
@@ -844,11 +901,17 @@ public class AddEditRecipeActivity extends AppCompatActivity {
                         return;
                     }
                     setSavingState(false, null);
+                    String successToast;
+                    if ("published".equals(result.status)) {
+                        successToast = "public".equals(result.visibility)
+                                ? "Đã lưu công thức ở chế độ Công khai!"
+                                : "Đã lưu công thức ở chế độ Riêng tư!";
+                    } else {
+                        successToast = "Đã lưu bản nháp công thức!";
+                    }
                     Toast.makeText(
                             AddEditRecipeActivity.this,
-                            "pending".equals(result.status)
-                                    ? "Đã gửi công thức chờ duyệt thành công!"
-                                    : "Đã lưu bản nháp công thức!",
+                            successToast,
                             Toast.LENGTH_SHORT
                     ).show();
                     setResult(RESULT_OK);
@@ -1102,6 +1165,10 @@ public class AddEditRecipeActivity extends AppCompatActivity {
         input.description = textOf(etRecipeDescription);
         input.imageUrl = existingImageUrl;
         input.targetStatus = targetStatus;
+        input.category = resolveSelectedCategoryCode();
+        input.visibility = "draft".equals(targetStatus)
+                ? "private"
+                : (rbFormVisPublic.isChecked() ? "public" : "private");
         input.tips = textOf(etRecipeTip);
         input.timeIsEstimate = cbFormTimeEstimate.isChecked();
         input.isSoup = cbFormIsSoup.isChecked();
@@ -1232,17 +1299,64 @@ public class AddEditRecipeActivity extends AppCompatActivity {
     }
 
     private void updateActionButtonsForState() {
-        btnSaveDraft.setEnabled(!isSaving);
-        btnSubmitPending.setEnabled(!isSaving);
-        btnAddIngredientRow.setEnabled(!isSaving && !ambiguousSavePending);
-        btnAddStepRow.setEnabled(!isSaving && !ambiguousSavePending);
+        boolean canModify = !isSaving && !readOnlyRemovedRecipe;
+        btnSaveDraft.setEnabled(canModify);
+        btnSubmitPending.setEnabled(canModify);
+        btnClearFormPhoto.setEnabled(canModify);
+        btnAddIngredientRow.setEnabled(canModify && !ambiguousSavePending);
+        btnAddStepRow.setEnabled(canModify && !ambiguousSavePending);
         if (ambiguousSavePending) {
             btnSaveDraft.setText("Đối chiếu máy chủ");
             btnSubmitPending.setText("Đối chiếu máy chủ");
         } else {
             btnSaveDraft.setText(R.string.form_cta_save_draft);
-            btnSubmitPending.setText(R.string.form_cta_submit_pending);
+            btnSubmitPending.setText(R.string.form_cta_save_complete);
         }
+    }
+
+    private void selectCategoryChip(String categoryCode) {
+        if (RecipeFilterHelper.CATEGORY_FAST_FOOD.equals(categoryCode)) {
+            chipFormCatFastFood.setChecked(true);
+        } else if (RecipeFilterHelper.CATEGORY_SNACK.equals(categoryCode)) {
+            chipFormCatSnack.setChecked(true);
+        } else if (RecipeFilterHelper.CATEGORY_NOODLES_PORRIDGE.equals(categoryCode)) {
+            chipFormCatNoodles.setChecked(true);
+        } else if (RecipeFilterHelper.CATEGORY_RICE.equals(categoryCode)) {
+            chipFormCatRice.setChecked(true);
+        } else if (RecipeFilterHelper.CATEGORY_VEGAN.equals(categoryCode)) {
+            chipFormCatVegan.setChecked(true);
+        } else if (RecipeFilterHelper.CATEGORY_NUTRITIOUS.equals(categoryCode)) {
+            chipFormCatNutritious.setChecked(true);
+        } else if (RecipeFilterHelper.CATEGORY_DESSERT.equals(categoryCode)) {
+            chipFormCatDessert.setChecked(true);
+        } else {
+            chipFormCatMain.setChecked(true);
+        }
+    }
+
+    private String resolveSelectedCategoryCode() {
+        if (chipFormCatFastFood.isChecked()) {
+            return RecipeFilterHelper.CATEGORY_FAST_FOOD;
+        }
+        if (chipFormCatSnack.isChecked()) {
+            return RecipeFilterHelper.CATEGORY_SNACK;
+        }
+        if (chipFormCatNoodles.isChecked()) {
+            return RecipeFilterHelper.CATEGORY_NOODLES_PORRIDGE;
+        }
+        if (chipFormCatRice.isChecked()) {
+            return RecipeFilterHelper.CATEGORY_RICE;
+        }
+        if (chipFormCatVegan.isChecked()) {
+            return RecipeFilterHelper.CATEGORY_VEGAN;
+        }
+        if (chipFormCatNutritious.isChecked()) {
+            return RecipeFilterHelper.CATEGORY_NUTRITIOUS;
+        }
+        if (chipFormCatDessert.isChecked()) {
+            return RecipeFilterHelper.CATEGORY_DESSERT;
+        }
+        return RecipeFilterHelper.CATEGORY_MAIN;
     }
 
     private void redirectToLogin(String authMessage) {

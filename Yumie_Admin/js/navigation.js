@@ -3,10 +3,12 @@
   'use strict';
   let ready = false;
   function renderCounts(counts) {
-    const pages = ['recipes', 'ingredients', 'approvals'];
+    const pages = ['recipes', 'ingredients', 'community'];
     for (let i = 0; i < pages.length; i += 1) {
       const count = document.querySelector('a.nav-link[href$="' + pages[i] + '.html"] .nav-count');
-      if (count) count.textContent = counts[pages[i]].toLocaleString('vi-VN');
+      if (count && counts[pages[i]] !== undefined) {
+        count.textContent = Number(counts[pages[i]] || 0).toLocaleString('vi-VN');
+      }
     }
   }
 

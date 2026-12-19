@@ -2,54 +2,64 @@ package com.example.yumie.fragments;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.yumie.R;
+import com.example.yumie.activities.AccountInfoActivity;
 import com.example.yumie.activities.AddEditRecipeActivity;
+import com.example.yumie.activities.AvatarCropActivity;
+import com.example.yumie.activities.FavoritesActivity;
 import com.example.yumie.activities.MainActivity;
-import com.example.yumie.activities.RecipeDetailActivity;
-import com.example.yumie.activities.SplashActivity;
-import com.example.yumie.adapters.MyRecipesAdapter;
-import com.example.yumie.dao.AuthDAO;
+import com.example.yumie.activities.MyRecipesActivity;
 import com.example.yumie.dao.FavoriteDAO;
 import com.example.yumie.dao.ProfileDAO;
 import com.example.yumie.dao.RecipeDAO;
 import com.example.yumie.models.Recipe;
 import com.example.yumie.models.User;
 import com.example.yumie.network.PicassoHelper;
+import com.example.yumie.network.StorageHelper;
 import com.example.yumie.utils.FavoriteSessionCache;
 import com.example.yumie.utils.SessionHelper;
+import com.example.yumie.utils.ThemeHelper;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.switchmaterial.SwitchMaterial;
 
 import java.util.ArrayList;
 import java.util.Set;
 
 /**
- * Màn hình Cá nhân kết nối bảng public.profiles, danh sách công thức cá nhân ("Công thức của tôi"),
- * số lượng yêu thích thật và hỗ trợ đăng xuất sạch qua AuthDAO.
+ * Màn hình Cá nhân (ProfileFragment):
+ * - Header + nút cờ Việt Nam chọn ngôn ngữ (AlertDialog RadioButton Tiếng Việt).
+ * - Thông tin tài khoản tóm tắt & thống kê số công thức / số món yêu thích.
+ * - 4 mục menu theo đúng thứ tự: Thêm món ăn mới, Công thức của tôi, Thông tin tài khoản, Giao diện (Switch).
+ * - Footer chuẩn: Yumie - Phiên bản <versionName>.
  */
 public class ProfileFragment extends Fragment {
 
     private static final String REQUEST_TAG = "ProfileFragment";
 
-    private NestedScrollView scrollProfile;
+    private View btnProfileLanguage;
+    private View flProfileAvatarPicker;
     private ImageView ivProfileAvatar;
     private TextView tvProfileName;
     private TextView tvProfileEmail;
@@ -59,34 +69,37 @@ public class ProfileFragment extends Fragment {
     private LinearLayout layoutProfileError;
     private TextView tvProfileStatusMessage;
     private MaterialButton btnProfileReload;
-    private MaterialButton btnProfileLogout;
 
-    private View cardMyRecipesSection;
-    private MaterialButton btnProfileAddRecipe;
-    private View layoutMyRecipesLoading;
-    private View layoutMyRecipesError;
-    private TextView tvMyRecipesErrorMessage;
-    private MaterialButton btnMyRecipesRetry;
-    private TextView tvMyRecipesEmpty;
-    private RecyclerView rvMyRecipes;
+    private View layoutStatRecipes;
+    private View layoutStatFavorites;
+    private View menuAddRecipe;
+    private View menuMyRecipes;
+    private View menuAccountInfo;
+    private View menuTheme;
+    private SwitchMaterial switchProfileThemeDark;
+    private TextView tvProfileFooterVersion;
 
     private SessionHelper sessionHelper;
-    private AuthDAO authDAO;
     private ProfileDAO profileDAO;
     private RecipeDAO recipeDAO;
     private FavoriteDAO favoriteDAO;
-    private MyRecipesAdapter myRecipesAdapter;
-    private final ArrayList<Recipe> myRecipesList = new ArrayList<>();
-    private boolean isLoggingOut = false;
+    private StorageHelper storageHelper;
+    private boolean suppressThemeToggle = false;
 
-    private final ActivityResultLauncher<Intent> addEditLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
-                if (result.getResultCode() == Activity.RESULT_OK && isAdded()) {
-                    loadMyRecipes();
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickAvatarLauncher =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null && isAdded()) {
+                    validateAndOpenCropScreen(uri);
                 }
-            }
-    );
+            });
+
+    private final ActivityResultLauncher<Intent> cropAvatarLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && isAdded() && getView() != null) {
+                    bindCachedSessionFirst();
+                    refreshAllProfileData();
+                }
+            });
 
     @Nullable
     @Override
@@ -103,14 +116,16 @@ public class ProfileFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         sessionHelper = new SessionHelper(requireContext());
-        authDAO = new AuthDAO(requireContext());
         profileDAO = new ProfileDAO(requireContext());
         recipeDAO = new RecipeDAO(requireContext());
         favoriteDAO = new FavoriteDAO(requireContext());
+        storageHelper = new StorageHelper(requireContext());
 
         bindViews(view);
-        setupRecyclerView();
-        setupListeners(view);
+        bindCachedSessionFirst();
+        bindThemeSwitchState();
+        bindFooterVersion();
+        setupListeners();
         refreshAllProfileData();
     }
 
@@ -118,20 +133,25 @@ public class ProfileFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (isAdded() && getView() != null && !isHidden()) {
-            syncFavoriteCountFromCache();
+            bindCachedSessionFirst();
+            bindThemeSwitchState();
+            refreshAllProfileData();
         }
     }
 
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
-        if (!hidden && isAdded()) {
+        if (!hidden && isAdded() && getView() != null) {
+            bindCachedSessionFirst();
+            bindThemeSwitchState();
             refreshAllProfileData();
         }
     }
 
-    private void bindViews(View view) {
-        scrollProfile = view.findViewById(R.id.scrollProfile);
+    private void bindViews(@NonNull View view) {
+        btnProfileLanguage = view.findViewById(R.id.btnProfileLanguage);
+        flProfileAvatarPicker = view.findViewById(R.id.flProfileAvatarPicker);
         ivProfileAvatar = view.findViewById(R.id.ivProfileAvatar);
         tvProfileName = view.findViewById(R.id.tvProfileName);
         tvProfileEmail = view.findViewById(R.id.tvProfileEmail);
@@ -141,147 +161,196 @@ public class ProfileFragment extends Fragment {
         layoutProfileError = view.findViewById(R.id.layoutProfileError);
         tvProfileStatusMessage = view.findViewById(R.id.tvProfileStatusMessage);
         btnProfileReload = view.findViewById(R.id.btnProfileReload);
-        btnProfileLogout = view.findViewById(R.id.btnProfileLogout);
 
-        cardMyRecipesSection = view.findViewById(R.id.cardMyRecipesSection);
-        btnProfileAddRecipe = view.findViewById(R.id.btnProfileAddRecipe);
-        layoutMyRecipesLoading = view.findViewById(R.id.layoutMyRecipesLoading);
-        layoutMyRecipesError = view.findViewById(R.id.layoutMyRecipesError);
-        tvMyRecipesErrorMessage = view.findViewById(R.id.tvMyRecipesErrorMessage);
-        btnMyRecipesRetry = view.findViewById(R.id.btnMyRecipesRetry);
-        tvMyRecipesEmpty = view.findViewById(R.id.tvMyRecipesEmpty);
-        rvMyRecipes = view.findViewById(R.id.rvMyRecipes);
+        layoutStatRecipes = view.findViewById(R.id.layoutStatRecipes);
+        layoutStatFavorites = view.findViewById(R.id.layoutStatFavorites);
+        menuAddRecipe = view.findViewById(R.id.menuAddRecipe);
+        menuMyRecipes = view.findViewById(R.id.menuMyRecipes);
+        menuAccountInfo = view.findViewById(R.id.menuAccountInfo);
+        menuTheme = view.findViewById(R.id.menuTheme);
+        switchProfileThemeDark = view.findViewById(R.id.switchProfileThemeDark);
+        tvProfileFooterVersion = view.findViewById(R.id.tvProfileFooterVersion);
     }
 
-    private void setupRecyclerView() {
-        myRecipesAdapter = new MyRecipesAdapter(
-                new ArrayList<>(),
-                new MyRecipesAdapter.OnMyRecipeListener() {
-                    @Override
-                    public void onRecipePrimaryClick(Recipe recipe) {
-                        handleMyRecipeClick(recipe);
-                    }
-
-                    @Override
-                    public void onDeleteDraftClick(Recipe recipe) {
-                        confirmDeleteDraft(recipe);
-                    }
-                }
-        );
-        rvMyRecipes.setLayoutManager(new LinearLayoutManager(requireContext()));
-        rvMyRecipes.setAdapter(myRecipesAdapter);
+    private void bindCachedSessionFirst() {
+        User cachedUser = sessionHelper.getCurrentUser();
+        applyUserToUi(cachedUser);
     }
 
-    private void setupListeners(View view) {
-        btnProfileReload.setOnClickListener(v -> refreshAllProfileData());
-        btnProfileLogout.setOnClickListener(v -> performLogout());
-        btnMyRecipesRetry.setOnClickListener(v -> loadMyRecipes());
-        btnProfileAddRecipe.setOnClickListener(v -> openCreateRecipeForm());
+    private void bindThemeSwitchState() {
+        if (switchProfileThemeDark == null || !isAdded()) {
+            return;
+        }
+        suppressThemeToggle = true;
+        switchProfileThemeDark.setChecked(ThemeHelper.isDarkMode(requireContext()));
+        suppressThemeToggle = false;
+    }
 
-        View menuMyRecipes = view.findViewById(R.id.menuMyRecipes);
-        View menuAddRecipe = view.findViewById(R.id.menuAddRecipe);
-        View menuSettings = view.findViewById(R.id.menuSettings);
-        View menuAboutYumie = view.findViewById(R.id.menuAboutYumie);
+    private void bindFooterVersion() {
+        if (tvProfileFooterVersion == null || !isAdded()) {
+            return;
+        }
+        String versionName = "1.0.0";
+        try {
+            PackageInfo info = requireContext().getPackageManager()
+                    .getPackageInfo(requireContext().getPackageName(), 0);
+            if (info != null && info.versionName != null && !info.versionName.trim().isEmpty()) {
+                versionName = info.versionName.trim();
+            }
+        } catch (PackageManager.NameNotFoundException ignored) {
+        }
+        tvProfileFooterVersion.setText(getString(R.string.profile_footer_version_prefix, versionName));
+    }
 
-        if (menuMyRecipes != null) {
-            menuMyRecipes.setOnClickListener(v -> {
-                if (scrollProfile != null && cardMyRecipesSection != null) {
-                    scrollProfile.post(() -> scrollProfile.smoothScrollTo(0, cardMyRecipesSection.getTop()));
-                }
-            });
+    private void setupListeners() {
+        if (flProfileAvatarPicker != null) {
+            flProfileAvatarPicker.setOnClickListener(v -> showAvatarOptionsDialog());
+        }
+
+        if (btnProfileLanguage != null) {
+            btnProfileLanguage.setOnClickListener(v -> showLanguageDialog());
+        }
+
+        if (btnProfileReload != null) {
+            btnProfileReload.setOnClickListener(v -> refreshAllProfileData());
+        }
+
+        if (layoutStatRecipes != null) {
+            layoutStatRecipes.setOnClickListener(v -> openMyRecipes());
+        }
+
+        if (layoutStatFavorites != null) {
+            layoutStatFavorites.setOnClickListener(v -> openFavorites());
         }
 
         if (menuAddRecipe != null) {
             menuAddRecipe.setOnClickListener(v -> openCreateRecipeForm());
         }
 
-        if (menuSettings != null) {
-            menuSettings.setOnClickListener(v -> {
-                if (isAdded()) {
-                    new AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.profile_menu_settings)
-                            .setMessage("Ứng dụng hiện sử dụng giao diện Yumie Tiếng Việt và đồng bộ trực tiếp với tài khoản Supabase của bạn.")
-                            .setPositiveButton("Đóng", null)
-                            .show();
-                }
-            });
+        if (menuMyRecipes != null) {
+            menuMyRecipes.setOnClickListener(v -> openMyRecipes());
         }
 
-        if (menuAboutYumie != null) {
-            menuAboutYumie.setOnClickListener(v -> {
-                if (isAdded()) {
-                    new AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.profile_menu_about)
-                            .setMessage("Yumie v1.0 — Không biết nấu gì? Để Yumie chọn giúp!\nKho dữ liệu công thức món Việt chuẩn hóa trên Supabase.")
-                            .setPositiveButton("Đóng", null)
-                            .show();
+        if (menuAccountInfo != null) {
+            menuAccountInfo.setOnClickListener(v -> openAccountInfo());
+        }
+
+        if (menuTheme != null && switchProfileThemeDark != null) {
+            menuTheme.setOnClickListener(v -> switchProfileThemeDark.toggle());
+            switchProfileThemeDark.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (suppressThemeToggle || !isAdded()) {
+                    return;
                 }
+                ThemeHelper.setDarkMode(requireContext(), isChecked);
             });
         }
     }
 
-    private void refreshAllProfileData() {
-        loadProfile();
-        loadMyRecipes();
-        loadFavoriteCount();
-    }
-
-    private void openCreateRecipeForm() {
+    private void showAvatarOptionsDialog() {
         if (!isAdded()) {
             return;
         }
-        Intent intent = new Intent(requireContext(), AddEditRecipeActivity.class);
-        addEditLauncher.launch(intent);
+        User cached = sessionHelper.getCurrentUser();
+        final String currentAvatarUrl = cached != null ? cached.getAvatarUrl() : sessionHelper.getAvatarUrl();
+        boolean hasAvatar = currentAvatarUrl != null && !currentAvatarUrl.trim().isEmpty();
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.avatar_dialog_title)
+                .setMessage(R.string.avatar_public_notice)
+                .setPositiveButton(R.string.avatar_option_choose, (d, which) -> launchAvatarPhotoPicker())
+                .setNeutralButton(R.string.avatar_action_cancel, null);
+
+        if (hasAvatar) {
+            builder.setNegativeButton(R.string.avatar_option_remove, (d, which) -> confirmRemoveAvatar(currentAvatarUrl));
+        }
+        builder.show();
     }
 
-    private void handleMyRecipeClick(Recipe recipe) {
-        if (!isAdded() || recipe == null || recipe.getId() == null) {
+    private void launchAvatarPhotoPicker() {
+        pickAvatarLauncher.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
+    }
+
+    private void validateAndOpenCropScreen(@NonNull Uri selectedUri) {
+        if (!isAdded() || storageHelper == null) {
             return;
         }
-        String status = recipe.getStatus();
-        if ("draft".equals(status) || "rejected".equals(status)) {
-            Intent intent = new Intent(requireContext(), AddEditRecipeActivity.class);
-            intent.putExtra(AddEditRecipeActivity.EXTRA_RECIPE_ID, recipe.getId());
-            addEditLauncher.launch(intent);
-        } else {
-            Intent intent = new Intent(requireContext(), RecipeDetailActivity.class);
-            intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipe.getId());
-            intent.putExtra(RecipeDetailActivity.EXTRA_ALLOW_OWN_UNPUBLISHED, true);
-            startActivity(intent);
-        }
+        storageHelper.validateSelectedImageAsync(selectedUri, REQUEST_TAG, new StorageHelper.LocalValidationCallback() {
+            @Override
+            public void onValid() {
+                if (!isAdded() || getContext() == null) {
+                    return;
+                }
+                User cached = sessionHelper.getCurrentUser();
+                String currentAvatarUrl = cached != null ? cached.getAvatarUrl() : sessionHelper.getAvatarUrl();
+                Intent cropIntent = new Intent(requireContext(), AvatarCropActivity.class);
+                cropIntent.putExtra(AvatarCropActivity.EXTRA_IMAGE_URI, selectedUri);
+                cropIntent.putExtra(AvatarCropActivity.EXTRA_OLD_AVATAR_URL, currentAvatarUrl);
+                cropAvatarLauncher.launch(cropIntent);
+            }
+
+            @Override
+            public void onInvalid(String errorMessage) {
+                if (isAdded() && getContext() != null) {
+                    Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
-    private void confirmDeleteDraft(Recipe recipe) {
-        if (!isAdded() || recipe == null || recipe.getId() == null) {
+    private void confirmRemoveAvatar(String oldAvatarUrl) {
+        if (!isAdded()) {
             return;
         }
         new AlertDialog.Builder(requireContext())
-                .setTitle("Xóa công thức")
-                .setMessage("Bạn có chắc muốn xóa công thức \"" + recipe.getTitle() + "\" không?")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Xóa", (dialog, which) -> performDeleteDraft(recipe))
+                .setTitle(R.string.avatar_remove_confirm_title)
+                .setMessage(R.string.avatar_remove_confirm_msg)
+                .setPositiveButton(R.string.avatar_remove_confirm_btn, (d, which) -> executeRemoveAvatar(oldAvatarUrl))
+                .setNegativeButton(R.string.avatar_action_cancel, null)
                 .show();
     }
 
-    private void performDeleteDraft(Recipe recipe) {
-        if (!isAdded()) {
+    private void executeRemoveAvatar(String oldAvatarUrl) {
+        if (!isAdded() || getContext() == null || profileDAO == null) {
             return;
         }
-        final long startGeneration = sessionHelper.getSessionGeneration();
-        recipeDAO.deleteMyDraftRecipe(sessionHelper, recipe.getId(), REQUEST_TAG, new RecipeDAO.DeleteRecipeCallback() {
+        Toast.makeText(requireContext(), R.string.avatar_removing, Toast.LENGTH_SHORT).show();
+        final String ownerId = sessionHelper.getUserId();
+        final String oldOwnedPath = StorageHelper.extractOwnedUserAvatarPath(ownerId, oldAvatarUrl);
+
+        profileDAO.updateMyAvatar(sessionHelper, null, REQUEST_TAG, new ProfileDAO.UpdateAvatarCallback() {
             @Override
-            public void onSuccess() {
-                if (!isAdded() || getView() == null || getContext() == null
-                        || sessionHelper.getSessionGeneration() != startGeneration) {
+            public void onSuccess(User updatedUser, String message) {
+                if (getContext() != null) {
+                    PicassoHelper.invalidateImage(getContext(), oldAvatarUrl);
+                }
+                if (oldOwnedPath != null && storageHelper != null) {
+                    storageHelper.cleanupReplacedUserAvatar(
+                            sessionHelper,
+                            oldOwnedPath,
+                            "ProfileAvatarRemoveCleanup",
+                            new StorageHelper.DiscardCallback() {
+                                @Override
+                                public void onResult(boolean removed, boolean retainedReferenced, String msg) {
+                                }
+
+                                @Override
+                                public void onError(String errMsg) {
+                                }
+                            }
+                    );
+                }
+                if (!isAdded() || getView() == null) {
                     return;
                 }
-                Toast.makeText(requireContext(), "Đã xóa công thức.", Toast.LENGTH_SHORT).show();
-                loadMyRecipes();
+                applyUserToUi(updatedUser);
+                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
             }
 
             @Override
             public void onSessionExpired(String errorMessage) {
-                if (isAdded() && getView() != null && sessionHelper.getSessionGeneration() == startGeneration) {
+                if (isAdded()) {
                     redirectToLogin(errorMessage);
                 }
             }
@@ -295,63 +364,109 @@ public class ProfileFragment extends Fragment {
         });
     }
 
+    private void showLanguageDialog() {
+        if (!isAdded()) {
+            return;
+        }
+        int padH = (int) (24 * getResources().getDisplayMetrics().density);
+        int padV = (int) (12 * getResources().getDisplayMetrics().density);
+
+        RadioGroup radioGroup = new RadioGroup(requireContext());
+        radioGroup.setOrientation(RadioGroup.VERTICAL);
+        radioGroup.setPadding(padH, padV, padH, padV);
+
+        RadioButton rbVietnamese = new RadioButton(requireContext());
+        rbVietnamese.setId(View.generateViewId());
+        rbVietnamese.setText(R.string.profile_language_vi);
+        rbVietnamese.setChecked(true);
+        rbVietnamese.setTextSize(15f);
+        radioGroup.addView(rbVietnamese);
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.profile_language_dialog_title)
+                .setView(radioGroup)
+                .setPositiveButton(R.string.profile_language_confirm, (dialog, which) ->
+                        Toast.makeText(requireContext(), "Đang sử dụng ngôn ngữ: Tiếng Việt", Toast.LENGTH_SHORT).show())
+                .setNegativeButton(R.string.action_close, null)
+                .show();
+    }
+
+    private void refreshAllProfileData() {
+        loadProfile();
+        loadMyRecipeCount();
+        loadFavoriteCount();
+    }
+
+    private void openCreateRecipeForm() {
+        if (!isAdded()) {
+            return;
+        }
+        startActivity(new Intent(requireContext(), AddEditRecipeActivity.class));
+    }
+
+    private void openMyRecipes() {
+        if (!isAdded()) {
+            return;
+        }
+        startActivity(new Intent(requireContext(), MyRecipesActivity.class));
+    }
+
+    private void openFavorites() {
+        if (!isAdded()) {
+            return;
+        }
+        startActivity(new Intent(requireContext(), FavoritesActivity.class));
+    }
+
+    private void openAccountInfo() {
+        if (!isAdded()) {
+            return;
+        }
+        startActivity(new Intent(requireContext(), AccountInfoActivity.class));
+    }
+
     private void loadProfile() {
         if (!isAdded() || getView() == null) {
             return;
         }
-        if (!sessionHelper.hasSavedSession()) {
-            redirectToLogin(null);
-            return;
-        }
-
-        final long startGeneration = sessionHelper.getSessionGeneration();
-        User cachedUser = sessionHelper.getCurrentUser();
-        if (cachedUser != null) {
-            renderUserProfile(cachedUser);
-        }
-
         layoutProfileLoading.setVisibility(View.VISIBLE);
         layoutProfileError.setVisibility(View.GONE);
 
+        final long startGeneration = sessionHelper.getSessionGeneration();
         profileDAO.getMyProfile(sessionHelper, REQUEST_TAG, new ProfileDAO.ProfileCallback() {
             @Override
             public void onSuccess(User profile) {
-                if (!isAdded() || getView() == null || getContext() == null
-                        || sessionHelper.getSessionGeneration() != startGeneration) {
+                if (!isAdded() || getView() == null || sessionHelper.getSessionGeneration() != startGeneration) {
                     return;
                 }
                 layoutProfileLoading.setVisibility(View.GONE);
                 layoutProfileError.setVisibility(View.GONE);
-                renderUserProfile(profile);
+                applyUserToUi(profile);
             }
 
             @Override
-            public void onNetworkError(User fallbackUser, String errorMessage) {
-                if (!isAdded() || getView() == null || getContext() == null
-                        || sessionHelper.getSessionGeneration() != startGeneration) {
+            public void onNetworkError(User cachedUser, String errorMessage) {
+                if (!isAdded() || getView() == null || sessionHelper.getSessionGeneration() != startGeneration) {
                     return;
                 }
                 layoutProfileLoading.setVisibility(View.GONE);
-                if (fallbackUser != null) {
-                    renderUserProfile(fallbackUser);
-                }
+                applyUserToUi(cachedUser);
                 tvProfileStatusMessage.setText(errorMessage);
                 layoutProfileError.setVisibility(View.VISIBLE);
             }
 
             @Override
             public void onSessionExpired(String errorMessage) {
-                if (!isAdded() || getView() == null || getContext() == null
-                        || sessionHelper.getSessionGeneration() != startGeneration) {
+                if (!isAdded() || getView() == null || sessionHelper.getSessionGeneration() != startGeneration) {
                     return;
                 }
+                layoutProfileLoading.setVisibility(View.GONE);
                 redirectToLogin(errorMessage);
             }
 
             @Override
             public void onError(String errorMessage) {
-                if (!isAdded() || getView() == null || getContext() == null
-                        || sessionHelper.getSessionGeneration() != startGeneration) {
+                if (!isAdded() || getView() == null || sessionHelper.getSessionGeneration() != startGeneration) {
                     return;
                 }
                 layoutProfileLoading.setVisibility(View.GONE);
@@ -361,37 +476,18 @@ public class ProfileFragment extends Fragment {
         });
     }
 
-    private void loadMyRecipes() {
-        if (!isAdded() || getView() == null || !sessionHelper.hasSavedSession()) {
+    private void loadMyRecipeCount() {
+        if (!isAdded() || getView() == null) {
             return;
         }
         final long startGeneration = sessionHelper.getSessionGeneration();
-        layoutMyRecipesLoading.setVisibility(View.VISIBLE);
-        layoutMyRecipesError.setVisibility(View.GONE);
-        tvMyRecipesEmpty.setVisibility(View.GONE);
-        rvMyRecipes.setVisibility(View.GONE);
-
         recipeDAO.getMyRecipes(sessionHelper, REQUEST_TAG, new RecipeDAO.UserRecipesCallback() {
             @Override
             public void onSuccess(ArrayList<Recipe> recipes) {
-                if (!isAdded() || getView() == null || getContext() == null
-                        || sessionHelper.getSessionGeneration() != startGeneration) {
+                if (!isAdded() || getView() == null || sessionHelper.getSessionGeneration() != startGeneration) {
                     return;
                 }
-                layoutMyRecipesLoading.setVisibility(View.GONE);
-                myRecipesList.clear();
-                if (recipes != null) {
-                    myRecipesList.addAll(recipes);
-                }
-                tvProfileMyRecipeCount.setText(String.valueOf(myRecipesList.size()));
-                myRecipesAdapter.updateData(myRecipesList);
-                if (myRecipesList.isEmpty()) {
-                    tvMyRecipesEmpty.setVisibility(View.VISIBLE);
-                    rvMyRecipes.setVisibility(View.GONE);
-                } else {
-                    tvMyRecipesEmpty.setVisibility(View.GONE);
-                    rvMyRecipes.setVisibility(View.VISIBLE);
-                }
+                tvProfileMyRecipeCount.setText(String.valueOf(recipes != null ? recipes.size() : 0));
             }
 
             @Override
@@ -403,65 +499,73 @@ public class ProfileFragment extends Fragment {
 
             @Override
             public void onError(String errorMessage) {
-                if (!isAdded() || getView() == null || getContext() == null
-                        || sessionHelper.getSessionGeneration() != startGeneration) {
-                    return;
-                }
-                layoutMyRecipesLoading.setVisibility(View.GONE);
-                layoutMyRecipesError.setVisibility(View.VISIBLE);
-                tvMyRecipesErrorMessage.setText(errorMessage);
-                tvProfileMyRecipeCount.setText("--");
             }
         });
     }
 
     private void loadFavoriteCount() {
-        if (!isAdded() || getView() == null || !sessionHelper.hasSavedSession()) {
+        if (!isAdded() || getView() == null || favoriteDAO == null) {
             return;
         }
-        long generation = sessionHelper.getSessionGeneration();
-        if (FavoriteSessionCache.isLoadedForGeneration(generation)) {
-            syncFavoriteCountFromCache();
-            return;
-        }
-        tvProfileFavoriteCount.setText("--");
+        final long startGeneration = sessionHelper.getSessionGeneration();
         favoriteDAO.loadMyFavoriteIds(sessionHelper, REQUEST_TAG, new FavoriteDAO.FavoriteIdsCallback() {
             @Override
             public void onSuccess(Set<String> favoriteIds) {
-                if (!isAdded() || getView() == null
-                        || sessionHelper.getSessionGeneration() != generation) {
+                if (!isAdded() || getView() == null || sessionHelper.getSessionGeneration() != startGeneration) {
                     return;
                 }
-                syncFavoriteCountFromCache();
+                tvProfileFavoriteCount.setText(String.valueOf(favoriteIds != null ? favoriteIds.size() : 0));
             }
 
             @Override
             public void onSessionExpired(String errorMessage) {
-                if (isAdded() && getView() != null && sessionHelper.getSessionGeneration() == generation) {
+                if (isAdded() && getView() != null && sessionHelper.getSessionGeneration() == startGeneration) {
                     redirectToLogin(errorMessage);
                 }
             }
 
             @Override
             public void onError(String errorMessage) {
-                if (isAdded() && getView() != null) {
-                    tvProfileFavoriteCount.setText("--");
+                if (!isAdded() || getView() == null) {
+                    return;
                 }
+                tvProfileFavoriteCount.setText(
+                        String.valueOf(FavoriteSessionCache.getSnapshot(sessionHelper.getSessionGeneration()).size())
+                );
             }
         });
     }
 
-    private void syncFavoriteCountFromCache() {
-        if (tvProfileFavoriteCount == null || sessionHelper == null) {
+    private void applyUserToUi(User user) {
+        if (tvProfileName == null || tvProfileEmail == null) {
             return;
         }
-        long generation = sessionHelper.getSessionGeneration();
-        if (FavoriteSessionCache.isLoadedForGeneration(generation)) {
-            tvProfileFavoriteCount.setText(
-                    String.valueOf(FavoriteSessionCache.getSnapshot(generation).size())
-            );
+        String displayName = user != null ? user.getDisplayName() : null;
+        if (displayName == null || displayName.trim().isEmpty()) {
+            displayName = getString(R.string.profile_default_name);
+        }
+        tvProfileName.setText(displayName.trim());
+
+        String email = user != null ? user.getEmail() : sessionHelper.getEmail();
+        if (email != null && !email.trim().isEmpty()) {
+            tvProfileEmail.setText(email.trim());
+            tvProfileEmail.setVisibility(View.VISIBLE);
         } else {
-            tvProfileFavoriteCount.setText("--");
+            tvProfileEmail.setVisibility(View.GONE);
+        }
+
+        if (ivProfileAvatar != null && getContext() != null) {
+            PicassoHelper.loadAvatarImage(
+                    getContext(),
+                    user != null ? user.getAvatarUrl() : null,
+                    ivProfileAvatar
+            );
+        }
+    }
+
+    private void redirectToLogin(String authMessage) {
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).navigateToLogin(authMessage, true);
         }
     }
 
@@ -476,66 +580,9 @@ public class ProfileFragment extends Fragment {
         if (favoriteDAO != null) {
             favoriteDAO.cancelRequests(REQUEST_TAG);
         }
+        if (storageHelper != null) {
+            storageHelper.cancelRequests(REQUEST_TAG);
+        }
         super.onDestroyView();
-    }
-
-    private void renderUserProfile(User user) {
-        if (user == null || !isAdded() || getContext() == null) {
-            return;
-        }
-
-        String displayName = user.getDisplayName();
-        if (displayName == null || displayName.trim().isEmpty()) {
-            tvProfileName.setText(R.string.profile_default_name);
-        } else {
-            tvProfileName.setText(displayName.trim());
-        }
-
-        String email = user.getEmail();
-        if (email != null && !email.trim().isEmpty()) {
-            tvProfileEmail.setText(email.trim());
-            tvProfileEmail.setVisibility(View.VISIBLE);
-        } else {
-            tvProfileEmail.setVisibility(View.GONE);
-        }
-
-        String avatarUrl = user.getAvatarUrl();
-        PicassoHelper.loadAvatarImage(requireContext(), avatarUrl, ivProfileAvatar);
-    }
-
-    private void performLogout() {
-        if (isLoggingOut || !isAdded()) {
-            return;
-        }
-        isLoggingOut = true;
-        btnProfileLogout.setEnabled(false);
-        btnProfileLogout.setText(R.string.profile_logout_loading);
-
-        authDAO.logout(sessionHelper, (serverRevoked, isNetworkError, message) -> {
-            if (!isAdded() || getContext() == null) {
-                return;
-            }
-            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
-            redirectToLogin(null);
-        });
-    }
-
-    private void redirectToLogin(String authMessage) {
-        if (!isAdded()) {
-            return;
-        }
-        boolean openAccountLogin = authMessage != null && !authMessage.trim().isEmpty();
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).navigateToLogin(authMessage, openAccountLogin);
-            return;
-        }
-        Intent intent = new Intent(requireContext(), SplashActivity.class);
-        intent.putExtra(SplashActivity.EXTRA_SHOW_ACCOUNT_LOGIN, openAccountLogin);
-        if (authMessage != null && !authMessage.trim().isEmpty()) {
-            intent.putExtra(SplashActivity.EXTRA_AUTH_MESSAGE, authMessage.trim());
-        }
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        requireActivity().finish();
     }
 }

@@ -137,6 +137,60 @@ public class RecipeParserAndFormatterTest {
                 RecipeDisplayHelper.resolveLicenseUrl("CC BY-SA 4.0"));
         assertEquals("https://creativecommons.org/licenses/by-sa/3.0/",
                 RecipeDisplayHelper.resolveLicenseUrl("cc-by-sa-3.0"));
+        assertEquals("https://creativecommons.org/licenses/by-sa/2.0/",
+                RecipeDisplayHelper.resolveLicenseUrl("CC BY-SA 2.0"));
+        assertEquals("https://creativecommons.org/licenses/by/3.0/",
+                RecipeDisplayHelper.resolveLicenseUrl("CC BY 3.0"));
+        assertEquals("https://creativecommons.org/licenses/by/2.0/",
+                RecipeDisplayHelper.resolveLicenseUrl("CC BY 2.0"));
+        assertEquals("https://creativecommons.org/publicdomain/zero/1.0/",
+                RecipeDisplayHelper.resolveLicenseUrl("CC0"));
+        assertEquals("https://creativecommons.org/publicdomain/mark/1.0/",
+                RecipeDisplayHelper.resolveLicenseUrl("Public domain"));
         assertNull(RecipeDisplayHelper.resolveLicenseUrl("Custom License"));
+    }
+
+    @Test
+    public void prioritizeRecipesWithImages_prefersValidImagesAndFallsBackCleanly() {
+        ArrayList<Recipe> pool = new ArrayList<>();
+        Recipe noImg1 = makeBasicRecipe("no-1", null);
+        Recipe withImg1 = makeBasicRecipe("img-1", "https://cdn.yumie/1.webp");
+        Recipe noImg2 = makeBasicRecipe("no-2", "");
+        Recipe withImg2 = makeBasicRecipe("img-2", "https://cdn.yumie/2.webp");
+        Recipe withImgDup = makeBasicRecipe("img-1", "https://cdn.yumie/dup.webp");
+        Recipe withImg3 = makeBasicRecipe("img-3", "http://cdn.yumie/3.webp");
+        pool.add(noImg1);
+        pool.add(withImg1);
+        pool.add(noImg2);
+        pool.add(withImg2);
+        pool.add(withImgDup);
+        pool.add(withImg3);
+
+        ArrayList<Recipe> topThree = RecipeDisplayHelper.prioritizeRecipesWithImages(pool, 3);
+        assertEquals(3, topThree.size());
+        assertEquals("img-1", topThree.get(0).getId());
+        assertEquals("img-2", topThree.get(1).getId());
+        assertEquals("img-3", topThree.get(2).getId());
+
+        ArrayList<Recipe> partialPool = new ArrayList<>();
+        partialPool.add(noImg1);
+        partialPool.add(withImg1);
+        partialPool.add(noImg2);
+        ArrayList<Recipe> fallbackThree = RecipeDisplayHelper.prioritizeRecipesWithImages(partialPool, 3);
+        assertEquals(3, fallbackThree.size());
+        assertEquals("img-1", fallbackThree.get(0).getId());
+        assertEquals("no-1", fallbackThree.get(1).getId());
+        assertEquals("no-2", fallbackThree.get(2).getId());
+
+        assertEquals(0, RecipeDisplayHelper.prioritizeRecipesWithImages(null, 3).size());
+        assertEquals(0, RecipeDisplayHelper.prioritizeRecipesWithImages(pool, 0).size());
+    }
+
+    private Recipe makeBasicRecipe(String id, String imageUrl) {
+        Recipe r = new Recipe();
+        r.setId(id);
+        r.setTitle("Món " + id);
+        r.setImageUrl(imageUrl);
+        return r;
     }
 }

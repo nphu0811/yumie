@@ -9,9 +9,9 @@ const id = '10000000-0000-4000-8000-000000000001';
 const owner = '20000000-0000-4000-8000-000000000002';
 const ingredientId = '30000000-0000-4000-8000-000000000003';
 const recipe = { id, owner_id: owner, title: '[YUMIE_P5_TEST] Công thức nghiệm thu', description: 'Dữ liệu trình duyệt mô phỏng.',
-  image_url: null, status: 'pending', source_type: 'user', prep_minutes: 5, cook_minutes: 10, total_minutes: 15,
+  image_url: null, status: 'published', visibility: 'public', source_type: 'user', category: 'com', prep_minutes: 5, cook_minutes: 10, total_minutes: 15,
   servings: 2, meal_types: ['trua'], dish_type: 'mon_man', difficulty: 'de',
-  updated_at: '2026-12-02T00:00:00.123456+00:00', created_at: '2026-12-02T00:00:00Z' };
+  published_at: '2026-12-02T00:00:00Z', updated_at: '2026-12-02T00:00:00.123456+00:00', created_at: '2026-12-02T00:00:00Z' };
 const server = http.createServer((req, res) => {
   const file = path.resolve(root, '.' + new URL(req.url, 'http://localhost').pathname);
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end(); return; }
@@ -46,8 +46,12 @@ const server = http.createServer((req, res) => {
         await route.fulfill({ contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: imageBytes }); return;
       }
       if (url.pathname.endsWith('/rpc/my_admin_status')) data = true;
-      else if (url.pathname.endsWith('/rpc/admin_review_recipe')) {
-        reviewed.push(req.postDataJSON()); pending = false; data = id;
+      else if (url.pathname.endsWith('/rpc/get_public_recipe_author')) {
+        data = [{ display_name: '[YUMIE_P5_TEST] Đầu bếp 1', avatar_url: null }];
+      } else if (url.pathname.endsWith('/rpc/admin_remove_public_recipe')) {
+        reviewed.push(req.postDataJSON()); pending = false; data = { id, status: 'removed', visibility: 'private' };
+      } else if (url.pathname.endsWith('/rpc/admin_list_removed_community_recipes')) {
+        data = pending ? [] : [{ id, title: recipe.title, moderation_note: 'Spam', removed_at: recipe.updated_at, author_display_name: '[YUMIE_P5_TEST] Đầu bếp 1' }];
       } else if (url.pathname.endsWith('/rpc/admin_save_recipe')) {
         saved.push(req.postDataJSON());
         data = saveFails ? { code: '22023', message: 'TEST definitive save failure' } : id;
@@ -74,11 +78,21 @@ const server = http.createServer((req, res) => {
         const offset = Number(url.searchParams.get('offset') || 0); const limit = Number(url.searchParams.get('limit') || 8);
         data = data.slice(offset, offset + limit);
       } else if (url.pathname.endsWith('/recipes')) {
-        const isPending = url.searchParams.get('status') === 'eq.pending';
-        data = empty || isPending && !pending ? [] : [{ ...recipe, status: pending ? 'pending' : 'published' }]; total = data.length;
-        if (url.searchParams.has('image_url')) { data = []; total = 0; }
-        if (url.searchParams.has('id')) data = { ...recipe, status: pending ? 'pending' : 'published' };
-        if (req.method() === 'HEAD' && url.searchParams.get('status') && !isPending) total = url.searchParams.get('status') === 'eq.published' && !empty && !pending ? 1 : 0;
+        const sourceParam = url.searchParams.get('source_type');
+        const visParam = url.searchParams.get('visibility');
+        if (empty) {
+          data = []; total = 0;
+        } else if (url.searchParams.has('image_url')) {
+          data = []; total = 0;
+        } else if (url.searchParams.has('id')) {
+          data = { ...recipe, source_type: 'user', status: pending ? 'published' : 'removed', visibility: pending ? 'public' : 'private' }; total = 1;
+        } else if (visParam === 'eq.public' || sourceParam === 'eq.user') {
+          data = pending ? [recipe] : []; total = data.length;
+        } else {
+          const wikiRecipe = { ...recipe, source_type: 'wiki', status: 'published', visibility: 'public' };
+          data = [wikiRecipe]; total = url.searchParams.get('status') === 'eq.draft' ? 0 : 1;
+        }
+        if (req.method() === 'HEAD' && visParam === 'eq.public') total = (!empty && pending) ? 1 : 0;
       } else { await route.abort(); return; }
       await route.fulfill({ status, headers: { 'content-type': 'application/json', 'content-range': '0-0/' + total,
         'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,apikey,content-type,x-client-info,x-upsert,cache-control,x-supabase-api-version',
@@ -107,16 +121,16 @@ const server = http.createServer((req, res) => {
       await page.locator('#drawer-close-btn').click();
 
       pending = true;
-      await page.goto(base + '/pages/approvals.html');
+      await page.goto(base + '/pages/community.html');
       await page.locator('.approval-queue-btn').click();
-      await page.locator('[data-review="published"]').waitFor();
-      await screenshot('approvals-' + width);
+      await page.locator('[data-remove-public]').waitFor();
+      await screenshot('community-' + width);
+      await page.locator('#cm-remove-reason').fill('Spam');
       page.once('dialog', dialog => dialog.accept());
-      const decision = width === 1440 ? 'published' : 'rejected';
-      await page.locator('[data-review="' + decision + '"]').click();
-      await page.locator('#ap-queue-empty').waitFor({ state: 'visible' });
-      assert.equal(reviewed.at(-1).p_decision, decision);
-      assert.equal(Object.keys(reviewed.at(-1)).length, 3);
+      await page.locator('[data-remove-public]').click();
+      await page.locator('#cm-queue-empty').waitFor({ state: 'visible' });
+      assert.equal(reviewed.at(-1).p_recipe_id, id);
+      assert.equal(reviewed.at(-1).p_reason, 'Spam');
 
       await page.goto(base + '/pages/users.html');
       await page.locator('#users-table-tbody tr').first().waitFor();
@@ -130,6 +144,8 @@ const server = http.createServer((req, res) => {
     await page.goto(base + '/pages/recipe-form.html');
     await page.locator('#recipe-editor-form').waitFor({ state: 'visible' });
     await page.locator('#rf-title').fill('[YUMIE_P5_TEST] Upload flow');
+    await page.locator('#rf-image-source-url').fill('https://commons.wikimedia.org/wiki/File:Phase5Test.png');
+    await page.locator('#rf-image-license').fill('CC BY-SA 4.0');
     const png = Buffer.from(await page.evaluate(() => {
       const canvas = document.createElement('canvas'); canvas.width = 2; canvas.height = 2;
       return canvas.toDataURL('image/png').split(',')[1];

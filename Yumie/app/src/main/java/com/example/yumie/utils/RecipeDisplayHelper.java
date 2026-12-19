@@ -3,6 +3,9 @@ package com.example.yumie.utils;
 import com.example.yumie.models.Recipe;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Hàm hỗ trợ định dạng nhãn hiển thị tiếng Việt chuẩn Schema V2 cho UI Yumie.
@@ -115,6 +118,79 @@ public final class RecipeDisplayHelper {
     }
 
     /**
+     * Chuyển mã category (migration 009) sang nhãn tiếng Việt hiển thị trên UI.
+     */
+    public static String getCategoryLabel(String categoryCode) {
+        if (categoryCode == null) {
+            return "Món chính";
+        }
+        switch (categoryCode.trim()) {
+            case RecipeFilterHelper.CATEGORY_FAST_FOOD:
+                return "Thức ăn nhanh";
+            case RecipeFilterHelper.CATEGORY_SNACK:
+                return "Ăn vặt";
+            case RecipeFilterHelper.CATEGORY_NOODLES_PORRIDGE:
+                return "Bún/Phở/Mì/Cháo";
+            case RecipeFilterHelper.CATEGORY_RICE:
+                return "Cơm";
+            case RecipeFilterHelper.CATEGORY_VEGAN:
+                return "Món chay";
+            case RecipeFilterHelper.CATEGORY_NUTRITIOUS:
+                return "Món dinh dưỡng";
+            case RecipeFilterHelper.CATEGORY_DESSERT:
+                return "Tráng miệng";
+            case RecipeFilterHelper.CATEGORY_SOUP:
+                return "Món canh";
+            case RecipeFilterHelper.CATEGORY_MEAT:
+                return "Món thịt";
+            case RecipeFilterHelper.CATEGORY_MAIN:
+            default:
+                return "Món chính";
+        }
+    }
+
+    /**
+     * Trả về nhãn trạng thái hiển thị cho màn Công thức của tôi & Chi tiết món cá nhân.
+     */
+    public static String getPrivacyStatusLabel(String status, String visibility) {
+        if ("removed".equals(status)) {
+            return "Đã gỡ";
+        }
+        if ("rejected".equals(status)) {
+            return "Từ chối";
+        }
+        if ("draft".equals(status)) {
+            return "Nháp";
+        }
+        if ("published".equals(status)) {
+            return "public".equals(visibility) ? "Công khai" : "Riêng tư";
+        }
+        if ("pending".equals(status)) {
+            return "Riêng tư";
+        }
+        return "Riêng tư";
+    }
+
+    public static String formatPublishedDateShort(String isoTimestamp) {
+        if (isoTimestamp == null || isoTimestamp.trim().length() < 10) {
+            return "Vừa đăng";
+        }
+        String datePart = isoTimestamp.trim().substring(0, 10);
+        String[] parts = datePart.split("-");
+        if (parts.length == 3) {
+            return parts[2] + "/" + parts[1] + "/" + parts[0];
+        }
+        return datePart;
+    }
+
+    public static String formatAuthorDisplayName(String displayName) {
+        if (displayName == null || displayName.trim().isEmpty()) {
+            return "Đầu bếp Yumie";
+        }
+        return displayName.trim();
+    }
+
+    /**
      * Trả về URL giải thích giấy phép mở tương ứng với tên giấy phép lưu trên DB.
      */
     public static String resolveLicenseUrl(String licenseName) {
@@ -147,5 +223,45 @@ public final class RecipeDisplayHelper {
             return "https://creativecommons.org/publicdomain/mark/1.0/";
         }
         return null;
+    }
+
+    /**
+     * Ưu tiên các công thức có URL ảnh hợp lệ lên đầu danh sách nhưng giữ nguyên thứ tự tương đối,
+     * chỉ bổ sung món dùng placeholder nếu số món có ảnh ít hơn {@code limit}.
+     */
+    public static ArrayList<Recipe> prioritizeRecipesWithImages(List<Recipe> source, int limit) {
+        ArrayList<Recipe> result = new ArrayList<>();
+        if (source == null || source.isEmpty() || limit <= 0) {
+            return result;
+        }
+        ArrayList<Recipe> withImages = new ArrayList<>();
+        ArrayList<Recipe> withoutImages = new ArrayList<>();
+        Set<String> seenIds = new LinkedHashSet<>();
+
+        for (int i = 0; i < source.size(); i++) {
+            Recipe recipe = source.get(i);
+            if (recipe == null) {
+                continue;
+            }
+            String id = recipe.getId();
+            if (id != null && !id.trim().isEmpty()) {
+                if (!seenIds.add(id.trim())) {
+                    continue;
+                }
+            }
+            if (RecipeWheelHelper.hasValidImageUrl(recipe)) {
+                withImages.add(recipe);
+            } else {
+                withoutImages.add(recipe);
+            }
+        }
+
+        for (int i = 0; i < withImages.size() && result.size() < limit; i++) {
+            result.add(withImages.get(i));
+        }
+        for (int i = 0; i < withoutImages.size() && result.size() < limit; i++) {
+            result.add(withoutImages.get(i));
+        }
+        return result;
     }
 }

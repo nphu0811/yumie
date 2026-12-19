@@ -26,6 +26,13 @@ public class Recipe {
     private boolean timeIsEstimate;
     private String sourceType;
     private String status;
+    private String category;
+    private String visibility;
+    private String publishedAt;
+    private String moderationNote;
+    private String removedAt;
+    private String authorDisplayName;
+    private String authorAvatarUrl;
     private String sourceUrl;
     private String sourceAuthor;
     private String sourceLicense;
@@ -247,6 +254,73 @@ public class Recipe {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getVisibility() {
+        return visibility;
+    }
+
+    public void setVisibility(String visibility) {
+        this.visibility = visibility;
+    }
+
+    public String getPublishedAt() {
+        return publishedAt;
+    }
+
+    public void setPublishedAt(String publishedAt) {
+        this.publishedAt = publishedAt;
+    }
+
+    public String getModerationNote() {
+        return moderationNote;
+    }
+
+    public void setModerationNote(String moderationNote) {
+        this.moderationNote = moderationNote;
+    }
+
+    public String getRemovedAt() {
+        return removedAt;
+    }
+
+    public void setRemovedAt(String removedAt) {
+        this.removedAt = removedAt;
+    }
+
+    public String getAuthorDisplayName() {
+        return authorDisplayName;
+    }
+
+    public void setAuthorDisplayName(String authorDisplayName) {
+        this.authorDisplayName = authorDisplayName;
+    }
+
+    public String getAuthorAvatarUrl() {
+        return authorAvatarUrl;
+    }
+
+    public void setAuthorAvatarUrl(String authorAvatarUrl) {
+        this.authorAvatarUrl = authorAvatarUrl;
+    }
+
+    public boolean isPublicPublished() {
+        if (!"published".equals(status)) {
+            return false;
+        }
+        if (visibility != null && !visibility.trim().isEmpty()) {
+            return "public".equals(visibility.trim());
+        }
+        // Tương thích ngược tạm thời khi DB live chưa chạy migration 010
+        return "wiki".equals(sourceType);
     }
 
     public String getSourceUrl() {

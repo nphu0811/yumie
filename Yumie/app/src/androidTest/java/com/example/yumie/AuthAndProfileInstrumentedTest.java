@@ -10,6 +10,7 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.example.yumie.activities.AvatarCropActivity;
 import com.example.yumie.activities.MainActivity;
 import com.example.yumie.activities.RegisterActivity;
 import com.example.yumie.activities.SplashActivity;
@@ -319,6 +320,14 @@ public class AuthAndProfileInstrumentedTest {
                 assertNotNull(tilConfirm.getError());
                 assertTrue(submitBtn.isEnabled());
             });
+        }
+    }
+
+    @Test
+    public void avatarCropActivity_withoutSessionOrUri_finishesSafely() {
+        Intent noUri = new Intent(context, AvatarCropActivity.class);
+        try (ActivityScenario<AvatarCropActivity> scenario = ActivityScenario.launch(noUri)) {
+            assertEquals(Lifecycle.State.DESTROYED, scenario.getState());
         }
     }
 }
