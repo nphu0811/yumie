@@ -58,7 +58,6 @@ public class AuthDAO {
         OAUTH_NONCE_MISMATCH,
         OAUTH_EMAIL_MISSING,
         OAUTH_IDENTITY_CONFLICT,
-        OAUTH_INVALID_GRANT,
         SESSION_REVOKED,
         TIMEOUT,
         NO_NETWORK,
@@ -634,7 +633,6 @@ public class AuthDAO {
         if (sessionHelper != null) {
             sessionHelper.clearSession();
         }
-        new AuthOAuthHelper.PendingOAuthStore(appContext).clear();
         if (userId != null && !userId.trim().isEmpty()) {
             new UserMediaJournal(appContext).clearAllForUser(userId.trim());
             new SearchHistoryHelper(appContext).clearHistory(userId.trim());
@@ -802,43 +800,6 @@ public class AuthDAO {
 
         executeTokenExchangeRequest(
                 SupabaseConfig.AUTH_BASE_URL + "/token?grant_type=id_token",
-                body,
-                null,
-                requestTag,
-                callback
-        );
-    }
-
-    /**
-     * Đổi mã auth_code + code_verifier PKCE từ Deep Link OAuth lấy phiên Supabase (/token?grant_type=pkce).
-     */
-    public void exchangePkceAuthCode(
-            String authCode,
-            String codeVerifier,
-            Object requestTag,
-            AuthCallback callback
-    ) {
-        if (callback == null) {
-            return;
-        }
-        String cleanCode = authCode != null ? authCode.trim() : "";
-        String cleanVerifier = codeVerifier != null ? codeVerifier.trim() : "";
-        if (cleanCode.isEmpty() || cleanVerifier.isEmpty()) {
-            callback.onError(400, false, "Callback OAuth thiếu mã xác thực hoặc PKCE verifier.");
-            return;
-        }
-
-        JSONObject body = new JSONObject();
-        try {
-            body.put("auth_code", cleanCode);
-            body.put("code_verifier", cleanVerifier);
-        } catch (JSONException e) {
-            callback.onError(0, false, "Không thể tạo yêu cầu trao đổi mã PKCE.");
-            return;
-        }
-
-        executeTokenExchangeRequest(
-                SupabaseConfig.AUTH_BASE_URL + "/token?grant_type=pkce",
                 body,
                 null,
                 requestTag,
@@ -1071,7 +1032,6 @@ public class AuthDAO {
         if (sessionHelper != null) {
             sessionHelper.clearSession();
         }
-        new AuthOAuthHelper.PendingOAuthStore(appContext).clear();
         clearCredentialManagerStateQuietly();
         invalidatePendingRefreshes("Phiên đăng nhập đã kết thúc do người dùng đăng xuất.");
         PicassoHelper.clearPrivateImageCache(appContext);
@@ -1483,17 +1443,6 @@ public class AuthDAO {
             return new AuthErrorInfo(
                     ErrorType.OAUTH_IDENTITY_CONFLICT, status, false, false,
                     "Không thể liên kết tự động với tài khoản hiện có vì email chưa đủ căn cứ xác minh hoặc bị xung đột danh tính."
-            );
-        }
-
-        if (!isRefreshRequest && ("bad_code_verifier".equals(codeLower)
-                || "bad_oauth_callback".equals(codeLower)
-                || "invalid_grant".equals(codeLower)
-                || msgLower.contains("code verifier")
-                || msgLower.contains("auth code"))) {
-            return new AuthErrorInfo(
-                    ErrorType.OAUTH_INVALID_GRANT, status, false, false,
-                    "Mã xác thực PKCE không hợp lệ hoặc đã hết hạn. Vui lòng thử đăng nhập lại."
             );
         }
 

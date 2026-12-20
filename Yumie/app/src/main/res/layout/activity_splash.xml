@@ -404,7 +404,7 @@
                 android:clipChildren="true"
                 android:clipToPadding="true">
 
-                <!-- PAGE 1: Quick Welcome Options (Google / Facebook + "Đã có tài khoản? Đăng nhập") -->
+                <!-- PAGE 1: Quick Welcome Options (Google + "Đã có tài khoản? Đăng nhập") -->
                 <LinearLayout
                     android:id="@+id/panelWelcomeOptions"
                     android:layout_width="match_parent"
@@ -452,29 +452,6 @@
                         app:iconTint="@null"
                         app:strokeColor="@color/yumie_google_stroke"
                         app:strokeWidth="1.2dp" />
-
-                    <!-- Tạm ẩn trên UI production do Facebook yêu cầu xác minh doanh nghiệp; giữ nguyên toàn bộ mã nguồn OAuth PKCE để bật lại khi đủ điều kiện -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnLoginFacebook"
-                        style="@style/Widget.Material3.Button"
-                        android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:layout_marginTop="10dp"
-                        android:fontFamily="@font/be_vietnam_pro_semibold"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="@string/auth_continue_facebook"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="14.5sp"
-                        android:visibility="gone"
-                        app:backgroundTint="@color/yumie_facebook_blue"
-                        app:cornerRadius="@dimen/radius_md"
-                        app:icon="@drawable/ic_facebook"
-                        app:iconGravity="textStart"
-                        app:iconPadding="10dp"
-                        app:iconSize="20dp"
-                        app:iconTint="@color/white" />
 
                     <LinearLayout
                         android:id="@+id/layoutSocialProgress"

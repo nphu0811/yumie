@@ -249,12 +249,9 @@ public class AuthAndProfileInstrumentedTest {
         try (ActivityScenario<SplashActivity> scenario = ActivityScenario.launch(SplashActivity.class)) {
             scenario.onActivity(activity -> {
                 View googleBtn = activity.findViewById(R.id.btnLoginGoogle);
-                View fbBtn = activity.findViewById(R.id.btnLoginFacebook);
                 assertNotNull(googleBtn);
-                assertNotNull(fbBtn);
                 assertEquals("Google button should stay visible", View.VISIBLE, googleBtn.getVisibility());
                 assertTrue("Google button should be active for Credential Manager flow", googleBtn.isEnabled());
-                assertEquals("Facebook button is temporarily hidden while business verification is deferred", View.GONE, fbBtn.getVisibility());
 
                 if (AuthOAuthHelper.isValidGoogleWebClientId(activity.getString(R.string.google_web_client_id))) {
                     assertFalse(sessionHelper.hasSavedSession());
@@ -263,23 +260,6 @@ public class AuthAndProfileInstrumentedTest {
                     googleBtn.performClick();
                     assertFalse("Google button must not bypass auth without valid Web Client ID", sessionHelper.hasSavedSession());
                 }
-            });
-        }
-    }
-
-    @Test
-    public void splashActivity_invalidOAuthCallback_rejectsSessionWithoutBypass() {
-        Intent forgedIntent = new Intent(context, SplashActivity.class);
-        forgedIntent.putExtra(
-                SplashActivity.EXTRA_OAUTH_CALLBACK_URI,
-                "com.example.yumie://auth/callback#access_token=fake-jwt&refresh_token=fake-ref"
-        );
-        try (ActivityScenario<SplashActivity> scenario = ActivityScenario.launch(forgedIntent)) {
-            scenario.onActivity(activity -> {
-                View socialError = activity.findViewById(R.id.tvSocialError);
-                assertNotNull(socialError);
-                assertEquals(View.VISIBLE, socialError.getVisibility());
-                assertFalse("Forged fragment callback must never save session", sessionHelper.hasSavedSession());
             });
         }
     }

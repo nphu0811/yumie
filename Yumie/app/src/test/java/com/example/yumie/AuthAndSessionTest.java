@@ -382,7 +382,7 @@ public class AuthAndSessionTest {
     }
 
     @Test
-    public void oauthNonceAndPkceGeneration_produceCryptographicHashes() {
+    public void oauthNonceGeneration_producesCryptographicHashes() {
         AuthOAuthHelper.NoncePair n1 = AuthOAuthHelper.generateNoncePair();
         AuthOAuthHelper.NoncePair n2 = AuthOAuthHelper.generateNoncePair();
         assertNotEquals(n1.rawNonce, n2.rawNonce);
@@ -390,14 +390,6 @@ public class AuthAndSessionTest {
         assertEquals(64, n1.hashedNonce.length());
         assertEquals(AuthOAuthHelper.sha256LowerHex(n1.rawNonce), n1.hashedNonce);
         assertTrue(n1.hashedNonce.matches("^[0-9a-f]{64}$"));
-
-        AuthOAuthHelper.PkcePair p1 = AuthOAuthHelper.generatePkcePair();
-        AuthOAuthHelper.PkcePair p2 = AuthOAuthHelper.generatePkcePair();
-        assertNotEquals(p1.codeVerifier, p2.codeVerifier);
-        assertTrue(p1.codeVerifier.length() >= 43 && p1.codeVerifier.length() <= 128);
-        assertEquals("s256", p1.method);
-        assertEquals(AuthOAuthHelper.sha256Base64UrlNoPad(p1.codeVerifier), p1.codeChallenge);
-        assertTrue(p1.codeChallenge.matches("^[A-Za-z0-9_-]{43}$"));
     }
 
     @Test
@@ -412,145 +404,28 @@ public class AuthAndSessionTest {
     }
 
     @Test
-    public void oauthCallbackValidation_enforcesSchemePkceAndOneTimeConsume() {
-        InMemorySharedPreferences pendingPrefs = new InMemorySharedPreferences();
-        AuthOAuthHelper.PendingOAuthStore store = new AuthOAuthHelper.PendingOAuthStore(pendingPrefs);
-        AuthOAuthHelper.PkcePair pkce = AuthOAuthHelper.generatePkcePair();
-        long now = 1_700_000_000_000L;
-        store.savePending(new AuthOAuthHelper.PendingOAuthFlow("facebook", pkce.codeVerifier, now, 3L));
-
-        String validUri = "com.example.yumie://auth/callback?code=pkce-auth-code-123";
-        AuthOAuthHelper.PendingOAuthFlow firstFlow = store.consumePending();
-        assertNotNull(firstFlow);
-        AuthOAuthHelper.OAuthCallbackValidationResult ok = AuthOAuthHelper.validateOAuthCallback(
-                validUri,
-                SupabaseConfig.OAUTH_REDIRECT_SCHEME,
-                SupabaseConfig.OAUTH_REDIRECT_HOST,
-                SupabaseConfig.OAUTH_REDIRECT_PATH,
-                "facebook",
-                firstFlow,
-                3L,
-                now + 5_000L
-        );
-        assertEquals(AuthOAuthHelper.CallbackStatus.VALID_PKCE_CODE, ok.status);
-        assertEquals("pkce-auth-code-123", ok.authCode);
-        assertEquals(pkce.codeVerifier, ok.codeVerifier);
-
-        // Replay second time fails because pending verifier was consumed once
-        assertFalse(store.hasPending());
-        AuthOAuthHelper.OAuthCallbackValidationResult replay = AuthOAuthHelper.validateOAuthCallback(
-                validUri,
-                SupabaseConfig.OAUTH_REDIRECT_SCHEME,
-                SupabaseConfig.OAUTH_REDIRECT_HOST,
-                SupabaseConfig.OAUTH_REDIRECT_PATH,
-                "facebook",
-                store.consumePending(),
-                3L,
-                now + 6_000L
-        );
-        assertEquals(AuthOAuthHelper.CallbackStatus.INVALID_CALLBACK, replay.status);
-
-        // Fragment access_token injection without PKCE code MUST be rejected
-        AuthOAuthHelper.OAuthCallbackValidationResult forged = AuthOAuthHelper.validateOAuthCallback(
-                "com.example.yumie://auth/callback#access_token=fake-jwt&refresh_token=fake-ref",
-                SupabaseConfig.OAUTH_REDIRECT_SCHEME,
-                SupabaseConfig.OAUTH_REDIRECT_HOST,
-                SupabaseConfig.OAUTH_REDIRECT_PATH,
-                "facebook",
-                new AuthOAuthHelper.PendingOAuthFlow("facebook", pkce.codeVerifier, now, 3L),
-                3L,
-                now + 1_000L
-        );
-        assertEquals(AuthOAuthHelper.CallbackStatus.INVALID_CALLBACK, forged.status);
-
-        // Expired PKCE flow or session generation mismatch MUST fail
-        AuthOAuthHelper.OAuthCallbackValidationResult expired = AuthOAuthHelper.validateOAuthCallback(
-                validUri,
-                SupabaseConfig.OAUTH_REDIRECT_SCHEME,
-                SupabaseConfig.OAUTH_REDIRECT_HOST,
-                SupabaseConfig.OAUTH_REDIRECT_PATH,
-                "facebook",
-                new AuthOAuthHelper.PendingOAuthFlow("facebook", pkce.codeVerifier, now, 3L),
-                3L,
-                now + AuthOAuthHelper.PENDING_FLOW_TTL_MS + 1_000L
-        );
-        assertEquals(AuthOAuthHelper.CallbackStatus.INVALID_CALLBACK, expired.status);
-
-        AuthOAuthHelper.OAuthCallbackValidationResult wrongGen = AuthOAuthHelper.validateOAuthCallback(
-                validUri,
-                SupabaseConfig.OAUTH_REDIRECT_SCHEME,
-                SupabaseConfig.OAUTH_REDIRECT_HOST,
-                SupabaseConfig.OAUTH_REDIRECT_PATH,
-                "facebook",
-                new AuthOAuthHelper.PendingOAuthFlow("facebook", pkce.codeVerifier, now, 3L),
-                4L,
-                now + 1_000L
-        );
-        assertEquals(AuthOAuthHelper.CallbackStatus.INVALID_CALLBACK, wrongGen.status);
-    }
-
-    @Test
-    public void oauthCallbackValidation_mapsCanceledMissingEmailAndDisabledProviderErrors() {
-        AuthOAuthHelper.OAuthCallbackValidationResult canceled = AuthOAuthHelper.validateOAuthCallback(
-                "com.example.yumie://auth/callback?error=access_denied&error_description=User+denied+request",
-                SupabaseConfig.OAUTH_REDIRECT_SCHEME,
-                SupabaseConfig.OAUTH_REDIRECT_HOST,
-                SupabaseConfig.OAUTH_REDIRECT_PATH,
-                "facebook",
-                null,
-                1L,
-                1_700_000_000_000L
-        );
-        assertEquals(AuthOAuthHelper.CallbackStatus.CANCELED, canceled.status);
-
-        AuthOAuthHelper.OAuthCallbackValidationResult noEmail = AuthOAuthHelper.validateOAuthCallback(
-                "com.example.yumie://auth/callback?error=server_error&error_description=Error+getting+user+email+from+external+provider",
-                SupabaseConfig.OAUTH_REDIRECT_SCHEME,
-                SupabaseConfig.OAUTH_REDIRECT_HOST,
-                SupabaseConfig.OAUTH_REDIRECT_PATH,
-                "facebook",
-                null,
-                1L,
-                1_700_000_000_000L
-        );
-        assertEquals(AuthOAuthHelper.CallbackStatus.PROVIDER_NO_EMAIL, noEmail.status);
-
-        AuthOAuthHelper.OAuthCallbackValidationResult disabled = AuthOAuthHelper.validateOAuthCallback(
-                "com.example.yumie://auth/callback?error=validation_failed&error_description=Unsupported+provider%3A+provider+is+not+enabled",
-                SupabaseConfig.OAUTH_REDIRECT_SCHEME,
-                SupabaseConfig.OAUTH_REDIRECT_HOST,
-                SupabaseConfig.OAUTH_REDIRECT_PATH,
-                "facebook",
-                null,
-                1L,
-                1_700_000_000_000L
-        );
-        assertEquals(AuthOAuthHelper.CallbackStatus.PROVIDER_DISABLED, disabled.status);
-    }
-
-    @Test
-    public void parseTokenSessionResponse_supportsGoogleFacebookAvatarAndMissingEmail() throws Exception {
-        String facebookNoEmailJson = "{"
-                + "\"access_token\":\"fb-jwt-123\","
-                + "\"refresh_token\":\"fb-ref-456\","
+    public void parseTokenSessionResponse_supportsGoogleAvatarAndMissingEmail() throws Exception {
+        String googleNoEmailJson = "{"
+                + "\"access_token\":\"gg-jwt-123\","
+                + "\"refresh_token\":\"gg-ref-456\","
                 + "\"expires_in\":3600,"
                 + "\"user\":{"
-                + "  \"id\":\"fb-user-uuid-1\","
+                + "  \"id\":\"gg-user-uuid-1\","
                 + "  \"email\":null,"
                 + "  \"user_metadata\":{"
-                + "    \"name\":\"Lan Facebook\","
-                + "    \"picture\":{\"data\":{\"url\":\"https://platform-lookaside.fbsbx.com/avatar.jpg\"}}"
+                + "    \"name\":\"Lan Google\","
+                + "    \"picture\":\"https://lh3.googleusercontent.com/avatar.jpg\""
                 + "  }"
                 + "}"
                 + "}";
-        AuthDAO.AuthSessionResult fbResult = AuthDAO.parseTokenSessionResponse(
-                new JSONObject(facebookNoEmailJson), null, 1_000L
+        AuthDAO.AuthSessionResult ggResult = AuthDAO.parseTokenSessionResponse(
+                new JSONObject(googleNoEmailJson), null, 1_000L
         );
-        assertNotNull(fbResult);
-        assertEquals("fb-user-uuid-1", fbResult.user.getId());
-        assertNull(fbResult.user.getEmail());
-        assertEquals("Lan Facebook", fbResult.user.getDisplayName());
-        assertEquals("https://platform-lookaside.fbsbx.com/avatar.jpg", fbResult.user.getAvatarUrl());
+        assertNotNull(ggResult);
+        assertEquals("gg-user-uuid-1", ggResult.user.getId());
+        assertNull(ggResult.user.getEmail());
+        assertEquals("Lan Google", ggResult.user.getDisplayName());
+        assertEquals("https://lh3.googleusercontent.com/avatar.jpg", ggResult.user.getAvatarUrl());
 
         // Non-HTTPS or unsafe avatar URLs must be rejected (aligned with SQL 008 HTTPS-only rule)
         JSONObject httpAvatarMeta = new JSONObject("{\"avatar_url\":\"http://insecure.example.com/a.jpg\"}");
@@ -571,10 +446,10 @@ public class AuthAndSessionTest {
                 return cipherText != null && cipherText.startsWith("ENC:") ? cipherText.substring(4) : null;
             }
         });
-        assertTrue(helper.saveSession(fbResult.accessToken, fbResult.refreshToken, fbResult.expiresAtSeconds, fbResult.user));
+        assertTrue(helper.saveSession(ggResult.accessToken, ggResult.refreshToken, ggResult.expiresAtSeconds, ggResult.user));
         assertTrue(helper.hasSavedSession());
         assertNull(helper.getEmail());
-        assertEquals("https://platform-lookaside.fbsbx.com/avatar.jpg", helper.getCurrentUser().getAvatarUrl());
+        assertEquals("https://lh3.googleusercontent.com/avatar.jpg", helper.getCurrentUser().getAvatarUrl());
 
         AuthDAO.AuthErrorInfo disabledErr = AuthDAO.parseVolleyAuthError(
                 makeHttpError(400, "{\"error_code\":\"provider_disabled\",\"msg\":\"Unsupported provider: provider is not enabled\"}"),

@@ -2,10 +2,8 @@ package com.example.yumie.activities;
 
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -31,7 +29,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.NestedScrollView;
@@ -78,10 +75,8 @@ public class SplashActivity extends AppCompatActivity {
 
     public static final String EXTRA_SHOW_ACCOUNT_LOGIN = "extra_show_account_login";
     public static final String EXTRA_AUTH_MESSAGE = "extra_auth_message";
-    public static final String EXTRA_OAUTH_CALLBACK_URI = "extra_oauth_callback_uri";
 
     private static final String KEY_SHOWING_ACCOUNT_LOGIN = "showing_account_login";
-    private static final String KEY_AWAITING_BROWSER_OAUTH = "awaiting_browser_oauth";
     private static final String REQUEST_TAG = "SplashActivity";
 
     private ConstraintLayout splashRoot;
@@ -98,7 +93,6 @@ public class SplashActivity extends AppCompatActivity {
     private LinearLayout panelSessionRestore;
 
     private MaterialButton btnLoginGoogle;
-    private MaterialButton btnLoginFacebook;
     private LinearLayout layoutSocialProgress;
     private TextView tvSocialProgress;
     private TextView tvSocialError;
@@ -121,12 +115,10 @@ public class SplashActivity extends AppCompatActivity {
     private boolean isShowingAccountLogin = false;
     private boolean isLoggingIn = false;
     private boolean isSocialLoggingIn = false;
-    private boolean awaitingBrowserOAuth = false;
 
     private SessionHelper sessionHelper;
     private AuthDAO authDAO;
     private ProfileDAO profileDAO;
-    private AuthOAuthHelper.PendingOAuthStore pendingOAuthStore;
     private CredentialManager credentialManager;
 
     private final ActivityResultLauncher<Intent> registerLauncher =
@@ -156,12 +148,10 @@ public class SplashActivity extends AppCompatActivity {
         sessionHelper = new SessionHelper(this);
         authDAO = new AuthDAO(this);
         profileDAO = new ProfileDAO(this);
-        pendingOAuthStore = new AuthOAuthHelper.PendingOAuthStore(this);
         credentialManager = CredentialManager.create(this);
 
         // Nếu phiên còn access_token hợp lệ, vào thẳng MainActivity mà không bắt đăng nhập lại.
         if (sessionHelper.hasSavedSession() && sessionHelper.isAccessTokenValid()) {
-            pendingOAuthStore.clear();
             navigateToMain();
             return;
         }
@@ -175,14 +165,6 @@ public class SplashActivity extends AppCompatActivity {
         setupInteractions();
         setupBackNavigation();
         startRunningBackgroundGallery();
-
-        if (savedInstanceState != null) {
-            awaitingBrowserOAuth = savedInstanceState.getBoolean(KEY_AWAITING_BROWSER_OAUTH, false);
-        }
-
-        if (handleIncomingOAuthIntent(getIntent())) {
-            return;
-        }
 
         if (sessionHelper.hasSavedSession() && sessionHelper.canRefreshSession()) {
             restoreExpiredSessionWithRefreshToken();
@@ -218,13 +200,6 @@ public class SplashActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    protected void onNewIntent(@NonNull Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        handleIncomingOAuthIntent(intent);
-    }
-
     private void bindViews() {
         splashRoot = findViewById(R.id.splashRoot);
         layoutWelcomeBrand = findViewById(R.id.layoutWelcomeBrand);
@@ -240,7 +215,6 @@ public class SplashActivity extends AppCompatActivity {
         panelSessionRestore = findViewById(R.id.panelSessionRestore);
 
         btnLoginGoogle = findViewById(R.id.btnLoginGoogle);
-        btnLoginFacebook = findViewById(R.id.btnLoginFacebook);
         layoutSocialProgress = findViewById(R.id.layoutSocialProgress);
         tvSocialProgress = findViewById(R.id.tvSocialProgress);
         tvSocialError = findViewById(R.id.tvSocialError);
@@ -288,11 +262,8 @@ public class SplashActivity extends AppCompatActivity {
     private void setupInteractions() {
         btnLoginGoogle.setEnabled(true);
         btnLoginGoogle.setAlpha(1f);
-        btnLoginFacebook.setEnabled(true);
-        btnLoginFacebook.setAlpha(1f);
 
         btnLoginGoogle.setOnClickListener(v -> startGoogleSignIn());
-        btnLoginFacebook.setOnClickListener(v -> startFacebookBrowserOAuth());
 
         View layoutOpenAccountLogin = findViewById(R.id.layoutOpenAccountLogin);
         layoutOpenAccountLogin.setOnClickListener(v -> {
@@ -585,8 +556,6 @@ public class SplashActivity extends AppCompatActivity {
         }
 
         hideKeyboard();
-        pendingOAuthStore.clear();
-        awaitingBrowserOAuth = false;
         setSocialLoggingInState(true, getString(R.string.auth_social_google_loading));
 
         final long attemptGeneration = sessionHelper.getSessionGeneration();
@@ -698,119 +667,6 @@ public class SplashActivity extends AppCompatActivity {
         }
     }
 
-    private void startFacebookBrowserOAuth() {
-        if (isAuthBusy()) {
-            return;
-        }
-        hideKeyboard();
-        setShowingAccountLogin(false, false);
-
-        AuthOAuthHelper.PkcePair pkce = AuthOAuthHelper.generatePkcePair();
-        long currentGeneration = sessionHelper.getSessionGeneration();
-        pendingOAuthStore.savePending(new AuthOAuthHelper.PendingOAuthFlow(
-                "facebook",
-                pkce.codeVerifier,
-                System.currentTimeMillis(),
-                currentGeneration
-        ));
-
-        String authorizeUrl = AuthOAuthHelper.buildOAuthAuthorizeUrl(
-                SupabaseConfig.AUTH_BASE_URL,
-                "facebook",
-                SupabaseConfig.OAUTH_REDIRECT_URI,
-                pkce.codeChallenge,
-                "public_profile email"
-        );
-
-        awaitingBrowserOAuth = true;
-        setSocialLoggingInState(true, getString(R.string.auth_social_facebook_loading));
-
-        Uri authUri = Uri.parse(authorizeUrl);
-        try {
-            CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder()
-                    .setShowTitle(true)
-                    .build();
-            customTabsIntent.launchUrl(this, authUri);
-        } catch (ActivityNotFoundException customTabMissing) {
-            try {
-                Intent browserIntent = new Intent(Intent.ACTION_VIEW, authUri);
-                startActivity(browserIntent);
-            } catch (ActivityNotFoundException noBrowser) {
-                awaitingBrowserOAuth = false;
-                pendingOAuthStore.clear();
-                setSocialLoggingInState(false, null);
-                showSocialError(getString(R.string.auth_social_browser_unavailable));
-            }
-        }
-    }
-
-    private boolean handleIncomingOAuthIntent(Intent intent) {
-        if (intent == null) {
-            return false;
-        }
-        String callbackUri = intent.getStringExtra(EXTRA_OAUTH_CALLBACK_URI);
-        if (TextUtils.isEmpty(callbackUri) && intent.getData() != null) {
-            callbackUri = intent.getDataString();
-        }
-        if (TextUtils.isEmpty(callbackUri)) {
-            return false;
-        }
-
-        // Xóa callback URI ngay sau khi tiếp nhận để tránh xử lý lặp khi xoay màn hình.
-        intent.removeExtra(EXTRA_OAUTH_CALLBACK_URI);
-        intent.setData(null);
-        awaitingBrowserOAuth = false;
-        setShowingAccountLogin(false, false);
-
-        final long currentGeneration = sessionHelper.getSessionGeneration();
-        AuthOAuthHelper.PendingOAuthFlow pendingFlow = pendingOAuthStore.consumePending();
-        AuthOAuthHelper.OAuthCallbackValidationResult validation =
-                AuthOAuthHelper.validateOAuthCallback(
-                        callbackUri,
-                        SupabaseConfig.OAUTH_REDIRECT_SCHEME,
-                        SupabaseConfig.OAUTH_REDIRECT_HOST,
-                        SupabaseConfig.OAUTH_REDIRECT_PATH,
-                        "facebook",
-                        pendingFlow,
-                        currentGeneration,
-                        System.currentTimeMillis()
-                );
-
-        if (validation.status != AuthOAuthHelper.CallbackStatus.VALID_PKCE_CODE) {
-            setSocialLoggingInState(false, null);
-            showSocialError(validation.userMessage);
-            return true;
-        }
-
-        setSocialLoggingInState(true, getString(R.string.auth_social_pkce_loading));
-        authDAO.exchangePkceAuthCode(
-                validation.authCode,
-                validation.codeVerifier,
-                REQUEST_TAG,
-                new AuthDAO.AuthCallback() {
-                    @Override
-                    public void onSuccess(AuthDAO.AuthSessionResult result) {
-                        if (isFinishing() || isDestroyed()
-                                || sessionHelper.getSessionGeneration() != currentGeneration) {
-                            return;
-                        }
-                        completeSessionAndLoadProfile(result, false);
-                    }
-
-                    @Override
-                    public void onError(int statusCode, boolean isTemporaryOrNetwork, String errorMessage) {
-                        if (isFinishing() || isDestroyed()
-                                || sessionHelper.getSessionGeneration() != currentGeneration) {
-                            return;
-                        }
-                        setSocialLoggingInState(false, null);
-                        showSocialError(errorMessage);
-                    }
-                }
-        );
-        return true;
-    }
-
     private void completeSessionAndLoadProfile(AuthDAO.AuthSessionResult result, boolean fromPasswordForm) {
         if (result == null || result.user == null || TextUtils.isEmpty(result.user.getId())) {
             if (fromPasswordForm) {
@@ -888,7 +744,6 @@ public class SplashActivity extends AppCompatActivity {
         etLoginEmail.setEnabled(!loggingIn);
         etLoginPassword.setEnabled(!loggingIn);
         btnLoginGoogle.setEnabled(!loggingIn);
-        btnLoginFacebook.setEnabled(!loggingIn);
         if (loggingIn) {
             tvLoginError.setVisibility(View.GONE);
         }
@@ -897,9 +752,7 @@ public class SplashActivity extends AppCompatActivity {
     private void setSocialLoggingInState(boolean loading, String loadingMessage) {
         isSocialLoggingIn = loading;
         btnLoginGoogle.setEnabled(!loading);
-        btnLoginFacebook.setEnabled(!loading);
         btnLoginGoogle.setAlpha(loading ? 0.65f : 1f);
-        btnLoginFacebook.setAlpha(loading ? 0.65f : 1f);
         if (layoutSocialProgress != null) {
             layoutSocialProgress.setVisibility(loading ? View.VISIBLE : View.GONE);
         }
@@ -978,20 +831,11 @@ public class SplashActivity extends AppCompatActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(KEY_SHOWING_ACCOUNT_LOGIN, isShowingAccountLogin);
-        outState.putBoolean(KEY_AWAITING_BROWSER_OAUTH, awaitingBrowserOAuth);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (awaitingBrowserOAuth) {
-            awaitingBrowserOAuth = false;
-            if (pendingOAuthStore != null) {
-                pendingOAuthStore.clear();
-            }
-            setSocialLoggingInState(false, null);
-            showSocialError(getString(R.string.auth_social_facebook_canceled));
-        }
         for (ObjectAnimator animator : marqueeAnimators) {
             if (animator.isPaused()) {
                 animator.resume();

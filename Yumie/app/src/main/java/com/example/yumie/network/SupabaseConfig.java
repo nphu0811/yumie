@@ -19,12 +19,6 @@ public final class SupabaseConfig {
     public static final String PUBLIC_RECIPE_IMAGES_BUCKET = "recipe-images";
     public static final String USER_RECIPE_IMAGES_BUCKET = "user-recipe-images";
     public static final String USER_AVATARS_BUCKET = "user-avatars";
-    public static final String SUPABASE_OAUTH_CALLBACK_URL = AUTH_BASE_URL + "/callback";
-    public static final String OAUTH_REDIRECT_SCHEME = "com.example.yumie";
-    public static final String OAUTH_REDIRECT_HOST = "auth";
-    public static final String OAUTH_REDIRECT_PATH = "/callback";
-    public static final String OAUTH_REDIRECT_URI =
-            OAUTH_REDIRECT_SCHEME + "://" + OAUTH_REDIRECT_HOST + OAUTH_REDIRECT_PATH;
 
     private SupabaseConfig() {
     }

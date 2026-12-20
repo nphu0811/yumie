@@ -12,7 +12,6 @@
     <string name="auth_account_title">Đăng nhập tài khoản</string>
     <string name="auth_account_subtitle">Nhập thông tin tài khoản Yumie để tiếp tục vào bếp nhé!</string>
     <string name="auth_continue_google">Tiếp tục với Google</string>
-    <string name="auth_continue_facebook">Tiếp tục với Facebook</string>
     <string name="auth_has_account_prompt">Đã có tài khoản? </string>
     <string name="auth_has_account_action">Đăng nhập</string>
     <string name="auth_no_account_prompt">Chưa có tài khoản? </string>
@@ -26,13 +25,9 @@
     <!-- OAuth Public Config (Google Web Client ID ONLY — never put Client Secret / App Secret here) -->
     <string name="google_web_client_id" translatable="false">193691245113-qa4mjis7cb2s1ig75f1fptb0ov5fb67b.apps.googleusercontent.com</string>
     <string name="auth_social_google_loading">Đang xác thực tài khoản Google...</string>
-    <string name="auth_social_facebook_loading">Đang mở trình duyệt xác thực Facebook...</string>
-    <string name="auth_social_pkce_loading">Đang hoàn tất đăng nhập Facebook...</string>
     <string name="auth_social_google_missing_client_id">Đăng nhập Google chưa được cấu hình Web Client ID trong ứng dụng.</string>
     <string name="auth_social_google_canceled">Bạn đã hủy đăng nhập Google.</string>
-    <string name="auth_social_facebook_canceled">Bạn đã hủy đăng nhập Facebook hoặc chưa hoàn tất xác thực.</string>
     <string name="auth_social_google_unavailable">Thiết bị chưa có tài khoản Google khả dụng hoặc chưa hỗ trợ Credential Manager.</string>
-    <string name="auth_social_browser_unavailable">Thiết bị không có trình duyệt hợp lệ để đăng nhập Facebook.</string>
     <string name="auth_session_checking">Đang làm mới phiên đăng nhập...</string>
     <string name="auth_session_offline_title">Mất kết nối khi khôi phục phiên</string>
     <string name="auth_session_offline_desc">Phiên đăng nhập trên máy vẫn được giữ lại. Hãy kiểm tra Internet rồi bấm Thử lại.</string>
