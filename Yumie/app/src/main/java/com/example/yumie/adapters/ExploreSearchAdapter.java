@@ -8,8 +8,6 @@ import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
-
 import com.example.yumie.R;
 import com.example.yumie.models.Recipe;
 import com.example.yumie.network.PicassoHelper;
@@ -113,14 +111,15 @@ public class ExploreSearchAdapter extends BaseAdapter {
         PicassoHelper.loadRecipeImage(context, recipe.getImageUrl(), holder.ivImage);
 
         boolean isFav = recipe.getId() != null && favoriteIds.contains(recipe.getId());
-        holder.ivFavorite.setImageResource(isFav ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
-        holder.ivFavorite.setColorFilter(ContextCompat.getColor(
+        RecipeDisplayHelper.bindFavoriteHeartWithCount(
                 context,
-                isFav ? R.color.yumie_primary : R.color.yumie_text_secondary
-        ));
-        holder.btnFavorite.setContentDescription(context.getString(
-                isFav ? R.string.action_unfavorite : R.string.action_favorite
-        ));
+                holder.btnFavorite,
+                holder.ivFavorite,
+                holder.tvFavoriteCount,
+                isFav,
+                recipe,
+                false
+        );
 
         convertView.setOnClickListener(v -> {
             if (listener != null) {
@@ -145,6 +144,7 @@ public class ExploreSearchAdapter extends BaseAdapter {
         final TextView tvCategory;
         final View btnFavorite;
         final ImageView ivFavorite;
+        final TextView tvFavoriteCount;
 
         ViewHolder(View itemView) {
             ivImage = itemView.findViewById(R.id.ivItemQuickImage);
@@ -155,6 +155,7 @@ public class ExploreSearchAdapter extends BaseAdapter {
             tvCategory = itemView.findViewById(R.id.tvItemQuickDishType);
             btnFavorite = itemView.findViewById(R.id.btnItemQuickFavorite);
             ivFavorite = itemView.findViewById(R.id.ivItemQuickFavorite);
+            tvFavoriteCount = itemView.findViewById(R.id.tvItemQuickFavoriteCount);
         }
     }
 }

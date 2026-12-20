@@ -186,6 +186,40 @@ public class RecipeParserAndFormatterTest {
         assertEquals(0, RecipeDisplayHelper.prioritizeRecipesWithImages(pool, 0).size());
     }
 
+    @Test
+    public void formatFavoriteCount_formatsCompactVietnameseUnits() {
+        assertEquals("0", RecipeDisplayHelper.formatFavoriteCount(-5));
+        assertEquals("0", RecipeDisplayHelper.formatFavoriteCount(0));
+        assertEquals("42", RecipeDisplayHelper.formatFavoriteCount(42));
+        assertEquals("999", RecipeDisplayHelper.formatFavoriteCount(999));
+        assertEquals("1N", RecipeDisplayHelper.formatFavoriteCount(1000));
+        assertEquals("1,2N", RecipeDisplayHelper.formatFavoriteCount(1200));
+        assertEquals("1,2N", RecipeDisplayHelper.formatFavoriteCount(1250));
+        assertEquals("15N", RecipeDisplayHelper.formatFavoriteCount(15000));
+        assertEquals("999,9N", RecipeDisplayHelper.formatFavoriteCount(999999));
+        assertEquals("1 tr", RecipeDisplayHelper.formatFavoriteCount(1_000_000));
+        assertEquals("1,2 tr", RecipeDisplayHelper.formatFavoriteCount(1_200_000));
+        assertEquals("12 tr", RecipeDisplayHelper.formatFavoriteCount(12_000_000));
+        assertEquals("1,2 tỷ", RecipeDisplayHelper.formatFavoriteCount(1_200_000_000));
+    }
+
+    @Test
+    public void parseRecipe_parsesFavoriteCountSafely() throws Exception {
+        JSONObject obj = new JSONObject();
+        obj.put("id", "r-fav-count");
+        obj.put("title", "Bò lúc lắc");
+        obj.put("favorite_count", 1250);
+        Recipe parsed = RecipeDAO.parseRecipe(obj);
+        assertEquals(1250, parsed.getFavoriteCount());
+
+        JSONObject negativeObj = new JSONObject();
+        negativeObj.put("id", "r-fav-neg");
+        negativeObj.put("title", "Món âm");
+        negativeObj.put("favorite_count", -3);
+        Recipe parsedNeg = RecipeDAO.parseRecipe(negativeObj);
+        assertEquals(0, parsedNeg.getFavoriteCount());
+    }
+
     private Recipe makeBasicRecipe(String id, String imageUrl) {
         Recipe r = new Recipe();
         r.setId(id);

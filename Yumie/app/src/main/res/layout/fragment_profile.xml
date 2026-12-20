@@ -77,47 +77,19 @@
                     android:padding="@dimen/space_lg">
 
                     <FrameLayout
-                        android:id="@+id/flProfileAvatarPicker"
-                        android:layout_width="90dp"
-                        android:layout_height="90dp"
-                        android:clickable="true"
-                        android:contentDescription="@string/avatar_dialog_title"
-                        android:focusable="true">
+                        android:layout_width="82dp"
+                        android:layout_height="82dp"
+                        android:background="@drawable/bg_avatar_ring"
+                        android:padding="3dp">
 
-                        <FrameLayout
-                            android:layout_width="82dp"
-                            android:layout_height="82dp"
-                            android:layout_gravity="center"
-                            android:background="@drawable/bg_avatar_ring"
-                            android:padding="3dp">
-
-                            <com.google.android.material.imageview.ShapeableImageView
-                                android:id="@+id/ivProfileAvatar"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:contentDescription="@string/profile_user_name"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/img_user_avatar"
-                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Circle" />
-                        </FrameLayout>
-
-                        <FrameLayout
-                            android:id="@+id/ivProfileAvatarCameraBadge"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_gravity="bottom|end"
-                            android:layout_marginEnd="2dp"
-                            android:layout_marginBottom="2dp"
-                            android:background="@drawable/bg_avatar_camera_badge">
-
-                            <ImageView
-                                android:layout_width="15dp"
-                                android:layout_height="15dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_camera_add"
-                                app:tint="@color/yumie_text_on_primary" />
-                        </FrameLayout>
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/ivProfileAvatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/profile_user_name"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/img_user_avatar"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Circle" />
                     </FrameLayout>
 
                     <TextView

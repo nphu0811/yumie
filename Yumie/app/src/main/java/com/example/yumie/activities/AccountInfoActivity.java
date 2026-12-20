@@ -1,7 +1,9 @@
 package com.example.yumie.activities;
 
+import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputType;
@@ -15,6 +17,9 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -35,6 +40,7 @@ import com.example.yumie.dao.AuthDAO;
 import com.example.yumie.dao.ProfileDAO;
 import com.example.yumie.models.User;
 import com.example.yumie.network.PicassoHelper;
+import com.example.yumie.network.StorageHelper;
 import com.example.yumie.utils.AccountInputValidator;
 import com.example.yumie.utils.AuthOAuthHelper;
 import com.example.yumie.utils.SessionHelper;
@@ -56,6 +62,7 @@ public class AccountInfoActivity extends AppCompatActivity {
 
     private static final String REQUEST_TAG = "AccountInfoActivity";
 
+    private View flAvatarPicker;
     private ImageView ivAvatar;
     private ProgressBar pbLoading;
     private EditText etDisplayName;
@@ -72,12 +79,28 @@ public class AccountInfoActivity extends AppCompatActivity {
     private SessionHelper sessionHelper;
     private AuthDAO authDAO;
     private ProfileDAO profileDAO;
+    private StorageHelper storageHelper;
     private CredentialManager credentialManager;
 
     private AccountInputValidator.AccountBaseline baseline = new AccountInputValidator.AccountBaseline("", "", "");
     private AuthDAO.AuthAccountProviders cachedAuthProviders;
     private boolean suppressWatchers = false;
     private boolean isActionBusy = false;
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickAvatarLauncher =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null && !isFinishing() && !isDestroyed()) {
+                    validateAndOpenCropScreen(uri);
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> cropAvatarLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && !isFinishing() && !isDestroyed()) {
+                    bindCachedSessionFirst();
+                    loadAccountDetails();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,6 +114,7 @@ public class AccountInfoActivity extends AppCompatActivity {
 
         authDAO = new AuthDAO(this);
         profileDAO = new ProfileDAO(this);
+        storageHelper = new StorageHelper(this);
         credentialManager = CredentialManager.create(this);
 
         bindViews();
@@ -100,6 +124,7 @@ public class AccountInfoActivity extends AppCompatActivity {
     }
 
     private void bindViews() {
+        flAvatarPicker = findViewById(R.id.flAccountAvatarPicker);
         ivAvatar = findViewById(R.id.ivAccountAvatar);
         pbLoading = findViewById(R.id.pbAccountLoading);
         etDisplayName = findViewById(R.id.etAccountDisplayName);
@@ -142,6 +167,9 @@ public class AccountInfoActivity extends AppCompatActivity {
         View btnBack = findViewById(R.id.btnAccountBack);
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> finish());
+        }
+        if (flAvatarPicker != null) {
+            flAvatarPicker.setOnClickListener(v -> showAvatarOptionsDialog());
         }
 
         TextWatcher watcher = new TextWatcher() {
@@ -656,6 +684,126 @@ public class AccountInfoActivity extends AppCompatActivity {
         });
     }
 
+    private void showAvatarOptionsDialog() {
+        if (isFinishing() || isDestroyed() || isActionBusy) {
+            return;
+        }
+        User cached = sessionHelper.getCurrentUser();
+        final String currentAvatarUrl = cached != null ? cached.getAvatarUrl() : sessionHelper.getAvatarUrl();
+        boolean hasAvatar = currentAvatarUrl != null && !currentAvatarUrl.trim().isEmpty();
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(R.string.avatar_dialog_title)
+                .setMessage(R.string.avatar_public_notice)
+                .setPositiveButton(R.string.avatar_option_choose, (d, which) -> launchAvatarPhotoPicker())
+                .setNeutralButton(R.string.avatar_action_cancel, null);
+
+        if (hasAvatar) {
+            builder.setNegativeButton(R.string.avatar_option_remove, (d, which) -> confirmRemoveAvatar(currentAvatarUrl));
+        }
+        builder.show();
+    }
+
+    private void launchAvatarPhotoPicker() {
+        pickAvatarLauncher.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
+    }
+
+    private void validateAndOpenCropScreen(@NonNull Uri selectedUri) {
+        if (storageHelper == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        storageHelper.validateSelectedImageAsync(selectedUri, REQUEST_TAG, new StorageHelper.LocalValidationCallback() {
+            @Override
+            public void onValid() {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                User cached = sessionHelper.getCurrentUser();
+                String currentAvatarUrl = cached != null ? cached.getAvatarUrl() : sessionHelper.getAvatarUrl();
+                Intent cropIntent = new Intent(AccountInfoActivity.this, AvatarCropActivity.class);
+                cropIntent.putExtra(AvatarCropActivity.EXTRA_IMAGE_URI, selectedUri);
+                cropIntent.putExtra(AvatarCropActivity.EXTRA_OLD_AVATAR_URL, currentAvatarUrl);
+                cropAvatarLauncher.launch(cropIntent);
+            }
+
+            @Override
+            public void onInvalid(String errorMessage) {
+                if (!isFinishing() && !isDestroyed()) {
+                    Toast.makeText(AccountInfoActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+
+    private void confirmRemoveAvatar(String oldAvatarUrl) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.avatar_remove_confirm_title)
+                .setMessage(R.string.avatar_remove_confirm_msg)
+                .setPositiveButton(R.string.avatar_remove_confirm_btn, (d, which) -> executeRemoveAvatar(oldAvatarUrl))
+                .setNegativeButton(R.string.avatar_action_cancel, null)
+                .show();
+    }
+
+    private void executeRemoveAvatar(String oldAvatarUrl) {
+        if (profileDAO == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        setBusy(true);
+        Toast.makeText(this, R.string.avatar_removing, Toast.LENGTH_SHORT).show();
+        final String ownerId = sessionHelper.getUserId();
+        final String oldOwnedPath = StorageHelper.extractOwnedUserAvatarPath(ownerId, oldAvatarUrl);
+
+        profileDAO.updateMyAvatar(sessionHelper, null, REQUEST_TAG, new ProfileDAO.UpdateAvatarCallback() {
+            @Override
+            public void onSuccess(User updatedUser, String message) {
+                PicassoHelper.invalidateImage(AccountInfoActivity.this, oldAvatarUrl);
+                if (oldOwnedPath != null && storageHelper != null) {
+                    storageHelper.cleanupReplacedUserAvatar(
+                            sessionHelper,
+                            oldOwnedPath,
+                            "AccountAvatarRemoveCleanup",
+                            new StorageHelper.DiscardCallback() {
+                                @Override
+                                public void onResult(boolean removed, boolean retainedReferenced, String msg) {
+                                }
+
+                                @Override
+                                public void onError(String errMsg) {
+                                }
+                            }
+                    );
+                }
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                setBusy(false);
+                PicassoHelper.loadAvatarImage(AccountInfoActivity.this, updatedUser != null ? updatedUser.getAvatarUrl() : null, ivAvatar);
+                Toast.makeText(AccountInfoActivity.this, message, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onSessionExpired(String errorMessage) {
+                if (!isFinishing() && !isDestroyed()) {
+                    setBusy(false);
+                    redirectToLogin(errorMessage);
+                }
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                if (!isFinishing() && !isDestroyed()) {
+                    setBusy(false);
+                    Toast.makeText(AccountInfoActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+
     private void showSimpleAlert(String title, String message) {
         new AlertDialog.Builder(this)
                 .setTitle(title)
@@ -667,6 +815,9 @@ public class AccountInfoActivity extends AppCompatActivity {
     private void setBusy(boolean busy) {
         isActionBusy = busy;
         pbLoading.setVisibility(busy ? View.VISIBLE : View.GONE);
+        if (flAvatarPicker != null) {
+            flAvatarPicker.setEnabled(!busy);
+        }
         btnDeleteAccount.setEnabled(!busy);
         btnLogout.setEnabled(!busy);
         btnPickBirthDate.setEnabled(!busy);
@@ -698,6 +849,9 @@ public class AccountInfoActivity extends AppCompatActivity {
         }
         if (authDAO != null) {
             authDAO.cancelRequests(REQUEST_TAG);
+        }
+        if (storageHelper != null) {
+            storageHelper.cancelRequests(REQUEST_TAG);
         }
         super.onDestroy();
     }

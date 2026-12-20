@@ -1,7 +1,11 @@
 package com.example.yumie.utils;
 
+import com.example.yumie.models.Recipe;
+
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -17,6 +21,7 @@ public final class FavoriteSessionCache {
     private static boolean loadedForGeneration = false;
     private static final Set<String> favoriteRecipeIds = new HashSet<>();
     private static final Set<String> inFlightRecipeIds = new HashSet<>();
+    private static final Map<String, Integer> knownFavoriteCounts = new HashMap<>();
 
     private FavoriteSessionCache() {
     }
@@ -27,6 +32,7 @@ public final class FavoriteSessionCache {
             loadedForGeneration = false;
             favoriteRecipeIds.clear();
             inFlightRecipeIds.clear();
+            knownFavoriteCounts.clear();
         }
     }
 
@@ -131,12 +137,56 @@ public final class FavoriteSessionCache {
         }
     }
 
+    public static void recordServerFavoriteCount(String recipeId, int serverCount) {
+        if (recipeId == null || recipeId.trim().isEmpty()) {
+            return;
+        }
+        String cleanId = recipeId.trim();
+        synchronized (CACHE_LOCK) {
+            if (inFlightRecipeIds.contains(cleanId)) {
+                return;
+            }
+            knownFavoriteCounts.put(cleanId, Math.max(0, serverCount));
+        }
+    }
+
+    public static void setFavoriteCountOverride(long sessionGeneration, String recipeId, int count) {
+        if (recipeId == null || recipeId.trim().isEmpty()) {
+            return;
+        }
+        synchronized (CACHE_LOCK) {
+            if (cachedGeneration != sessionGeneration) {
+                return;
+            }
+            knownFavoriteCounts.put(recipeId.trim(), Math.max(0, count));
+        }
+    }
+
+    public static int resolveFavoriteCount(Recipe recipe) {
+        if (recipe == null) {
+            return 0;
+        }
+        String id = recipe.getId();
+        if (id == null || id.trim().isEmpty()) {
+            return Math.max(0, recipe.getFavoriteCount());
+        }
+        String cleanId = id.trim();
+        synchronized (CACHE_LOCK) {
+            Integer cached = knownFavoriteCounts.get(cleanId);
+            if (cached != null) {
+                return Math.max(0, cached);
+            }
+        }
+        return Math.max(0, recipe.getFavoriteCount());
+    }
+
     public static void clear() {
         synchronized (CACHE_LOCK) {
             cachedGeneration = -1L;
             loadedForGeneration = false;
             favoriteRecipeIds.clear();
             inFlightRecipeIds.clear();
+            knownFavoriteCounts.clear();
         }
     }
 }

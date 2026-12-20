@@ -54,8 +54,12 @@ public final class FavoriteToggleHelper {
 
         final boolean previousState = FavoriteSessionCache.isFavorite(sessionGen, recipeId);
         final boolean targetState = !previousState;
+        final int previousCount = FavoriteSessionCache.resolveFavoriteCount(recipe);
+        final int optimisticCount = Math.max(0, previousCount + (targetState ? 1 : -1));
 
         FavoriteSessionCache.setFavorite(sessionGen, recipeId, targetState);
+        FavoriteSessionCache.setFavoriteCountOverride(sessionGen, recipeId, optimisticCount);
+        recipe.setFavoriteCount(optimisticCount);
         if (uiCallback != null) {
             uiCallback.onCacheUpdated();
         }
@@ -66,7 +70,10 @@ public final class FavoriteToggleHelper {
                 if (sessionHelper.getSessionGeneration() != sessionGen) {
                     return;
                 }
+                int confirmedCount = Math.max(0, previousCount + (isFavorited ? 1 : -1));
                 FavoriteSessionCache.setFavorite(sessionGen, recipeId, isFavorited);
+                FavoriteSessionCache.setFavoriteCountOverride(sessionGen, recipeId, confirmedCount);
+                recipe.setFavoriteCount(confirmedCount);
                 if (uiCallback != null) {
                     uiCallback.onCacheUpdated();
                 }
@@ -91,6 +98,8 @@ public final class FavoriteToggleHelper {
                     return;
                 }
                 FavoriteSessionCache.setFavorite(sessionGen, recipeId, previousState);
+                FavoriteSessionCache.setFavoriteCountOverride(sessionGen, recipeId, previousCount);
+                recipe.setFavoriteCount(previousCount);
                 if (uiCallback != null) {
                     uiCallback.onCacheUpdated();
                 }

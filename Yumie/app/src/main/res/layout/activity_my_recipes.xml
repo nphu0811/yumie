@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/yumie_cream_bg"
+    android:fitsSystemWindows="true"
     tools:context=".activities.MyRecipesActivity">
 
     <!-- Top Bar -->
@@ -16,7 +17,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/space_md"
-        android:paddingTop="@dimen/space_base"
+        android:paddingTop="@dimen/space_lg"
         android:paddingEnd="@dimen/space_md"
         android:paddingBottom="@dimen/space_sm"
         app:layout_constraintEnd_toEndOf="parent"
@@ -151,9 +152,11 @@
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/space_lg"
         android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/layoutMyRecipesTopBar">
+        app:layout_constraintTop_toBottomOf="@id/layoutMyRecipesTopBar"
+        app:layout_constraintVertical_bias="0.32">
 
         <LinearLayout
             android:layout_width="match_parent"

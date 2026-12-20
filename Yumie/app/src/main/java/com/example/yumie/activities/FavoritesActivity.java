@@ -186,9 +186,15 @@ public class FavoritesActivity extends AppCompatActivity {
             }
         }
         final int restoreIndex = removedIndex;
+        final int previousCount = FavoriteSessionCache.resolveFavoriteCount(favorite.getRecipe());
         if (removedIndex >= 0) {
             currentFavorites.remove(removedIndex);
             FavoriteSessionCache.setFavorite(sessionGen, targetRecipeId, false);
+            int optimisticCount = Math.max(0, previousCount - 1);
+            FavoriteSessionCache.setFavoriteCountOverride(sessionGen, targetRecipeId, optimisticCount);
+            if (favorite.getRecipe() != null) {
+                favorite.getRecipe().setFavoriteCount(optimisticCount);
+            }
             renderFavoritesList();
         }
 
@@ -219,6 +225,10 @@ public class FavoritesActivity extends AppCompatActivity {
                     int safeIndex = Math.min(restoreIndex, currentFavorites.size());
                     currentFavorites.add(safeIndex, favorite);
                     FavoriteSessionCache.setFavorite(sessionGen, targetRecipeId, true);
+                    FavoriteSessionCache.setFavoriteCountOverride(sessionGen, targetRecipeId, previousCount);
+                    if (favorite.getRecipe() != null) {
+                        favorite.getRecipe().setFavoriteCount(previousCount);
+                    }
                     renderFavoritesList();
                 }
                 Toast.makeText(FavoritesActivity.this, errorMessage, Toast.LENGTH_SHORT).show();

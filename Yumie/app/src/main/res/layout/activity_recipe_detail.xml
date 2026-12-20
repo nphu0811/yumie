@@ -15,8 +15,8 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:overScrollMode="never"
-        android:paddingBottom="@dimen/space_xl"
-        app:layout_constraintBottom_toTopOf="@id/layoutDetailBottomBar"
+        android:paddingBottom="@dimen/space_2xl"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -51,61 +51,6 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
-
-                <!-- Floating Back Button (48dp target) -->
-                <FrameLayout
-                    android:id="@+id/btnDetailBack"
-                    android:layout_width="@dimen/touch_target_min"
-                    android:layout_height="@dimen/touch_target_min"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginTop="12dp"
-                    android:contentDescription="@string/action_back"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
-
-                    <FrameLayout
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_circle_overlay">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_arrow_back"
-                            app:tint="@color/yumie_text_primary" />
-                    </FrameLayout>
-                </FrameLayout>
-
-                <!-- Floating Favorite Button (48dp target) -->
-                <FrameLayout
-                    android:id="@+id/btnDetailFavorite"
-                    android:layout_width="@dimen/touch_target_min"
-                    android:layout_height="@dimen/touch_target_min"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginEnd="12dp"
-                    android:contentDescription="@string/action_favorite"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
-
-                    <FrameLayout
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_circle_overlay">
-
-                        <ImageView
-                            android:id="@+id/ivDetailFavorite"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_heart_outline"
-                            app:tint="@color/yumie_text_primary" />
-                    </FrameLayout>
-                </FrameLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- 2. OVERLAPPING ROUNDED CONTENT SHEET -->
@@ -577,142 +522,148 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- 7. SOURCE & IMAGE ATTRIBUTION -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardSourceAttribution"
-                    style="@style/Widget.Yumie.Card"
+                <!-- 7. SIMPLE SOURCE ATTRIBUTION -->
+                <TextView
+                    android:id="@+id/tvDetailSourceSimple"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_lg">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/space_base">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/detail_section_source"
-                            android:textAppearance="@style/TextAppearance.Yumie.TitleMedium" />
-
-                        <TextView
-                            android:id="@+id/tvDetailSourceType"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
-                            tools:text="Loại nguồn: Wikibooks (wiki)" />
-
-                        <TextView
-                            android:id="@+id/tvDetailSourceAuthor"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:lineSpacingExtra="3dp"
-                            android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
-                            tools:text="Tác giả: Cộng tác viên Wikibooks" />
-
-                        <TextView
-                            android:id="@+id/tvDetailSourceLicense"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
-                            tools:text="Giấy phép nguồn: CC BY-SA 4.0" />
-
-                        <TextView
-                            android:id="@+id/tvDetailSourceChanges"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:lineSpacingExtra="3dp"
-                            android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
-                            tools:text="Nội dung chuyển thể: Biên tập và chuẩn hóa bước nấu cho Yumie." />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:orientation="horizontal">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnOpenSourceUrl"
-                                style="@style/Widget.Yumie.Button.Tonal"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginEnd="@dimen/space_sm"
-                                android:text="@string/detail_open_source"
-                                android:textSize="12.5sp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnOpenSourceLicense"
-                                style="@style/Widget.Yumie.Button.Tonal"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/detail_open_license"
-                                android:textSize="12.5sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/layoutImageAttribution"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_md"
-                            android:orientation="vertical">
-
-                            <View
-                                android:layout_width="match_parent"
-                                android:layout_height="1dp"
-                                android:background="@color/yumie_divider" />
-
-                            <TextView
-                                android:id="@+id/tvDetailImageAuthor"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_md"
-                                android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
-                                tools:text="Tác giả ảnh: Wikimedia Commons contributor" />
-
-                            <TextView
-                                android:id="@+id/tvDetailImageLicense"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
-                                tools:text="Giấy phép ảnh: CC BY-SA 3.0" />
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:orientation="horizontal">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btnOpenImageSourceUrl"
-                                    style="@style/Widget.Yumie.Button.Tonal"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginEnd="@dimen/space_sm"
-                                    android:text="@string/detail_open_image_source"
-                                    android:textSize="12.5sp" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btnOpenImageLicense"
-                                    style="@style/Widget.Yumie.Button.Tonal"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/detail_open_license"
-                                    android:textSize="12.5sp" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:gravity="center"
+                    android:paddingTop="@dimen/space_xs"
+                    android:paddingBottom="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.Yumie.BodyMedium"
+                    android:textColor="@color/yumie_text_secondary"
+                    android:textSize="13sp"
+                    tools:text="Nguồn: Wikipedia" />
 
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <!-- Sticky Floating Top Bar (Back + Title on scroll + Favorite) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layoutDetailStickyTopBar"
+        android:layout_width="0dp"
+        android:layout_height="64dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:id="@+id/layoutDetailStickyBg"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:alpha="0"
+            android:background="@color/yumie_surface"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/yumie_divider" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/btnDetailBack"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:layout_marginStart="12dp"
+            android:contentDescription="@string/action_back"
+            android:elevation="4dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_circle_overlay">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_arrow_back"
+                    app:tint="@color/yumie_text_primary" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvDetailStickyTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:alpha="0"
+            android:elevation="4dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/be_vietnam_pro_bold"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="@color/yumie_text_primary"
+            android:textSize="16sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnDetailFavorite"
+            app:layout_constraintStart_toEndOf="@id/btnDetailBack"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Phở bò" />
+
+        <FrameLayout
+            android:id="@+id/btnDetailFavorite"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_target_min"
+            android:minWidth="@dimen/touch_target_min"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/action_favorite"
+            android:elevation="4dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:minWidth="40dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_pill_overlay"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="11dp"
+                android:paddingEnd="11dp">
+
+                <ImageView
+                    android:id="@+id/ivDetailFavorite"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_heart_outline"
+                    app:tint="@color/yumie_text_primary" />
+
+                <TextView
+                    android:id="@+id/tvDetailFavoriteCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:fontFamily="@font/be_vietnam_pro_bold"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/yumie_text_primary"
+                    android:textSize="13sp"
+                    tools:text="1,2N" />
+            </LinearLayout>
+        </FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- Loading Overlay -->
     <LinearLayout
@@ -786,38 +737,6 @@
                 android:layout_height="wrap_content"
                 android:text="@string/home_reload_cta" />
         </LinearLayout>
-    </LinearLayout>
-
-    <!-- Sticky Bottom CTA: "Bắt đầu nấu" -->
-    <LinearLayout
-        android:id="@+id/layoutDetailBottomBar"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/yumie_surface"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/yumie_divider" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStartCooking"
-            style="@style/Widget.Yumie.Button.Primary"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/button_primary_height"
-            android:layout_marginStart="@dimen/space_lg"
-            android:layout_marginTop="12dp"
-            android:layout_marginEnd="@dimen/space_lg"
-            android:layout_marginBottom="14dp"
-            android:text="@string/detail_cta_start"
-            app:icon="@drawable/ic_play_cook"
-            app:iconGravity="textStart"
-            app:iconPadding="8dp"
-            app:iconSize="18dp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

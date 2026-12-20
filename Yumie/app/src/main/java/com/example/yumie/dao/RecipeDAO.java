@@ -585,6 +585,9 @@ public class RecipeDAO {
         recipe.setImageLicense(optNullableString(obj, "image_license"));
         recipe.setCreatedAt(optNullableString(obj, "created_at"));
         recipe.setUpdatedAt(optNullableString(obj, "updated_at"));
+        int favCount = Math.max(0, obj.optInt("favorite_count", 0));
+        recipe.setFavoriteCount(favCount);
+        FavoriteSessionCache.recordServerFavoriteCount(recipe.getId(), favCount);
 
         JSONArray ingredientsJson = obj.optJSONArray("recipe_ingredients");
         if (ingredientsJson != null) {

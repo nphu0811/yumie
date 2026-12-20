@@ -5,6 +5,7 @@ import com.android.volley.NoConnectionError;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.example.yumie.dao.FavoriteDAO;
+import com.example.yumie.models.Recipe;
 import com.example.yumie.utils.FavoriteSessionCache;
 
 import org.json.JSONArray;
@@ -157,5 +158,22 @@ public class FavoriteSyncTest {
 
         assertTrue(FavoriteDAO.buildReadableError(new NoConnectionError()).contains("kết nối mạng"));
         assertTrue(FavoriteDAO.buildReadableError(new TimeoutError()).contains("quá thời gian"));
+    }
+
+    @Test
+    public void favoriteSessionCache_resolvesOptimisticAndServerFavoriteCounts() {
+        Recipe recipe = new Recipe();
+        recipe.setId("r-count-1");
+        recipe.setFavoriteCount(12);
+
+        FavoriteSessionCache.ensureGeneration(1L);
+        assertEquals(12, FavoriteSessionCache.resolveFavoriteCount(recipe));
+
+        FavoriteSessionCache.setFavoriteCountOverride(1L, "r-count-1", 13);
+        assertEquals(13, FavoriteSessionCache.resolveFavoriteCount(recipe));
+
+        // Đổi sang generation mới phải reset cache đếm
+        FavoriteSessionCache.ensureGeneration(2L);
+        assertEquals(12, FavoriteSessionCache.resolveFavoriteCount(recipe));
     }
 }

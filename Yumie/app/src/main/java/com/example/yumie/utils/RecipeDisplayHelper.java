@@ -1,5 +1,14 @@
 package com.example.yumie.utils;
 
+import android.content.Context;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import com.example.yumie.R;
 import com.example.yumie.models.Recipe;
 
 import java.util.ArrayList;
@@ -263,5 +272,74 @@ public final class RecipeDisplayHelper {
             result.add(withoutImages.get(i));
         }
         return result;
+    }
+
+    /**
+     * Định dạng rút gọn số lượt yêu thích theo tiếng Việt:
+     * - Dưới 1.000: giữ nguyên số nguyên (0, 12, 999)
+     * - 1.000 .. 999.999: dùng "N" với dấu phẩy thập phân (1.000 -> "1N", 1.200 -> "1,2N")
+     * - 1.000.000 .. 999.999.999: dùng "tr" (1.000.000 -> "1 tr", 1.200.000 -> "1,2 tr")
+     * - Từ 1.000.000.000: dùng "tỷ" (1.200.000.000 -> "1,2 tỷ")
+     */
+    public static String formatFavoriteCount(int count) {
+        int safe = Math.max(0, count);
+        if (safe < 1000) {
+            return String.valueOf(safe);
+        }
+        if (safe < 1_000_000) {
+            return formatCompactUnit(safe, 100, "N");
+        }
+        if (safe < 1_000_000_000) {
+            return formatCompactUnit(safe, 100_000, " tr");
+        }
+        return formatCompactUnit(safe, 100_000_000, " tỷ");
+    }
+
+    private static String formatCompactUnit(int value, int tenthDivisor, String suffix) {
+        int scaled = value / tenthDivisor;
+        int whole = scaled / 10;
+        int dec = scaled % 10;
+        return dec == 0 ? (whole + suffix) : (whole + "," + dec + suffix);
+    }
+
+    /**
+     * Gắn đồng bộ trạng thái icon trái tim + số lượt yêu thích rút gọn lên các card và màn hình chi tiết.
+     */
+    public static void bindFavoriteHeartWithCount(
+            Context context,
+            @Nullable View btnFavorite,
+            @Nullable ImageView ivFavorite,
+            @Nullable TextView tvCount,
+            boolean isFavorited,
+            @Nullable Recipe recipe,
+            boolean isPhotoOverlay
+    ) {
+        if (context == null) {
+            return;
+        }
+        int inactiveColorRes = isPhotoOverlay ? R.color.yumie_text_primary : R.color.yumie_text_secondary;
+        if (ivFavorite != null) {
+            ivFavorite.clearColorFilter();
+            if (isFavorited) {
+                ivFavorite.setImageResource(R.drawable.ic_heart_filled);
+                ivFavorite.setImageTintList(null);
+            } else {
+                ivFavorite.setImageResource(R.drawable.ic_heart_outline);
+                ivFavorite.setImageTintList(ContextCompat.getColorStateList(context, inactiveColorRes));
+            }
+        }
+        if (btnFavorite != null) {
+            btnFavorite.setContentDescription(context.getString(
+                    isFavorited ? R.string.action_unfavorite : R.string.action_favorite
+            ));
+        }
+        if (tvCount != null) {
+            int resolved = FavoriteSessionCache.resolveFavoriteCount(recipe);
+            tvCount.setText(formatFavoriteCount(resolved));
+            tvCount.setTextColor(ContextCompat.getColor(
+                    context,
+                    isFavorited ? R.color.yumie_primary : inactiveColorRes
+            ));
+        }
     }
 }

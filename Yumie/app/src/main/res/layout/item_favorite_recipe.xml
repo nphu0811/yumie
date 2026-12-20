@@ -88,16 +88,20 @@
             </LinearLayout>
         </LinearLayout>
 
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/btnItemFavRemove"
-            android:layout_width="@dimen/touch_target_min"
+            android:layout_width="wrap_content"
             android:layout_height="@dimen/touch_target_min"
+            android:minWidth="@dimen/touch_target_min"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
             android:contentDescription="@string/action_unfavorite">
 
             <FrameLayout
                 android:layout_width="38dp"
                 android:layout_height="38dp"
-                android:layout_gravity="center"
                 android:background="@drawable/bg_icon_circle_peach">
 
                 <ImageView
@@ -108,6 +112,17 @@
                     android:contentDescription="@null"
                     android:src="@drawable/ic_heart_filled" />
             </FrameLayout>
-        </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvItemFavHeartCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:fontFamily="@font/be_vietnam_pro_semibold"
+                android:includeFontPadding="false"
+                android:textColor="@color/yumie_primary"
+                android:textSize="12sp"
+                tools:text="1" />
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

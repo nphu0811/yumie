@@ -95,6 +95,15 @@ public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.View
 
         holder.ivImage.setContentDescription(recipe.getTitle());
         PicassoHelper.loadRecipeImage(context, recipe.getImageUrl(), holder.ivImage);
+        RecipeDisplayHelper.bindFavoriteHeartWithCount(
+                context,
+                holder.btnRemove,
+                holder.ivHeart,
+                holder.tvHeartCount,
+                true,
+                recipe,
+                false
+        );
 
         holder.itemView.setOnClickListener(v -> {
             if (recipeClickListener != null) {
@@ -121,6 +130,8 @@ public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.View
         final TextView tvTime;
         final TextView tvDifficulty;
         final View btnRemove;
+        final ImageView ivHeart;
+        final TextView tvHeartCount;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -130,6 +141,8 @@ public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.View
             tvTime = itemView.findViewById(R.id.tvItemFavTime);
             tvDifficulty = itemView.findViewById(R.id.tvItemFavDifficulty);
             btnRemove = itemView.findViewById(R.id.btnItemFavRemove);
+            ivHeart = itemView.findViewById(R.id.ivItemFavHeart);
+            tvHeartCount = itemView.findViewById(R.id.tvItemFavHeartCount);
         }
     }
 }

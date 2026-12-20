@@ -15,6 +15,7 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.example.yumie.activities.AccountInfoActivity;
 import com.example.yumie.activities.MainActivity;
 import com.example.yumie.activities.SearchActivity;
 import com.example.yumie.dao.RecipeDAO;
@@ -252,11 +253,20 @@ public class Phase921UiNavigationInstrumentedTest {
                 assertNotNull(btnWheelCta);
                 assertEquals(activity.getString(R.string.home_hero_cta), btnWheelCta.getText().toString());
 
-                // Chuyển sang Profile tab để kiểm tra camera badge đổi avatar (Phase 9.2.3)
+                // Chuyển sang Profile tab để kiểm tra avatar hiển thị (nút sửa ảnh đã chuyển qua AccountInfoActivity)
                 nav.setSelectedItemId(R.id.nav_profile);
                 activity.getSupportFragmentManager().executePendingTransactions();
-                View avatarPicker = activity.findViewById(R.id.flProfileAvatarPicker);
-                View cameraBadge = activity.findViewById(R.id.ivProfileAvatarCameraBadge);
+                View profileAvatar = activity.findViewById(R.id.ivProfileAvatar);
+                assertNotNull(profileAvatar);
+                assertEquals(View.VISIBLE, profileAvatar.getVisibility());
+                assertFalse(profileAvatar.isClickable());
+            });
+        }
+
+        try (ActivityScenario<AccountInfoActivity> accountScenario = ActivityScenario.launch(AccountInfoActivity.class)) {
+            accountScenario.onActivity(accountActivity -> {
+                View avatarPicker = accountActivity.findViewById(R.id.flAccountAvatarPicker);
+                View cameraBadge = accountActivity.findViewById(R.id.ivAccountAvatarCameraBadge);
                 assertNotNull(avatarPicker);
                 assertNotNull(cameraBadge);
                 assertTrue(avatarPicker.isClickable());

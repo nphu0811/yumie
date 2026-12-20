@@ -66,29 +66,45 @@
             <!-- Favorite Button -->
             <FrameLayout
                 android:id="@+id/btnItemRecFavorite"
-                android:layout_width="@dimen/touch_target_min"
+                android:layout_width="wrap_content"
                 android:layout_height="@dimen/touch_target_min"
+                android:minWidth="@dimen/touch_target_min"
                 android:layout_marginTop="4dp"
-                android:layout_marginEnd="4dp"
+                android:layout_marginEnd="6dp"
                 android:contentDescription="@string/action_favorite"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
 
-                <FrameLayout
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minWidth="34dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_circle_overlay">
+                    android:background="@drawable/bg_pill_overlay"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="9dp"
+                    android:paddingEnd="9dp">
 
                     <ImageView
                         android:id="@+id/ivItemRecFavorite"
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_gravity="center"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_heart_outline"
                         app:tint="@color/yumie_text_primary" />
-                </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/tvItemRecFavoriteCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:includeFontPadding="false"
+                        android:textColor="@color/yumie_text_primary"
+                        android:textSize="11.5sp"
+                        tools:text="12" />
+                </LinearLayout>
             </FrameLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
 

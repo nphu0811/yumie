@@ -1,7 +1,6 @@
 package com.example.yumie.activities;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
@@ -14,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -23,7 +23,6 @@ import com.example.yumie.adapters.RecipeStepAdapter;
 import com.example.yumie.dao.FavoriteDAO;
 import com.example.yumie.dao.RecipeDAO;
 import com.example.yumie.models.Recipe;
-import com.example.yumie.models.RecipeStep;
 import com.example.yumie.network.PicassoHelper;
 import com.example.yumie.network.StorageHelper;
 import com.example.yumie.utils.FavoriteSessionCache;
@@ -48,6 +47,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
     private View btnDetailBack;
     private View btnDetailFavorite;
     private ImageView ivDetailFavorite;
+    private TextView tvDetailFavoriteCount;
     private TextView tvDetailCategoryTag;
     private TextView tvDetailTitle;
     private View layoutDetailAuthorRow;
@@ -71,20 +71,11 @@ public class RecipeDetailActivity extends AppCompatActivity {
     private LinearLayout cardCookingTip;
     private TextView tvDetailTipBody;
 
-    private View cardSourceAttribution;
-    private TextView tvDetailSourceType;
-    private TextView tvDetailSourceAuthor;
-    private TextView tvDetailSourceLicense;
-    private TextView tvDetailSourceChanges;
-    private MaterialButton btnOpenSourceUrl;
-    private MaterialButton btnOpenSourceLicense;
-    private LinearLayout layoutImageAttribution;
-    private TextView tvDetailImageAuthor;
-    private TextView tvDetailImageLicense;
-    private MaterialButton btnOpenImageSourceUrl;
-    private MaterialButton btnOpenImageLicense;
+    private TextView tvDetailSourceSimple;
+    private View layoutDetailStickyBg;
+    private TextView tvDetailStickyTitle;
+    private NestedScrollView scrollRecipeDetail;
 
-    private MaterialButton btnStartCooking;
     private LinearLayout layoutDetailLoading;
     private LinearLayout layoutDetailError;
     private TextView tvDetailErrorMessage;
@@ -171,6 +162,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         btnDetailBack = findViewById(R.id.btnDetailBack);
         btnDetailFavorite = findViewById(R.id.btnDetailFavorite);
         ivDetailFavorite = findViewById(R.id.ivDetailFavorite);
+        tvDetailFavoriteCount = findViewById(R.id.tvDetailFavoriteCount);
         tvDetailCategoryTag = findViewById(R.id.tvDetailCategoryTag);
         tvDetailTitle = findViewById(R.id.tvDetailTitle);
         layoutDetailAuthorRow = findViewById(R.id.layoutDetailAuthorRow);
@@ -194,20 +186,11 @@ public class RecipeDetailActivity extends AppCompatActivity {
         cardCookingTip = findViewById(R.id.cardCookingTip);
         tvDetailTipBody = findViewById(R.id.tvDetailTipBody);
 
-        cardSourceAttribution = findViewById(R.id.cardSourceAttribution);
-        tvDetailSourceType = findViewById(R.id.tvDetailSourceType);
-        tvDetailSourceAuthor = findViewById(R.id.tvDetailSourceAuthor);
-        tvDetailSourceLicense = findViewById(R.id.tvDetailSourceLicense);
-        tvDetailSourceChanges = findViewById(R.id.tvDetailSourceChanges);
-        btnOpenSourceUrl = findViewById(R.id.btnOpenSourceUrl);
-        btnOpenSourceLicense = findViewById(R.id.btnOpenSourceLicense);
-        layoutImageAttribution = findViewById(R.id.layoutImageAttribution);
-        tvDetailImageAuthor = findViewById(R.id.tvDetailImageAuthor);
-        tvDetailImageLicense = findViewById(R.id.tvDetailImageLicense);
-        btnOpenImageSourceUrl = findViewById(R.id.btnOpenImageSourceUrl);
-        btnOpenImageLicense = findViewById(R.id.btnOpenImageLicense);
+        tvDetailSourceSimple = findViewById(R.id.tvDetailSourceSimple);
+        layoutDetailStickyBg = findViewById(R.id.layoutDetailStickyBg);
+        tvDetailStickyTitle = findViewById(R.id.tvDetailStickyTitle);
+        scrollRecipeDetail = findViewById(R.id.scrollRecipeDetail);
 
-        btnStartCooking = findViewById(R.id.btnStartCooking);
         layoutDetailLoading = findViewById(R.id.layoutDetailLoading);
         layoutDetailError = findViewById(R.id.layoutDetailError);
         tvDetailErrorMessage = findViewById(R.id.tvDetailErrorMessage);
@@ -230,51 +213,21 @@ public class RecipeDetailActivity extends AppCompatActivity {
         btnDetailErrorBack.setOnClickListener(v -> finish());
         btnDetailRetry.setOnClickListener(v -> loadRecipeDetail());
         btnDetailFavorite.setOnClickListener(v -> handleFavoriteClick());
-        btnStartCooking.setOnClickListener(v -> startGuidedCooking());
-    }
-
-    private void startGuidedCooking() {
-        if (currentRecipe == null || currentRecipe.getSteps() == null || currentRecipe.getSteps().isEmpty()) {
-            Toast.makeText(
-                    this,
-                    "Công thức này chưa có danh sách các bước chế biến.",
-                    Toast.LENGTH_SHORT
-            ).show();
-            return;
+        if (scrollRecipeDetail != null) {
+            final float density = getResources().getDisplayMetrics().density;
+            final float fadeStart = 140f * density;
+            final float fadeRange = 70f * density;
+            scrollRecipeDetail.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
+                    (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                        float progress = Math.max(0f, Math.min(1f, (scrollY - fadeStart) / fadeRange));
+                        if (layoutDetailStickyBg != null) {
+                            layoutDetailStickyBg.setAlpha(progress);
+                        }
+                        if (tvDetailStickyTitle != null) {
+                            tvDetailStickyTitle.setAlpha(progress);
+                        }
+                    });
         }
-        showCookingStepDialog(0);
-    }
-
-    private void showCookingStepDialog(int stepIndex) {
-        ArrayList<RecipeStep> steps = currentRecipe != null ? currentRecipe.getSteps() : null;
-        if (steps == null || steps.isEmpty() || isFinishing() || isDestroyed()) {
-            return;
-        }
-        int safeIndex = Math.max(0, Math.min(stepIndex, steps.size() - 1));
-        RecipeStep step = steps.get(safeIndex);
-        String header = "Bước " + (safeIndex + 1) + "/" + steps.size();
-        if (step.getTitle() != null && !step.getTitle().trim().isEmpty()) {
-            header += " — " + step.getTitle().trim();
-        }
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                .setTitle(header)
-                .setMessage(step.getInstruction());
-
-        if (safeIndex > 0) {
-            builder.setNeutralButton("Bước trước", (d, w) -> showCookingStepDialog(safeIndex - 1));
-        }
-        if (safeIndex + 1 < steps.size()) {
-            builder.setNegativeButton("Đóng", null);
-            builder.setPositiveButton("Bước tiếp theo", (d, w) -> showCookingStepDialog(safeIndex + 1));
-        } else {
-            builder.setPositiveButton("Hoàn thành", (d, w) -> Toast.makeText(
-                    RecipeDetailActivity.this,
-                    "Chúc bạn thực hiện món \"" + currentRecipe.getTitle() + "\" ngon miệng!",
-                    Toast.LENGTH_SHORT
-            ).show());
-        }
-        builder.show();
     }
 
     private void handleFavoriteClick() {
@@ -347,17 +300,15 @@ public class RecipeDetailActivity extends AppCompatActivity {
         }
         boolean isFavorited = recipeId != null
                 && FavoriteSessionCache.isFavorite(sessionHelper.getSessionGeneration(), recipeId);
-        if (isFavorited) {
-            ivDetailFavorite.setImageResource(R.drawable.ic_heart_filled);
-            ivDetailFavorite.setImageTintList(null);
-            btnDetailFavorite.setContentDescription(getString(R.string.action_unfavorite));
-        } else {
-            ivDetailFavorite.setImageResource(R.drawable.ic_heart_outline);
-            ivDetailFavorite.setImageTintList(
-                    ContextCompat.getColorStateList(this, R.color.yumie_text_primary)
-            );
-            btnDetailFavorite.setContentDescription(getString(R.string.action_favorite));
-        }
+        RecipeDisplayHelper.bindFavoriteHeartWithCount(
+                this,
+                btnDetailFavorite,
+                ivDetailFavorite,
+                tvDetailFavoriteCount,
+                isFavorited,
+                currentRecipe,
+                true
+        );
     }
 
     private void navigateToLogin(String authMessage) {
@@ -484,6 +435,9 @@ public class RecipeDetailActivity extends AppCompatActivity {
         }
         syncFavoriteIcon();
         tvDetailTitle.setText(recipe.getTitle());
+        if (tvDetailStickyTitle != null) {
+            tvDetailStickyTitle.setText(recipe.getTitle());
+        }
         ivDetailHero.setContentDescription(recipe.getTitle());
 
         String catLabel = RecipeDisplayHelper.getCategoryLabel(recipe.getCategory());
@@ -796,67 +750,20 @@ public class RecipeDetailActivity extends AppCompatActivity {
     }
 
     private void bindSourceAttribution(Recipe recipe) {
-        String sourceTypeText = "wiki".equals(recipe.getSourceType())
-                ? "Wikibooks (wiki)"
-                : "Người dùng / Nội bộ (user)";
-        tvDetailSourceType.setText("Phân loại nguồn: " + sourceTypeText);
-
-        bindOptionalText(tvDetailSourceAuthor, "Tác giả: ", recipe.getSourceAuthor());
-        bindOptionalText(tvDetailSourceLicense, "Giấy phép: ", recipe.getSourceLicense());
-        bindOptionalText(tvDetailSourceChanges, "Nội dung chuyển thể: ", recipe.getSourceChanges());
-
-        configureLinkButton(btnOpenSourceUrl, recipe.getSourceUrl());
-        String sourceLicenseUrl = RecipeDisplayHelper.resolveLicenseUrl(recipe.getSourceLicense());
-        configureLinkButton(btnOpenSourceLicense, sourceLicenseUrl);
-
-        boolean hasImageAttribution = recipe.getImageUrl() != null
-                && ((recipe.getImageSourceUrl() != null && !recipe.getImageSourceUrl().trim().isEmpty())
-                || (recipe.getImageAuthor() != null && !recipe.getImageAuthor().trim().isEmpty())
-                || (recipe.getImageLicense() != null && !recipe.getImageLicense().trim().isEmpty()));
-
-        if (hasImageAttribution) {
-            layoutImageAttribution.setVisibility(View.VISIBLE);
-            bindOptionalText(tvDetailImageAuthor, "Tác giả ảnh: ", recipe.getImageAuthor());
-            bindOptionalText(tvDetailImageLicense, "Giấy phép ảnh: ", recipe.getImageLicense());
-            configureLinkButton(btnOpenImageSourceUrl, recipe.getImageSourceUrl());
-            String imgLicenseUrl = RecipeDisplayHelper.resolveLicenseUrl(recipe.getImageLicense());
-            configureLinkButton(btnOpenImageLicense, imgLicenseUrl);
+        if (tvDetailSourceSimple == null) {
+            return;
+        }
+        if ("wiki".equals(recipe.getSourceType())) {
+            tvDetailSourceSimple.setText("Nguồn: Wikipedia");
         } else {
-            layoutImageAttribution.setVisibility(View.GONE);
+            String author = recipe.getAuthorDisplayName();
+            if (author != null && !author.trim().isEmpty()) {
+                tvDetailSourceSimple.setText("Nguồn: " + author.trim() + " (Cộng đồng Yumie)");
+            } else {
+                tvDetailSourceSimple.setText("Nguồn: Cộng đồng Yumie");
+            }
         }
-        cardSourceAttribution.setVisibility(View.VISIBLE);
-    }
-
-    private void bindOptionalText(TextView view, String prefix, String value) {
-        if (value != null && !value.trim().isEmpty()) {
-            view.setText(prefix + value.trim());
-            view.setVisibility(View.VISIBLE);
-        } else {
-            view.setVisibility(View.GONE);
-        }
-    }
-
-    private void configureLinkButton(MaterialButton button, String url) {
-        if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
-            button.setVisibility(View.VISIBLE);
-            button.setOnClickListener(v -> openExternalUrl(url));
-        } else {
-            button.setVisibility(View.GONE);
-            button.setOnClickListener(null);
-        }
-    }
-
-    private void openExternalUrl(String url) {
-        try {
-            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            startActivity(browserIntent);
-        } catch (Exception e) {
-            Toast.makeText(
-                    RecipeDetailActivity.this,
-                    "Không tìm thấy trình duyệt để mở liên kết.",
-                    Toast.LENGTH_SHORT
-            ).show();
-        }
+        tvDetailSourceSimple.setVisibility(View.VISIBLE);
     }
 
     private void showLoadingState() {

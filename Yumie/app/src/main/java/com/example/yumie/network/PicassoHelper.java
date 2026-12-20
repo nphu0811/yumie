@@ -203,6 +203,7 @@ public final class PicassoHelper {
         if (memoryCache != null) {
             memoryCache.clear();
         }
+        SessionHelper.bumpAvatarSyncVersion();
         final OkHttpClient clientToEvict = okHttpClient;
         if (clientToEvict != null) {
             CONNECTION_EVICT_EXECUTOR.execute(() -> {
@@ -228,6 +229,7 @@ public final class PicassoHelper {
             cancelPrivateTagSafe(picasso);
         }
         picasso.invalidate(Uri.parse(cleanUrl));
+        SessionHelper.bumpAvatarSyncVersion();
         if (memoryCache != null) {
             memoryCache.clear();
         }
@@ -271,27 +273,51 @@ public final class PicassoHelper {
         if (imageUrl != null && !imageUrl.trim().isEmpty()) {
             String trimmedUrl = imageUrl.trim();
             boolean privateStorageImg = isPrivateStorageImageUrl(trimmedUrl);
+            String stateKey = trimmedUrl + "|" + SessionHelper.getAvatarSyncVersion();
+            Object previousKey = imageView.getTag(R.id.tag_picasso_loaded_url);
+            boolean alreadyBoundSameView = stateKey.equals(previousKey) && imageView.getDrawable() != null;
+
             if (privateStorageImg) {
                 SessionHelper sessionHelper = new SessionHelper(context);
                 if (!sessionHelper.hasSavedSession()) {
                     picasso.cancelRequest(imageView);
+                    imageView.setTag(R.id.tag_picasso_loaded_url, null);
                     imageView.setImageResource(fallbackResId);
                     return;
                 }
-            }
-            RequestCreator creator = picasso.load(trimmedUrl)
-                    .placeholder(fallbackResId)
-                    .error(fallbackResId)
-                    .fit()
-                    .centerCrop();
-            if (privateStorageImg) {
-                creator.tag(TAG_PRIVATE_IMAGE)
+                if (alreadyBoundSameView) {
+                    return;
+                }
+                RequestCreator creator = picasso.load(trimmedUrl)
+                        .placeholder(fallbackResId)
+                        .error(fallbackResId)
+                        .fit()
+                        .centerCrop()
+                        .tag(TAG_PRIVATE_IMAGE)
                         .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE)
                         .networkPolicy(NetworkPolicy.NO_CACHE, NetworkPolicy.NO_STORE);
+                imageView.setTag(R.id.tag_picasso_loaded_url, stateKey);
+                creator.into(imageView);
+                return;
             }
+
+            if (alreadyBoundSameView) {
+                return;
+            }
+
+            // Ảnh công khai không dùng .fit() để Picasso khớp LruCache đồng bộ tức thì, tránh nháy về ảnh mặc định.
+            RequestCreator creator = picasso.load(trimmedUrl)
+                    .error(fallbackResId);
+            if (imageView.getDrawable() == null) {
+                creator.placeholder(fallbackResId);
+            } else {
+                creator.noPlaceholder();
+            }
+            imageView.setTag(R.id.tag_picasso_loaded_url, stateKey);
             creator.into(imageView);
         } else {
             picasso.cancelRequest(imageView);
+            imageView.setTag(R.id.tag_picasso_loaded_url, null);
             imageView.setImageResource(fallbackResId);
         }
     }

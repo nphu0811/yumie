@@ -103,17 +103,15 @@ public class ExploreRecipeAdapter extends RecyclerView.Adapter<ExploreRecipeAdap
         PicassoHelper.loadRecipeImage(context, recipe.getImageUrl(), holder.ivImage);
 
         boolean isFavorited = recipe.getId() != null && favoriteRecipeIds.contains(recipe.getId());
-        if (isFavorited) {
-            holder.ivFavorite.setImageResource(R.drawable.ic_heart_filled);
-            holder.ivFavorite.setImageTintList(null);
-            holder.btnFavorite.setContentDescription(context.getString(R.string.action_unfavorite));
-        } else {
-            holder.ivFavorite.setImageResource(R.drawable.ic_heart_outline);
-            holder.ivFavorite.setImageTintList(
-                    ContextCompat.getColorStateList(context, R.color.yumie_text_primary)
-            );
-            holder.btnFavorite.setContentDescription(context.getString(R.string.action_favorite));
-        }
+        RecipeDisplayHelper.bindFavoriteHeartWithCount(
+                context,
+                holder.btnFavorite,
+                holder.ivFavorite,
+                holder.tvFavoriteCount,
+                isFavorited,
+                recipe,
+                true
+        );
 
         holder.itemView.setOnClickListener(v -> {
             if (recipeClickListener != null) {
@@ -138,6 +136,7 @@ public class ExploreRecipeAdapter extends RecyclerView.Adapter<ExploreRecipeAdap
         final TextView tvTime;
         final View btnFavorite;
         final ImageView ivFavorite;
+        final TextView tvFavoriteCount;
         final TextView tvTitle;
         final TextView tvDifficulty;
         final TextView tvDishType;
@@ -148,6 +147,7 @@ public class ExploreRecipeAdapter extends RecyclerView.Adapter<ExploreRecipeAdap
             tvTime = itemView.findViewById(R.id.tvItemExploreTime);
             btnFavorite = itemView.findViewById(R.id.btnItemExploreFavorite);
             ivFavorite = itemView.findViewById(R.id.ivItemExploreFavorite);
+            tvFavoriteCount = itemView.findViewById(R.id.tvItemExploreFavoriteCount);
             tvTitle = itemView.findViewById(R.id.tvItemExploreTitle);
             tvDifficulty = itemView.findViewById(R.id.tvItemExploreDifficulty);
             tvDishType = itemView.findViewById(R.id.tvItemExploreDishType);

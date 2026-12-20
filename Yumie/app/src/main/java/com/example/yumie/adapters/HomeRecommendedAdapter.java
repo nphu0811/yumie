@@ -107,17 +107,15 @@ public class HomeRecommendedAdapter extends RecyclerView.Adapter<HomeRecommended
         PicassoHelper.loadRecipeImage(context, recipe.getImageUrl(), holder.ivImage);
 
         boolean isFavorited = recipe.getId() != null && favoriteRecipeIds.contains(recipe.getId());
-        if (isFavorited) {
-            holder.ivFavorite.setImageResource(R.drawable.ic_heart_filled);
-            holder.ivFavorite.setImageTintList(null);
-            holder.btnFavorite.setContentDescription(context.getString(R.string.action_unfavorite));
-        } else {
-            holder.ivFavorite.setImageResource(R.drawable.ic_heart_outline);
-            holder.ivFavorite.setImageTintList(
-                    ContextCompat.getColorStateList(context, R.color.yumie_text_primary)
-            );
-            holder.btnFavorite.setContentDescription(context.getString(R.string.action_favorite));
-        }
+        RecipeDisplayHelper.bindFavoriteHeartWithCount(
+                context,
+                holder.btnFavorite,
+                holder.ivFavorite,
+                holder.tvFavoriteCount,
+                isFavorited,
+                recipe,
+                true
+        );
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -141,6 +139,7 @@ public class HomeRecommendedAdapter extends RecyclerView.Adapter<HomeRecommended
         final ImageView ivImage;
         final View btnFavorite;
         final ImageView ivFavorite;
+        final TextView tvFavoriteCount;
         final TextView tvTime;
         final TextView tvTitle;
         final TextView tvDifficulty;
@@ -151,6 +150,7 @@ public class HomeRecommendedAdapter extends RecyclerView.Adapter<HomeRecommended
             ivImage = itemView.findViewById(R.id.ivItemRecImage);
             btnFavorite = itemView.findViewById(R.id.btnItemRecFavorite);
             ivFavorite = itemView.findViewById(R.id.ivItemRecFavorite);
+            tvFavoriteCount = itemView.findViewById(R.id.tvItemRecFavoriteCount);
             tvTime = itemView.findViewById(R.id.tvItemRecTime);
             tvTitle = itemView.findViewById(R.id.tvItemRecTitle);
             tvDifficulty = itemView.findViewById(R.id.tvItemRecDifficulty);

@@ -42,6 +42,7 @@ public class Recipe {
     private String imageLicense;
     private String createdAt;
     private String updatedAt;
+    private int favoriteCount = 0;
     private ArrayList<RecipeIngredient> ingredients = new ArrayList<>();
     private ArrayList<RecipeStep> steps = new ArrayList<>();
 
@@ -393,6 +394,14 @@ public class Recipe {
 
     public void setUpdatedAt(String updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public int getFavoriteCount() {
+        return favoriteCount;
+    }
+
+    public void setFavoriteCount(int favoriteCount) {
+        this.favoriteCount = Math.max(0, favoriteCount);
     }
 
     public ArrayList<RecipeIngredient> getIngredients() {

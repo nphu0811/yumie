@@ -8,8 +8,6 @@ import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
-
 import com.example.yumie.R;
 import com.example.yumie.models.Recipe;
 import com.example.yumie.network.PicassoHelper;
@@ -115,14 +113,15 @@ public class ExploreFeedAdapter extends BaseAdapter {
         holder.tvCategory.setText(RecipeDisplayHelper.getCategoryLabel(recipe.getCategory()));
 
         boolean isFav = recipe.getId() != null && favoriteIds.contains(recipe.getId());
-        holder.ivFavorite.setImageResource(isFav ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
-        holder.ivFavorite.setColorFilter(ContextCompat.getColor(
+        RecipeDisplayHelper.bindFavoriteHeartWithCount(
                 context,
-                isFav ? R.color.yumie_primary : R.color.yumie_text_secondary
-        ));
-        holder.btnFavorite.setContentDescription(context.getString(
-                isFav ? R.string.action_unfavorite : R.string.action_favorite
-        ));
+                holder.btnFavorite,
+                holder.ivFavorite,
+                holder.tvFavoriteCount,
+                isFav,
+                recipe,
+                false
+        );
 
         convertView.setOnClickListener(v -> {
             if (listener != null) {
@@ -144,6 +143,7 @@ public class ExploreFeedAdapter extends BaseAdapter {
         final TextView tvPublishedDate;
         final View btnFavorite;
         final ImageView ivFavorite;
+        final TextView tvFavoriteCount;
         final ShapeableImageView ivImage;
         final TextView tvTitle;
         final TextView tvDesc;
@@ -157,6 +157,7 @@ public class ExploreFeedAdapter extends BaseAdapter {
             tvPublishedDate = itemView.findViewById(R.id.tvFeedPublishedDate);
             btnFavorite = itemView.findViewById(R.id.btnFeedFavorite);
             ivFavorite = itemView.findViewById(R.id.ivFeedFavorite);
+            tvFavoriteCount = itemView.findViewById(R.id.tvFeedFavoriteCount);
             ivImage = itemView.findViewById(R.id.ivFeedRecipeImage);
             tvTitle = itemView.findViewById(R.id.tvFeedRecipeTitle);
             tvDesc = itemView.findViewById(R.id.tvFeedRecipeDesc);

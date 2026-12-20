@@ -54,21 +54,36 @@
                     tools:text="08/12/2026" />
             </LinearLayout>
 
-            <FrameLayout
+            <LinearLayout
                 android:id="@+id/btnFeedFavorite"
-                android:layout_width="42dp"
+                android:layout_width="wrap_content"
                 android:layout_height="42dp"
+                android:minWidth="42dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="4dp"
                 android:contentDescription="@string/action_favorite">
 
                 <ImageView
                     android:id="@+id/ivFeedFavorite"
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_heart_outline"
                     app:tint="@color/yumie_text_secondary" />
-            </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvFeedFavoriteCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/yumie_text_secondary"
+                    android:textSize="12.5sp"
+                    tools:text="24" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Recipe Image -->

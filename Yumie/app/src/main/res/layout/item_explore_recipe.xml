@@ -52,29 +52,45 @@
 
             <FrameLayout
                 android:id="@+id/btnItemExploreFavorite"
-                android:layout_width="40dp"
+                android:layout_width="wrap_content"
                 android:layout_height="40dp"
+                android:minWidth="40dp"
                 android:layout_marginTop="2dp"
-                android:layout_marginEnd="2dp"
+                android:layout_marginEnd="6dp"
                 android:contentDescription="@string/action_favorite"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
 
-                <FrameLayout
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:minWidth="32dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_circle_overlay">
+                    android:background="@drawable/bg_pill_overlay"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp">
 
                     <ImageView
                         android:id="@+id/ivItemExploreFavorite"
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_gravity="center"
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_heart_outline"
                         app:tint="@color/yumie_text_primary" />
-                </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/tvItemExploreFavoriteCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:includeFontPadding="false"
+                        android:textColor="@color/yumie_text_primary"
+                        android:textSize="11sp"
+                        tools:text="8" />
+                </LinearLayout>
             </FrameLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
 

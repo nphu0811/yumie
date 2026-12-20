@@ -116,17 +116,15 @@ public class HomeQuickAdapter extends RecyclerView.Adapter<HomeQuickAdapter.View
         PicassoHelper.loadRecipeImage(context, recipe.getImageUrl(), holder.ivImage);
 
         boolean isFavorited = recipe.getId() != null && favoriteRecipeIds.contains(recipe.getId());
-        if (isFavorited) {
-            holder.ivFavorite.setImageResource(R.drawable.ic_heart_filled);
-            holder.ivFavorite.setImageTintList(null);
-            holder.btnFavorite.setContentDescription(context.getString(R.string.action_unfavorite));
-        } else {
-            holder.ivFavorite.setImageResource(R.drawable.ic_heart_outline);
-            holder.ivFavorite.setImageTintList(
-                    ContextCompat.getColorStateList(context, R.color.yumie_text_secondary)
-            );
-            holder.btnFavorite.setContentDescription(context.getString(R.string.action_favorite));
-        }
+        RecipeDisplayHelper.bindFavoriteHeartWithCount(
+                context,
+                holder.btnFavorite,
+                holder.ivFavorite,
+                holder.tvFavoriteCount,
+                isFavorited,
+                recipe,
+                false
+        );
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -150,6 +148,7 @@ public class HomeQuickAdapter extends RecyclerView.Adapter<HomeQuickAdapter.View
         final ImageView ivImage;
         final View btnFavorite;
         final ImageView ivFavorite;
+        final TextView tvFavoriteCount;
         final TextView tvTitle;
         final TextView tvDescription;
         final TextView tvTime;
@@ -161,6 +160,7 @@ public class HomeQuickAdapter extends RecyclerView.Adapter<HomeQuickAdapter.View
             ivImage = itemView.findViewById(R.id.ivItemQuickImage);
             btnFavorite = itemView.findViewById(R.id.btnItemQuickFavorite);
             ivFavorite = itemView.findViewById(R.id.ivItemQuickFavorite);
+            tvFavoriteCount = itemView.findViewById(R.id.tvItemQuickFavoriteCount);
             tvTitle = itemView.findViewById(R.id.tvItemQuickTitle);
             tvDescription = itemView.findViewById(R.id.tvItemQuickDescription);
             tvTime = itemView.findViewById(R.id.tvItemQuickTime);

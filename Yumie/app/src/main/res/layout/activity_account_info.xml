@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/yumie_cream_bg"
+    android:fitsSystemWindows="true"
     tools:context=".activities.AccountInfoActivity">
 
     <!-- Top App Bar -->
@@ -16,7 +17,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/space_md"
-        android:paddingTop="@dimen/space_base"
+        android:paddingTop="@dimen/space_lg"
         android:paddingEnd="@dimen/space_lg"
         android:paddingBottom="@dimen/space_sm"
         app:layout_constraintEnd_toEndOf="parent"
@@ -79,19 +80,47 @@
                 android:paddingBottom="@dimen/space_md">
 
                 <FrameLayout
-                    android:layout_width="86dp"
-                    android:layout_height="86dp"
-                    android:background="@drawable/bg_avatar_ring"
-                    android:padding="3dp">
+                    android:id="@+id/flAccountAvatarPicker"
+                    android:layout_width="94dp"
+                    android:layout_height="94dp"
+                    android:clickable="true"
+                    android:contentDescription="@string/avatar_dialog_title"
+                    android:focusable="true">
 
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:id="@+id/ivAccountAvatar"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="@string/profile_user_name"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/img_user_avatar"
-                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Circle" />
+                    <FrameLayout
+                        android:layout_width="86dp"
+                        android:layout_height="86dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_avatar_ring"
+                        android:padding="3dp">
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/ivAccountAvatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/profile_user_name"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/img_user_avatar"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Yumie.Circle" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/ivAccountAvatarCameraBadge"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_marginEnd="2dp"
+                        android:layout_marginBottom="2dp"
+                        android:background="@drawable/bg_avatar_camera_badge">
+
+                        <ImageView
+                            android:layout_width="15dp"
+                            android:layout_height="15dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_camera_add"
+                            app:tint="@color/yumie_text_on_primary" />
+                    </FrameLayout>
                 </FrameLayout>
 
                 <ProgressBar

@@ -1,10 +1,8 @@
 package com.example.yumie.fragments;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,9 +14,6 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.PickVisualMediaRequest;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -27,7 +22,6 @@ import androidx.fragment.app.Fragment;
 import com.example.yumie.R;
 import com.example.yumie.activities.AccountInfoActivity;
 import com.example.yumie.activities.AddEditRecipeActivity;
-import com.example.yumie.activities.AvatarCropActivity;
 import com.example.yumie.activities.FavoritesActivity;
 import com.example.yumie.activities.MainActivity;
 import com.example.yumie.activities.MyRecipesActivity;
@@ -37,7 +31,6 @@ import com.example.yumie.dao.RecipeDAO;
 import com.example.yumie.models.Recipe;
 import com.example.yumie.models.User;
 import com.example.yumie.network.PicassoHelper;
-import com.example.yumie.network.StorageHelper;
 import com.example.yumie.utils.FavoriteSessionCache;
 import com.example.yumie.utils.SessionHelper;
 import com.example.yumie.utils.ThemeHelper;
@@ -59,7 +52,6 @@ public class ProfileFragment extends Fragment {
     private static final String REQUEST_TAG = "ProfileFragment";
 
     private View btnProfileLanguage;
-    private View flProfileAvatarPicker;
     private ImageView ivProfileAvatar;
     private TextView tvProfileName;
     private TextView tvProfileEmail;
@@ -83,23 +75,7 @@ public class ProfileFragment extends Fragment {
     private ProfileDAO profileDAO;
     private RecipeDAO recipeDAO;
     private FavoriteDAO favoriteDAO;
-    private StorageHelper storageHelper;
     private boolean suppressThemeToggle = false;
-
-    private final ActivityResultLauncher<PickVisualMediaRequest> pickAvatarLauncher =
-            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
-                if (uri != null && isAdded()) {
-                    validateAndOpenCropScreen(uri);
-                }
-            });
-
-    private final ActivityResultLauncher<Intent> cropAvatarLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == Activity.RESULT_OK && isAdded() && getView() != null) {
-                    bindCachedSessionFirst();
-                    refreshAllProfileData();
-                }
-            });
 
     @Nullable
     @Override
@@ -119,7 +95,6 @@ public class ProfileFragment extends Fragment {
         profileDAO = new ProfileDAO(requireContext());
         recipeDAO = new RecipeDAO(requireContext());
         favoriteDAO = new FavoriteDAO(requireContext());
-        storageHelper = new StorageHelper(requireContext());
 
         bindViews(view);
         bindCachedSessionFirst();
@@ -151,7 +126,6 @@ public class ProfileFragment extends Fragment {
 
     private void bindViews(@NonNull View view) {
         btnProfileLanguage = view.findViewById(R.id.btnProfileLanguage);
-        flProfileAvatarPicker = view.findViewById(R.id.flProfileAvatarPicker);
         ivProfileAvatar = view.findViewById(R.id.ivProfileAvatar);
         tvProfileName = view.findViewById(R.id.tvProfileName);
         tvProfileEmail = view.findViewById(R.id.tvProfileEmail);
@@ -203,10 +177,6 @@ public class ProfileFragment extends Fragment {
     }
 
     private void setupListeners() {
-        if (flProfileAvatarPicker != null) {
-            flProfileAvatarPicker.setOnClickListener(v -> showAvatarOptionsDialog());
-        }
-
         if (btnProfileLanguage != null) {
             btnProfileLanguage.setOnClickListener(v -> showLanguageDialog());
         }
@@ -244,124 +214,6 @@ public class ProfileFragment extends Fragment {
                 ThemeHelper.setDarkMode(requireContext(), isChecked);
             });
         }
-    }
-
-    private void showAvatarOptionsDialog() {
-        if (!isAdded()) {
-            return;
-        }
-        User cached = sessionHelper.getCurrentUser();
-        final String currentAvatarUrl = cached != null ? cached.getAvatarUrl() : sessionHelper.getAvatarUrl();
-        boolean hasAvatar = currentAvatarUrl != null && !currentAvatarUrl.trim().isEmpty();
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.avatar_dialog_title)
-                .setMessage(R.string.avatar_public_notice)
-                .setPositiveButton(R.string.avatar_option_choose, (d, which) -> launchAvatarPhotoPicker())
-                .setNeutralButton(R.string.avatar_action_cancel, null);
-
-        if (hasAvatar) {
-            builder.setNegativeButton(R.string.avatar_option_remove, (d, which) -> confirmRemoveAvatar(currentAvatarUrl));
-        }
-        builder.show();
-    }
-
-    private void launchAvatarPhotoPicker() {
-        pickAvatarLauncher.launch(new PickVisualMediaRequest.Builder()
-                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                .build());
-    }
-
-    private void validateAndOpenCropScreen(@NonNull Uri selectedUri) {
-        if (!isAdded() || storageHelper == null) {
-            return;
-        }
-        storageHelper.validateSelectedImageAsync(selectedUri, REQUEST_TAG, new StorageHelper.LocalValidationCallback() {
-            @Override
-            public void onValid() {
-                if (!isAdded() || getContext() == null) {
-                    return;
-                }
-                User cached = sessionHelper.getCurrentUser();
-                String currentAvatarUrl = cached != null ? cached.getAvatarUrl() : sessionHelper.getAvatarUrl();
-                Intent cropIntent = new Intent(requireContext(), AvatarCropActivity.class);
-                cropIntent.putExtra(AvatarCropActivity.EXTRA_IMAGE_URI, selectedUri);
-                cropIntent.putExtra(AvatarCropActivity.EXTRA_OLD_AVATAR_URL, currentAvatarUrl);
-                cropAvatarLauncher.launch(cropIntent);
-            }
-
-            @Override
-            public void onInvalid(String errorMessage) {
-                if (isAdded() && getContext() != null) {
-                    Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show();
-                }
-            }
-        });
-    }
-
-    private void confirmRemoveAvatar(String oldAvatarUrl) {
-        if (!isAdded()) {
-            return;
-        }
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.avatar_remove_confirm_title)
-                .setMessage(R.string.avatar_remove_confirm_msg)
-                .setPositiveButton(R.string.avatar_remove_confirm_btn, (d, which) -> executeRemoveAvatar(oldAvatarUrl))
-                .setNegativeButton(R.string.avatar_action_cancel, null)
-                .show();
-    }
-
-    private void executeRemoveAvatar(String oldAvatarUrl) {
-        if (!isAdded() || getContext() == null || profileDAO == null) {
-            return;
-        }
-        Toast.makeText(requireContext(), R.string.avatar_removing, Toast.LENGTH_SHORT).show();
-        final String ownerId = sessionHelper.getUserId();
-        final String oldOwnedPath = StorageHelper.extractOwnedUserAvatarPath(ownerId, oldAvatarUrl);
-
-        profileDAO.updateMyAvatar(sessionHelper, null, REQUEST_TAG, new ProfileDAO.UpdateAvatarCallback() {
-            @Override
-            public void onSuccess(User updatedUser, String message) {
-                if (getContext() != null) {
-                    PicassoHelper.invalidateImage(getContext(), oldAvatarUrl);
-                }
-                if (oldOwnedPath != null && storageHelper != null) {
-                    storageHelper.cleanupReplacedUserAvatar(
-                            sessionHelper,
-                            oldOwnedPath,
-                            "ProfileAvatarRemoveCleanup",
-                            new StorageHelper.DiscardCallback() {
-                                @Override
-                                public void onResult(boolean removed, boolean retainedReferenced, String msg) {
-                                }
-
-                                @Override
-                                public void onError(String errMsg) {
-                                }
-                            }
-                    );
-                }
-                if (!isAdded() || getView() == null) {
-                    return;
-                }
-                applyUserToUi(updatedUser);
-                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onSessionExpired(String errorMessage) {
-                if (isAdded()) {
-                    redirectToLogin(errorMessage);
-                }
-            }
-
-            @Override
-            public void onError(String errorMessage) {
-                if (isAdded() && getContext() != null) {
-                    Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show();
-                }
-            }
-        });
     }
 
     private void showLanguageDialog() {
@@ -579,9 +431,6 @@ public class ProfileFragment extends Fragment {
         }
         if (favoriteDAO != null) {
             favoriteDAO.cancelRequests(REQUEST_TAG);
-        }
-        if (storageHelper != null) {
-            storageHelper.cancelRequests(REQUEST_TAG);
         }
         super.onDestroyView();
     }
