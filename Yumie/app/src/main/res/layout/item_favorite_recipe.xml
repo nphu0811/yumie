@@ -49,7 +49,7 @@
                 tools:text="Thịt kho trứng" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
@@ -67,6 +67,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.Yumie.LabelMedium"
                     android:textColor="@color/yumie_text_primary"
                     tools:text="Khoảng 45 phút" />
@@ -75,9 +77,10 @@
                     android:id="@+id/tvItemFavDifficulty"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="8dp"
                     android:background="@drawable/bg_badge_peach"
                     android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:maxLines="1"
                     android:paddingStart="8dp"
                     android:paddingTop="2dp"
                     android:paddingEnd="8dp"
@@ -88,20 +91,16 @@
             </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/btnItemFavRemove"
-            android:layout_width="wrap_content"
+            android:layout_width="@dimen/touch_target_min"
             android:layout_height="@dimen/touch_target_min"
-            android:minWidth="@dimen/touch_target_min"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
             android:contentDescription="@string/action_unfavorite">
 
             <FrameLayout
                 android:layout_width="38dp"
                 android:layout_height="38dp"
+                android:layout_gravity="center"
                 android:background="@drawable/bg_icon_circle_peach">
 
                 <ImageView
@@ -112,17 +111,6 @@
                     android:contentDescription="@null"
                     android:src="@drawable/ic_heart_filled" />
             </FrameLayout>
-
-            <TextView
-                android:id="@+id/tvItemFavHeartCount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:fontFamily="@font/be_vietnam_pro_semibold"
-                android:includeFontPadding="false"
-                android:textColor="@color/yumie_primary"
-                android:textSize="12sp"
-                tools:text="1" />
-        </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

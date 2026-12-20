@@ -258,6 +258,8 @@
     <string name="profile_my_recipes_count">3 món</string>
     <string name="profile_menu_my_recipes">Công thức của tôi</string>
     <string name="profile_menu_my_recipes_sub">Xem và quản lý các món Công khai, Riêng tư và Bản nháp</string>
+    <string name="profile_menu_favorites">Món ăn yêu thích</string>
+    <string name="profile_menu_favorites_sub">Xem lại các công thức bạn đã thả tim</string>
     <string name="profile_menu_add_recipe">Thêm món ăn mới</string>
     <string name="profile_menu_add_recipe_sub">Tự tạo công thức chuẩn vị của bạn</string>
     <string name="profile_menu_account_info">Thông tin tài khoản</string>

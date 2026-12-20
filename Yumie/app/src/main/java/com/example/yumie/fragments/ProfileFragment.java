@@ -62,10 +62,9 @@ public class ProfileFragment extends Fragment {
     private TextView tvProfileStatusMessage;
     private MaterialButton btnProfileReload;
 
-    private View layoutStatRecipes;
-    private View layoutStatFavorites;
     private View menuAddRecipe;
     private View menuMyRecipes;
+    private View menuFavorites;
     private View menuAccountInfo;
     private View menuTheme;
     private SwitchMaterial switchProfileThemeDark;
@@ -136,10 +135,9 @@ public class ProfileFragment extends Fragment {
         tvProfileStatusMessage = view.findViewById(R.id.tvProfileStatusMessage);
         btnProfileReload = view.findViewById(R.id.btnProfileReload);
 
-        layoutStatRecipes = view.findViewById(R.id.layoutStatRecipes);
-        layoutStatFavorites = view.findViewById(R.id.layoutStatFavorites);
         menuAddRecipe = view.findViewById(R.id.menuAddRecipe);
         menuMyRecipes = view.findViewById(R.id.menuMyRecipes);
+        menuFavorites = view.findViewById(R.id.menuFavorites);
         menuAccountInfo = view.findViewById(R.id.menuAccountInfo);
         menuTheme = view.findViewById(R.id.menuTheme);
         switchProfileThemeDark = view.findViewById(R.id.switchProfileThemeDark);
@@ -185,20 +183,16 @@ public class ProfileFragment extends Fragment {
             btnProfileReload.setOnClickListener(v -> refreshAllProfileData());
         }
 
-        if (layoutStatRecipes != null) {
-            layoutStatRecipes.setOnClickListener(v -> openMyRecipes());
-        }
-
-        if (layoutStatFavorites != null) {
-            layoutStatFavorites.setOnClickListener(v -> openFavorites());
-        }
-
         if (menuAddRecipe != null) {
             menuAddRecipe.setOnClickListener(v -> openCreateRecipeForm());
         }
 
         if (menuMyRecipes != null) {
             menuMyRecipes.setOnClickListener(v -> openMyRecipes());
+        }
+
+        if (menuFavorites != null) {
+            menuFavorites.setOnClickListener(v -> openFavorites());
         }
 
         if (menuAccountInfo != null) {

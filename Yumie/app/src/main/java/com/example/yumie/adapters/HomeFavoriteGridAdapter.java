@@ -116,7 +116,7 @@ public class HomeFavoriteGridAdapter extends RecyclerView.Adapter<HomeFavoriteGr
                 context,
                 holder.btnHeart,
                 holder.ivHeart,
-                holder.tvHeartCount,
+                null,
                 isFav,
                 recipe,
                 true
@@ -143,7 +143,6 @@ public class HomeFavoriteGridAdapter extends RecyclerView.Adapter<HomeFavoriteGr
         final ImageView ivImage;
         final View btnHeart;
         final ImageView ivHeart;
-        final TextView tvHeartCount;
         final TextView tvTitle;
         final TextView tvTime;
         final TextView tvDifficulty;
@@ -153,7 +152,6 @@ public class HomeFavoriteGridAdapter extends RecyclerView.Adapter<HomeFavoriteGr
             ivImage = itemView.findViewById(R.id.ivFavCardImage);
             btnHeart = itemView.findViewById(R.id.btnFavCardHeart);
             ivHeart = itemView.findViewById(R.id.ivFavCardHeart);
-            tvHeartCount = itemView.findViewById(R.id.tvFavCardHeartCount);
             tvTitle = itemView.findViewById(R.id.tvFavCardTitle);
             tvTime = itemView.findViewById(R.id.tvFavCardTime);
             tvDifficulty = itemView.findViewById(R.id.tvFavCardDifficulty);
